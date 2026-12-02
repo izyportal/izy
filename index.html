@@ -709,6 +709,59 @@
     }
     .keu-invalid { border-color: #f43f5e !important; background-color: #fff1f2 !important; }
   </style>
+
+<style id="izyPageViewerStyles">
+  .izy-viewer-pill {
+    background: linear-gradient(135deg, #036c6c 0%, #0a9898 100%);
+    box-shadow: 0 2px 8px rgba(3, 108, 108, 0.22);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  }
+  .izy-viewer-pill:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(3, 108, 108, 0.30);
+    filter: brightness(1.04);
+  }
+  .izy-viewer-pill:active {
+    transform: translateY(0);
+  }
+  .izy-viewer-dot {
+    position: relative;
+    display: inline-flex;
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: #fbbf24;
+  }
+  .izy-viewer-dot::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 9999px;
+    background: rgba(251, 191, 36, 0.55);
+    animation: izyViewerPulse 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes izyViewerPulse {
+    0% { transform: scale(0.8); opacity: 0.9; }
+    75%, 100% { transform: scale(2.1); opacity: 0; }
+  }
+  @keyframes izyViewerPop {
+    0% { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .izy-viewer-popover-open {
+    animation: izyViewerPop 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  #izyViewerListBody::-webkit-scrollbar {
+    width: 5px;
+  }
+  #izyViewerListBody::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  #izyViewerListBody::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+  }
+</style>
 </head>
 <body>
 
@@ -1106,6 +1159,17 @@
           <button type="button" id="tabBtnGaleri" onclick="pindahMenu('galeri')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-900 border border-cyan-200 text-[11px] font-extrabold uppercase tracking-wider transition cursor-pointer shadow-sm">
             <i class="fa-solid fa-images text-cyan-600"></i>
             <span>Galeri</span>
+          </button>
+        </div>
+
+        <!-- Viewer Counter Pill (Pojok Kanan Atas) -->
+        <div class="flex items-center shrink-0 ml-2">
+          <button type="button" id="izyViewerBtn" onclick="window.izyToggleViewerPopover && window.izyToggleViewerPopover()" title="Lihat daftar pengunjung halaman ini hari ini" aria-haspopup="true" aria-expanded="false" class="izy-viewer-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-white text-[11px] font-bold tracking-wide cursor-pointer select-none border border-teal-600/40">
+            <span class="izy-viewer-dot"></span>
+            <i class="fa-solid fa-eye text-amber-300 text-[11px]"></i>
+            <span id="izyViewerCount" class="font-black text-[12px] tabular-nums leading-none">0</span>
+            <span class="hidden sm:inline text-[10px] font-semibold text-teal-100/95 leading-none">Dilihat</span>
+            <i id="izyViewerChevron" class="fa-solid fa-chevron-down text-[9px] text-teal-200 transition-transform duration-200"></i>
           </button>
         </div>
 
@@ -2635,6 +2699,9 @@
                   <h2 class="text-xs font-black tracking-widest uppercase">Rekap Absensi KBM</h2>
                   <p class="text-[9px] text-teal-100 font-medium">Hasil rekap harian ketidakhadiran santri per jam pelajaran</p>
                 </div>
+                <button type="button" onclick="refreshRekapAbsenKbm()" id="btnRefreshAbsenKbm" class="bg-white/15 hover:bg-white text-white hover:text-teal-900 px-2.5 py-1 rounded text-[9px] uppercase font-bold tracking-wider transition flex items-center gap-1.5 shadow-sm">
+                  <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                </button>
               </div>
 
               <div class="p-4 flex flex-col flex-1 overflow-hidden space-y-3">
@@ -6696,6 +6763,7 @@
       if (IZY_VALID_MENUS.has(menu)) {
         const prevMenu = _izyCurrentMenu;
         _izyCurrentMenu = menu;
+        if (typeof window.izyViewerOnPageChange === 'function') window.izyViewerOnPageChange(menu);
         if (opts.syncSidebar) {
           _izySyncSidebarGroup(menu);
         }
@@ -9778,6 +9846,20 @@
     // 10. LOGIKA REKAP ABSENSI KBM
     // ==========================================
     let unsubscribeAbsenKbm = null;
+
+    window.refreshRekapAbsenKbm = function() {
+      const btn = document.getElementById('btnRefreshAbsenKbm');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memuat...';
+      }
+      Promise.resolve(window.fetchDataRekapAbsenKbm()).finally(() => {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> Refresh';
+        }
+      });
+    };
 
     window.fetchDataRekapAbsenKbm = async function() {
       const tgl = document.getElementById('rekapAbsenKbmTgl').value;
@@ -16333,8 +16415,7 @@ let inboxSesiAktifNamaID = "";
   async function verifikasiAdminNurWalad() {
     if (_galeriAdminUnlocked) return true;
     const { value: ok } = await Swal.fire({
-      title: 'Otorisasi Khusus Ust. Nur Walad',
-      text: 'Masukkan password Ust. Nur Walad untuk menambah atau mengedit album & foto.',
+      title: 'MASUKKAN PASSWORD',
       icon: 'lock',
       input: 'password',
       inputPlaceholder: 'Masukkan password Ust. Nur Walad...',
@@ -17797,6 +17878,7 @@ let inboxSesiAktifNamaID = "";
 
     updateOnlinePillsUI();
     startPresenceLoops();
+    if (typeof window.izyViewerOnUserLogin === 'function') window.izyViewerOnUserLogin(_currentUser);
   }
 
   window.izyLogoutPortal = function() {
@@ -17821,6 +17903,7 @@ let inboxSesiAktifNamaID = "";
       _recentPartners = [];
       stopPresenceLoops();
       window.izyToggleOnlineChatBox(false);
+      if (typeof window.izyViewerOnUserLogout === 'function') window.izyViewerOnUserLogout();
       try { sessionStorage.removeItem('izy_portal_user'); } catch (e) {}
       const homeBar = document.getElementById('izyHomeUserBar');
       if (homeBar) { homeBar.classList.add('hidden'); homeBar.classList.remove('flex'); }
@@ -19827,6 +19910,604 @@ Bendahara IZY`;
     }
   } catch (e) {}
   updateBendaharaLockUI();
+})();
+</script>
+
+<!-- ============================================================ -->
+<!-- POPOVER DAFTAR PENGUNJUNG HALAMAN (IZY PAGE VIEWER REALTIME) -->
+<!-- ============================================================ -->
+<div id="izyViewerPopover" class="hidden fixed top-[52px] right-4 w-[340px] max-w-[calc(100vw-24px)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden z-[9990]" role="dialog" aria-label="Daftar Pengunjung Halaman">
+  <!-- Header Popover -->
+  <div class="px-4 py-3 text-white flex items-start justify-between gap-2" style="background: linear-gradient(135deg, #036c6c 0%, #0a9898 100%);">
+    <div class="min-w-0">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-white/15 text-amber-300 text-xs shrink-0">
+          <i class="fa-solid fa-eye"></i>
+        </span>
+        <h3 class="text-[12px] font-extrabold uppercase tracking-wider leading-tight truncate">Pengunjung Halaman</h3>
+        <span id="izyViewerPopBadge" class="px-2 py-0.5 rounded-full bg-amber-400 text-teal-950 text-[10px] font-black leading-none shrink-0">0</span>
+      </div>
+      <div class="mt-1 flex items-center gap-1.5 text-[10px] text-teal-100 font-medium truncate">
+        <i class="fa-solid fa-layer-group text-[9px] text-amber-300/90"></i>
+        <span id="izyViewerPageTitle" class="truncate font-semibold">Dashboard / Beranda</span>
+        <span class="opacity-60">&bull;</span>
+        <span id="izyViewerDateLabel" class="shrink-0 opacity-90">-</span>
+      </div>
+    </div>
+    <button type="button" onclick="window.izyToggleViewerPopover && window.izyToggleViewerPopover(false)" class="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/25 text-white flex items-center justify-center text-xs transition cursor-pointer shrink-0" title="Tutup">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <!-- Info Reset Otomatis 00:00:00 -->
+  <div class="px-3.5 py-2 bg-teal-50/75 border-b border-teal-100 flex items-center justify-between gap-2 text-[10px]">
+    <div class="flex items-center gap-1.5 text-teal-800 font-semibold">
+      <i class="fa-regular fa-clock text-amber-600"></i>
+      <span>Terhapus otomatis pukul <b>00:00:00</b></span>
+    </div>
+    <span id="izyViewerCountdown" class="font-bold text-teal-700 tabular-nums bg-white px-2 py-0.5 rounded-full border border-teal-200/80 text-[9px]">--:--:--</span>
+  </div>
+
+  <!-- Daftar Pengunjung -->
+  <div id="izyViewerListBody" class="max-h-[310px] overflow-y-auto divide-y divide-slate-100 bg-white">
+    <div class="py-8 px-4 text-center text-slate-400 text-xs">
+      <i class="fa-solid fa-spinner fa-spin text-teal-600 mb-1.5 text-base"></i>
+      <div>Memuat data pengunjung...</div>
+    </div>
+  </div>
+
+  <!-- Footer Popover -->
+  <div class="px-3.5 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500">
+    <span id="izyViewerFooterStatus" class="flex items-center gap-1.5 font-medium truncate">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+      <span>Sinkron Realtime</span>
+    </span>
+    <button type="button" onclick="window.izyRefreshViewerList && window.izyRefreshViewerList()" class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-teal-700 hover:bg-teal-100/70 font-bold transition cursor-pointer">
+      <i class="fa-solid fa-rotate text-[9px]"></i>
+      <span>Segarkan</span>
+    </button>
+  </div>
+</div>
+
+<script id="izyPageViewerScript">
+(function() {
+  'use strict';
+
+  const VIEWER_RTDB_URL = 'https://viewer-97be1-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const VIEWER_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCR6iGC9IF2Xoa9FyEp59hqkbyCMaWMGMY",
+    authDomain: "viewer-97be1.firebaseapp.com",
+    databaseURL: VIEWER_RTDB_URL,
+    projectId: "viewer-97be1",
+    storageBucket: "viewer-97be1.firebasestorage.app",
+    messagingSenderId: "691283053494",
+    appId: "1:691283053494:web:754a6e6ebb132e82510f17"
+  };
+
+  const PAGE_LABELS = {
+    beranda: 'Dashboard / Beranda',
+    inbox: 'Inbox',
+    ujian: 'Mulai Ujian',
+    kontrolUjian: 'Monitoring Ujian',
+    profilData: 'Profil Lembaga',
+    kaldik: 'Kalender Pendidikan',
+    daftar: 'Pendaftaran',
+    galeri: 'Galeri',
+    inputSoal: 'Input Bank Soal',
+    daftarSoal: 'Daftar Soal',
+    cekBankSoal: 'Cek Bank Soal',
+    settingSoal: 'Setting Ujian Soal',
+    inputKbm: 'Jurnal Guru KBM',
+    nilaiKbm: 'Nilai KBM Santri',
+    absenKbm: 'Absensi KBM Santri',
+    setoran: 'Setoran Tahfizh',
+    absenKst: 'Absensi Halaqoh (KST)',
+    inputTasmi: 'Input Tasmi',
+    adab: 'Input Adab Santri',
+    inputAmalYaumi: 'Input Amal Yaumi',
+    rekapKbm: 'Rekap Jurnal KBM',
+    cekJurnal: 'Cek Jurnal Guru',
+    rekapNilai: 'Rekap Nilai KBM',
+    nilaiRataAkademik: 'Nilai Rata-Rata Akademik',
+    rekapAbsenKbm: 'Rekap Absensi KBM',
+    rekapKinerja: 'Rekap Kinerja Guru',
+    cekInputNilai: 'Cek Input Nilai',
+    rekapPrestasi: 'Rekap Prestasi Santri',
+    rankingKelas: 'Ranking Kelas',
+    rosterMapel: 'Roster Mapel',
+    rekapTahfizh: 'Rekap Tahfizh',
+    rekapTasmi: 'Rekap Tasmi',
+    capaianTahfizh: 'Capaian Tahfizh',
+    belumSetoran: 'Santri Belum Setoran',
+    rekapAdab: 'Rekap Adab Santri',
+    klasemenAdab: 'Klasemen Adab',
+    rekapAmalYaumi: 'Rekap Amal Yaumi',
+    download: 'Download / Export',
+    inputKeuangan: 'Input Keuangan',
+    saldoKeuangan: 'Saldo Keuangan',
+    tunggakanSpp: 'Tunggakan SPP',
+    tunggakanPangkal: 'Tunggakan Uang Pangkal',
+    tunggakanDaftar: 'Tunggakan Daftar Ulang',
+    kasMasuk: 'Kas Masuk',
+    kasKeluar: 'Kas Keluar',
+    gajiStaf: 'Gaji Staf'
+  };
+
+  let _viewerDb = null;
+  let _activePage = 'beranda';
+  let _activeDateKey = '';
+  let _activeRef = null;
+  let _activeUser = null;
+  let _viewerList = [];
+  let _popoverOpen = false;
+  let _midnightTimer = null;
+  let _countdownTimer = null;
+  let _lastRecordedPage = '';
+  let _lastRecordedDate = '';
+  let _lastRecordedUserKey = '';
+  let _cleanupInFlight = false;
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : '' + n;
+  }
+
+  function getTodayKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  function formatDateId(dateKey) {
+    if (!dateKey) return '-';
+    const parts = dateKey.split('-');
+    if (parts.length !== 3) return dateKey;
+    const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const m = parseInt(parts[1], 10) - 1;
+    return parts[2] + ' ' + (bulan[m] || parts[1]) + ' ' + parts[0];
+  }
+
+  function formatTimeHMS(dateObj) {
+    const d = dateObj || new Date();
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+
+  function formatRelativeTime(ts) {
+    const diffSec = Math.max(0, Math.floor((Date.now() - Number(ts || 0)) / 1000));
+    if (diffSec < 45) return 'Baru saja';
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return diffMin + ' mnt lalu';
+    const diffHour = Math.floor(diffMin / 60);
+    return diffHour + ' jam lalu';
+  }
+
+  function sanitizeKey(str) {
+    return String(str || 'tamu')
+      .trim()
+      .toLowerCase()
+      .replace(/[.#$\[\]\/\\]/g, '_')
+      .replace(/\s+/g, '_')
+      .replace(/[^a-z0-9_-]/g, '')
+      .slice(0, 80) || 'tamu';
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getInitials(name) {
+    const cleaned = String(name || 'U')
+      .replace(/^(ust\.?|ustadz|ustadzah|bpk\.?|ibu|hj\.?|h\.?)\s+/i, '')
+      .trim();
+    const parts = cleaned.split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'U';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  function getPageLabel(menuKey) {
+    if (PAGE_LABELS[menuKey]) return PAGE_LABELS[menuKey];
+    return String(menuKey || 'beranda')
+      .replace(/([A-Z])/g, ' $1')
+      .replace(/^./, s => s.toUpperCase())
+      .trim();
+  }
+
+  function readSavedSessionUser() {
+    try {
+      const raw = sessionStorage.getItem('izy_portal_user');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.nama) {
+        return {
+          user_key: parsed.user_key || sanitizeKey((parsed.role || 'santri') + '_' + parsed.nama),
+          nama: String(parsed.nama).trim(),
+          role: parsed.role || 'santri'
+        };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function getViewerDb() {
+    if (_viewerDb) return _viewerDb;
+    try {
+      if (typeof firebase === 'undefined' || !firebase.initializeApp) return null;
+      const existing = (firebase.apps || []).find(a => a.name === 'appViewerIzy');
+      const app = existing || firebase.initializeApp(VIEWER_FIREBASE_CONFIG, 'appViewerIzy');
+      _viewerDb = app.database();
+      return _viewerDb;
+    } catch (e) {
+      console.error('Gagal inisialisasi Firebase Viewer:', e);
+      return null;
+    }
+  }
+
+  function setFooterStatus(text, ok) {
+    const el = document.getElementById('izyViewerFooterStatus');
+    if (!el) return;
+    const dotColor = ok ? 'bg-emerald-500' : 'bg-amber-500';
+    el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full ' + dotColor + ' inline-block shrink-0"></span><span class="truncate">' + escapeHtml(text) + '</span>';
+  }
+
+  function updateCountBadges(count) {
+    const c = Number(count) || 0;
+    const pillCount = document.getElementById('izyViewerCount');
+    const popBadge = document.getElementById('izyViewerPopBadge');
+    if (pillCount) pillCount.textContent = String(c);
+    if (popBadge) popBadge.textContent = c + ' Orang';
+  }
+
+  function renderViewerList() {
+    const container = document.getElementById('izyViewerListBody');
+    const pageTitleEl = document.getElementById('izyViewerPageTitle');
+    const dateLabelEl = document.getElementById('izyViewerDateLabel');
+
+    if (pageTitleEl) pageTitleEl.textContent = getPageLabel(_activePage);
+    if (dateLabelEl) dateLabelEl.textContent = formatDateId(_activeDateKey || getTodayKey());
+    updateCountBadges(_viewerList.length);
+
+    if (!container) return;
+
+    if (!_viewerList.length) {
+      container.innerHTML =
+        '<div class="py-8 px-4 text-center text-slate-400">' +
+          '<div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2">' +
+            '<i class="fa-regular fa-eye-slash text-base"></i>' +
+          '</div>' +
+          '<div class="text-xs font-bold text-slate-500">Belum ada pengunjung hari ini</div>' +
+          '<div class="text-[10px] text-slate-400 mt-0.5">Daftar nama akan tampil otomatis saat halaman dibuka.</div>' +
+        '</div>';
+      return;
+    }
+
+    const myKey = _activeUser ? sanitizeKey(_activeUser.user_key || _activeUser.nama) : '';
+    const nowMs = Date.now();
+
+    container.innerHTML = _viewerList.map(function(v) {
+      const isMe = myKey && v.key === myKey;
+      const isGuru = v.role === 'guru';
+      const isRecent = (nowMs - Number(v.timestamp || 0)) < 300000;
+      const avatarBg = isGuru
+        ? 'background: linear-gradient(135deg, #036c6c 0%, #0a9898 100%);'
+        : 'background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);';
+      const roleText = isGuru ? 'Guru / Staf' : 'Santri';
+      const roleClass = isGuru
+        ? 'bg-teal-50 text-teal-800 border-teal-200'
+        : 'bg-amber-50 text-amber-800 border-amber-200';
+      const visitsHtml = (Number(v.visits) > 1)
+        ? '<span class="text-[9px] font-bold text-slate-400" title="Jumlah kunjungan hari ini">' + Number(v.visits) + '&times;</span>'
+        : '';
+
+      return (
+        '<div class="px-3.5 py-2.5 flex items-center gap-2.5 transition ' + (isMe ? 'bg-teal-50/45' : 'hover:bg-slate-50') + '">' +
+          '<div class="relative shrink-0">' +
+            '<div class="w-8 h-8 rounded-full text-white text-[11px] font-extrabold flex items-center justify-center shadow-sm" style="' + avatarBg + '">' +
+              escapeHtml(getInitials(v.nama)) +
+            '</div>' +
+            (isRecent ? '<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white" title="Baru saja melihat"></span>' : '') +
+          '</div>' +
+          '<div class="min-w-0 flex-1">' +
+            '<div class="flex items-center gap-1.5">' +
+              '<span class="text-[11px] font-bold text-slate-800 truncate">' + escapeHtml(v.nama) + '</span>' +
+              (isMe ? '<span class="px-1.5 py-0.5 rounded bg-amber-400/90 text-teal-950 text-[8px] font-black uppercase leading-none shrink-0">Anda</span>' : '') +
+            '</div>' +
+            '<div class="mt-0.5 flex items-center gap-1.5">' +
+              '<span class="px-1.5 py-[1px] rounded border text-[9px] font-bold leading-tight ' + roleClass + '">' + roleText + '</span>' +
+              visitsHtml +
+            '</div>' +
+          '</div>' +
+          '<div class="text-right shrink-0">' +
+            '<div class="text-[11px] font-extrabold text-teal-800 tabular-nums leading-tight">' + escapeHtml(v.waktu || '--:--:--') + '</div>' +
+            '<div class="text-[9px] font-medium text-slate-400 mt-0.5">' + escapeHtml(formatRelativeTime(v.timestamp)) + '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  // Hapus otomatis semua data tanggal sebelum hari ini (< YYYY-MM-DD / lewat 00:00:00)
+  async function cleanupExpiredViewerDays(forceTodayKey) {
+    if (_cleanupInFlight) return;
+    _cleanupInFlight = true;
+    const todayKey = forceTodayKey || getTodayKey();
+    const db = getViewerDb();
+
+    try {
+      let dateKeys = [];
+      try {
+        const resp = await fetch(VIEWER_RTDB_URL + '/page_viewers.json?shallow=true');
+        if (resp.ok) {
+          const shallowObj = await resp.json();
+          if (shallowObj && typeof shallowObj === 'object') {
+            dateKeys = Object.keys(shallowObj);
+          }
+        }
+      } catch (fetchErr) {
+        if (db) {
+          const snap = await db.ref('page_viewers').once('value');
+          const val = snap.val();
+          if (val && typeof val === 'object') {
+            dateKeys = Object.keys(val);
+          }
+        }
+      }
+
+      const expiredKeys = dateKeys.filter(function(k) {
+        return /^\d{4}-\d{2}-\d{2}$/.test(k) && k < todayKey;
+      });
+
+      if (expiredKeys.length > 0 && db) {
+        const removals = {};
+        expiredKeys.forEach(function(oldDate) {
+          removals[oldDate] = null;
+        });
+        await db.ref('page_viewers').update(removals);
+      }
+    } catch (err) {
+      console.warn('Pembersihan otomatis viewer tertunda:', err);
+    } finally {
+      _cleanupInFlight = false;
+    }
+  }
+
+  function recordCurrentPageView(force) {
+    const db = getViewerDb();
+    if (!db) return;
+
+    if (!_activeUser) {
+      _activeUser = readSavedSessionUser();
+    }
+    if (!_activeUser || !_activeUser.nama) return;
+
+    const todayKey = getTodayKey();
+    const pageKey = sanitizeKey(_activePage || 'beranda');
+    const userKey = sanitizeKey(_activeUser.user_key || _activeUser.nama);
+
+    if (!force && _lastRecordedPage === pageKey && _lastRecordedDate === todayKey && _lastRecordedUserKey === userKey) {
+      return;
+    }
+
+    _lastRecordedPage = pageKey;
+    _lastRecordedDate = todayKey;
+    _lastRecordedUserKey = userKey;
+
+    const now = new Date();
+    const existingItem = _viewerList.find(function(item) { return item.key === userKey; });
+    const nextVisits = existingItem ? (Number(existingItem.visits || 1) + 1) : 1;
+
+    const payload = {
+      nama: _activeUser.nama,
+      role: _activeUser.role || 'santri',
+      waktu: formatTimeHMS(now),
+      timestamp: now.getTime(),
+      visits: nextVisits
+    };
+
+    db.ref('page_viewers/' + todayKey + '/' + pageKey + '/' + userKey).set(payload).catch(function(err) {
+      console.warn('Gagal mencatat viewer halaman:', err);
+      setFooterStatus('Periksa Rules Firebase', false);
+    });
+  }
+
+  function subscribeToActivePage(pageKey) {
+    const db = getViewerDb();
+    const todayKey = getTodayKey();
+    const safePage = sanitizeKey(pageKey || 'beranda');
+
+    if (_activeRef) {
+      try { _activeRef.off(); } catch (e) {}
+      _activeRef = null;
+    }
+
+    _activePage = pageKey || 'beranda';
+    _activeDateKey = todayKey;
+    _viewerList = [];
+    renderViewerList();
+
+    if (!db) {
+      setFooterStatus('Offline / SDK belum siap', false);
+      return;
+    }
+
+    const pageRef = db.ref('page_viewers/' + todayKey + '/' + safePage);
+    _activeRef = pageRef;
+
+    pageRef.on('value', function(snap) {
+      if (_activeRef !== pageRef) return;
+      const raw = snap.val() || {};
+      const items = Object.keys(raw).map(function(k) {
+        const entry = raw[k] || {};
+        return {
+          key: k,
+          nama: entry.nama || k,
+          role: entry.role || 'santri',
+          waktu: entry.waktu || '--:--:--',
+          timestamp: Number(entry.timestamp) || 0,
+          visits: Number(entry.visits) || 1
+        };
+      });
+      items.sort(function(a, b) { return b.timestamp - a.timestamp; });
+      _viewerList = items;
+      setFooterStatus('Sinkron Realtime', true);
+      renderViewerList();
+    }, function(err) {
+      console.warn('Gagal membaca data viewer:', err);
+      setFooterStatus('Akses database ditolak', false);
+    });
+  }
+
+  function updateMidnightCountdown() {
+    const el = document.getElementById('izyViewerCountdown');
+    if (!el) return;
+    const now = new Date();
+    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+    const diffSec = Math.max(0, Math.floor((nextMidnight.getTime() - now.getTime()) / 1000));
+    const h = Math.floor(diffSec / 3600);
+    const m = Math.floor((diffSec % 3600) / 60);
+    const s = diffSec % 60;
+    el.textContent = pad2(h) + ':' + pad2(m) + ':' + pad2(s);
+  }
+
+  function scheduleMidnightReset() {
+    if (_midnightTimer) clearTimeout(_midnightTimer);
+    const now = new Date();
+    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+    const msUntilMidnight = Math.max(1000, nextMidnight.getTime() - now.getTime());
+
+    _midnightTimer = setTimeout(function() {
+      const newToday = getTodayKey();
+      _lastRecordedDate = '';
+      cleanupExpiredViewerDays(newToday).then(function() {
+        subscribeToActivePage(_activePage);
+        recordCurrentPageView(true);
+      });
+      scheduleMidnightReset();
+    }, msUntilMidnight);
+  }
+
+  function checkDayRollover() {
+    const currentToday = getTodayKey();
+    if (_activeDateKey && currentToday !== _activeDateKey) {
+      _lastRecordedDate = '';
+      cleanupExpiredViewerDays(currentToday).then(function() {
+        subscribeToActivePage(_activePage);
+        recordCurrentPageView(true);
+      });
+      scheduleMidnightReset();
+    }
+  }
+
+  window.izyToggleViewerPopover = function(forceState) {
+    const pop = document.getElementById('izyViewerPopover');
+    const btn = document.getElementById('izyViewerBtn');
+    const chev = document.getElementById('izyViewerChevron');
+    if (!pop) return;
+
+    const nextOpen = (typeof forceState === 'boolean') ? forceState : !_popoverOpen;
+    _popoverOpen = nextOpen;
+
+    if (nextOpen) {
+      checkDayRollover();
+      renderViewerList();
+      updateMidnightCountdown();
+      pop.classList.remove('hidden');
+      pop.classList.add('izy-viewer-popover-open');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      if (chev) chev.style.transform = 'rotate(180deg)';
+      if (!_countdownTimer) {
+        _countdownTimer = setInterval(function() {
+          if (_popoverOpen) {
+            updateMidnightCountdown();
+          }
+        }, 1000);
+      }
+    } else {
+      pop.classList.add('hidden');
+      pop.classList.remove('izy-viewer-popover-open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (chev) chev.style.transform = 'rotate(0deg)';
+      if (_countdownTimer) {
+        clearInterval(_countdownTimer);
+        _countdownTimer = null;
+      }
+    }
+  };
+
+  window.izyRefreshViewerList = function() {
+    checkDayRollover();
+    cleanupExpiredViewerDays(getTodayKey());
+    subscribeToActivePage(_activePage);
+    if (_activeUser) recordCurrentPageView(false);
+  };
+
+  window.izyViewerOnPageChange = function(menuKey) {
+    if (!menuKey) return;
+    checkDayRollover();
+    subscribeToActivePage(menuKey);
+    recordCurrentPageView(false);
+  };
+
+  window.izyViewerOnUserLogin = function(user) {
+    if (!user || !user.nama) return;
+    _activeUser = {
+      user_key: user.user_key || sanitizeKey((user.role || 'santri') + '_' + user.nama),
+      nama: String(user.nama).trim(),
+      role: user.role || 'santri'
+    };
+    _lastRecordedUserKey = '';
+    recordCurrentPageView(true);
+    if (_popoverOpen) renderViewerList();
+  };
+
+  window.izyViewerOnUserLogout = function() {
+    _activeUser = null;
+    _lastRecordedUserKey = '';
+    window.izyToggleViewerPopover(false);
+  };
+
+  document.addEventListener('click', function(ev) {
+    if (!_popoverOpen) return;
+    const pop = document.getElementById('izyViewerPopover');
+    const btn = document.getElementById('izyViewerBtn');
+    if (pop && !pop.contains(ev.target) && btn && !btn.contains(ev.target)) {
+      window.izyToggleViewerPopover(false);
+    }
+  });
+
+  document.addEventListener('keydown', function(ev) {
+    if (ev.key === 'Escape' && _popoverOpen) {
+      window.izyToggleViewerPopover(false);
+    }
+  });
+
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'visible') {
+      checkDayRollover();
+    }
+  });
+
+  function initIzyPageViewer() {
+    _activeUser = readSavedSessionUser();
+    const initialHash = (window.location.hash || '').replace(/^#/, '').trim();
+    const startPage = (typeof _izyCurrentMenu !== 'undefined' && _izyCurrentMenu)
+      ? _izyCurrentMenu
+      : (initialHash || 'beranda');
+
+    cleanupExpiredViewerDays(getTodayKey());
+    subscribeToActivePage(startPage);
+    recordCurrentPageView(false);
+    scheduleMidnightReset();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initIzyPageViewer, { once: true });
+  } else {
+    initIzyPageViewer();
+  }
 })();
 </script>
 </body>
