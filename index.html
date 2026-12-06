@@ -1333,7 +1333,7 @@
             </span>
           </div>
         </button>
-        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE : 03.12.2026</p>
+        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE : 06.12.2026</p>
       </div>
     </aside>
 
@@ -5047,7 +5047,7 @@
                     </div>
                     <div class="flex items-center gap-1">
                       <label class="text-[10px] font-bold text-slate-500 uppercase">Tanggal:</label>
-                      <input type="text" id="cr_tanggalCetak" value="21 Juni 2026" onchange="renderLembarRapor()" class="w-32 px-2 py-1 text-xs border border-slate-300 rounded bg-white font-semibold outline-none" />
+                      <input type="text" id="cr_tanggalCetak" value="20 Desember 2026" onchange="renderLembarRapor()" class="w-32 px-2 py-1 text-xs border border-slate-300 rounded bg-white font-semibold outline-none" />
                     </div>
                   </div>
                 </div>
@@ -15233,7 +15233,7 @@ let inboxSesiAktifNamaID = "";
       const semester = document.getElementById('cr_semester')?.value || '';
       const semesterTampil = semester || '-';
       const tp = '2026/2027';
-      const tgl = document.getElementById('cr_tanggalCetak')?.value || '21 Juni 2026';
+      const tgl = document.getElementById('cr_tanggalCetak')?.value || '20 Desember 2026';
       const klsNum = parseInt(s.klsNum, 10);
       const namaKepsek = (klsNum >= 10 && klsNum <= 12)
         ? "Ust. Rahmat Saleh Siregar, S.Sos."
@@ -15352,7 +15352,7 @@ let inboxSesiAktifNamaID = "";
       const semester = document.getElementById('cr_semester')?.value || '';
       const semPondok = !semester ? '-' : (semester.toLowerCase() === 'ganjil' ? '1 (Satu)' : '2 (Dua)');
       const tp = '2026/2027';
-      const tgl = document.getElementById('cr_tanggalCetak')?.value || '21 Juni 2026';
+      const tgl = document.getElementById('cr_tanggalCetak')?.value || '20 Desember 2026';
       const numKls = s.klsNum;
       const klsText = { "7": "7 (Tujuh)", "8": "8 (Delapan)", "9": "9 (Sembilan)", "10": "10 (Sepuluh)", "11": "11 (Sebelas)", "12": "12 (Dua Belas)" }[numKls] || numKls;
       const mudir = (parseInt(numKls, 10) >= 10 && parseInt(numKls, 10) <= 12)
