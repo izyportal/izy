@@ -15363,7 +15363,7 @@ let inboxSesiAktifNamaID = "";
       const mapelUmum = [];
       s.mapels.forEach((m, idx) => {
         const ml = m.toLowerCase();
-        if (ml.includes('aqidah') || ml.includes('akidah') || ml.includes('fiqih') || ml.includes('fikih') || ml.includes('dzikir') || ml.includes('doa') || ml.includes("do'a") || ml.includes('tajwid') || ml.includes('arab') || ml.includes('hadits') || ml.includes('qur') || ml.includes('siroh') || ml.includes('sejarah') || ml.includes('tahsin') || ml.includes('imla') || ml.includes('khat') || ml.includes('khot')) {
+        if (ml.includes('aqidah') || ml.includes('akidah') || ml.includes('fiqih') || ml.includes('fikih') || ml.includes('dzikir') || ml.includes('doa') || ml.includes("do'a") || ml.includes('tajwid') || ml.includes('arab') || ml.includes('hadits') || ml.includes('qur') || ml.includes('siroh') || ml.includes('sejarah') || ml.includes('tahsin') || ml.includes('imla') || ml.includes('khat') || ml.includes('khot') || ml.includes('baca kitab') || ml.includes('balaghoh') || ml.includes('nahwu') || ml.includes('shorof') || ml.includes('tafsir') || ml.includes('faro') || ml.includes('farai')) {
           mapelAgama.push({ nama: m, nilai: s.sc[idx] || 0 });
         } else {
           mapelUmum.push({ nama: m, nilai: s.sc[idx] || 0 });
