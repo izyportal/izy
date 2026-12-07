@@ -746,6 +746,7 @@
     width: 100%;
     height: 100%;
     display: block;
+    z-index: 0;
   }
   .cr-wm-logo {
     position: absolute;
@@ -755,9 +756,10 @@
     width: 86mm;
     height: 86mm;
     object-fit: contain;
-    filter: grayscale(100%) contrast(180%) brightness(0.72);
-    opacity: 0.15;
+    filter: grayscale(100%) contrast(150%) brightness(0.75);
+    opacity: 0.9;
     z-index: 1;
+    display: block;
   }
   .cr-kop-pondok {
     width: 100%;
@@ -1084,7 +1086,7 @@
   /* @page & @media print untuk Epson L3110, L3210, HP Ink Tank 500 */
   @page {
     size: A4 portrait;
-    margin: 5mm 7mm;
+    margin: 0;
   }
   @media print {
     html, body {
@@ -1109,11 +1111,11 @@
       background: #ffffff !important;
     }
     #cr_printAreaRoot .cr-a4-sheet {
-      width: 100% !important;
-      max-width: 196mm !important;
-      min-height: 0 !important;
+      width: 210mm !important;
+      max-width: 210mm !important;
+      min-height: 297mm !important;
       margin: 0 auto !important;
-      padding: 0 !important;
+      padding: 7mm 9mm !important;
       box-shadow: none !important;
       border: none !important;
       overflow: visible !important;
@@ -5563,6 +5565,9 @@
                     </button>
                     <button type="button" id="cr_btnRapor3A" onclick="crSetJenisRapor('rapor3a')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-slate-700 border border-slate-300 hover:bg-slate-100">
                       <i class="fa-solid fa-clipboard-check mr-1"></i> RAPOR 3A
+                    </button>
+                    <button type="button" id="cr_btnRekap" onclick="crSetJenisRapor('rekap')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-slate-700 border border-slate-300 hover:bg-slate-100">
+                      <i class="fa-solid fa-table-list mr-1"></i> REKAP
                     </button>
                   </div>
 
@@ -17101,11 +17106,14 @@ let inboxSesiAktifNamaID = "";
     };
 
     window.crSetJenisRapor = function(jenis) {
-      crJenisRapor = (jenis === 'rapor2' || jenis === 'pondok') ? 'rapor2' : (jenis === 'rapor3a' ? 'rapor3a' : 'rapor1');
+      crJenisRapor = (jenis === 'rapor2' || jenis === 'pondok')
+        ? 'rapor2'
+        : (jenis === 'rapor3a' ? 'rapor3a' : (jenis === 'rekap' ? 'rekap' : 'rapor1'));
       const mapPanel = {
         rapor1: document.getElementById('cr_btnRapor1'),
         rapor2: document.getElementById('cr_btnRapor2'),
-        rapor3a: document.getElementById('cr_btnRapor3A')
+        rapor3a: document.getElementById('cr_btnRapor3A'),
+        rekap: document.getElementById('cr_btnRekap')
       };
       Object.entries(mapPanel).forEach(([k, el]) => {
         if (!el) return;
@@ -17116,7 +17124,8 @@ let inboxSesiAktifNamaID = "";
       const mapOv = {
         rapor1: document.getElementById('cr_ovBtnRapor1'),
         rapor2: document.getElementById('cr_ovBtnRapor2'),
-        rapor3a: document.getElementById('cr_ovBtnRapor3A')
+        rapor3a: document.getElementById('cr_ovBtnRapor3A'),
+        rekap: document.getElementById('cr_ovBtnRekap')
       };
       Object.entries(mapOv).forEach(([k, el]) => {
         if (!el) return;
@@ -17127,27 +17136,74 @@ let inboxSesiAktifNamaID = "";
       window.renderLembarRapor();
     };
 
-    function crBuildWatermarkHtml() {
-      const uid = Math.random().toString(36).slice(2, 7);
-      const wmUnit = "PPS. IBNUL JAUZY - PERDAMAIAN - KEC. BINJAI   ";
-      const wmText = wmUnit.repeat(6);
-      let pathsHtml = "";
-      let textsHtml = "";
-      const rowStep = 16;
-      const totalRows = Math.ceil(1140 / rowStep);
-      for (let i = 0; i < totalRows; i++) {
-        const y = 12 + i * rowStep;
-        const pid = `crWm_${uid}_${i}`;
-        const d = `M -20 ${y} Q 80 ${y - 5}, 180 ${y} T 380 ${y} T 580 ${y} T 780 ${y} T 980 ${y}`;
-        pathsHtml += `<path id="${pid}" d="${d}" fill="none" />`;
-        textsHtml += `<text font-family="Arial, Helvetica, sans-serif" font-size="7.4" font-weight="700" letter-spacing="0.3" fill="#000000" fill-opacity="0.09"><textPath href="#${pid}" startOffset="0">${wmText}</textPath></text>`;
+    let _crWmPngCache = null;
+    function crGetWatermarkTextPng() {
+      if (_crWmPngCache) return _crWmPngCache;
+      const W = 1588;
+      const H = 2246;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      ctx.font = '700 19px Arial, Helvetica, sans-serif';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.19)';
+      ctx.textBaseline = 'middle';
+
+      const str = "PPS. IBNUL JAUZY - PERDAMAIAN - KEC. BINJAI   ".repeat(5);
+      const charWidths = [];
+      for (let c = 0; c < str.length; c++) {
+        charWidths.push(ctx.measureText(str[c]).width + 0.7);
       }
+
+      for (let baseY = 24; baseY <= H + 20; baseY += 40) {
+        let x = -20;
+        for (let c = 0; c < str.length; c++) {
+          if (x > W + 20) break;
+          const cw = charWidths[c];
+          const cx = x + cw * 0.5;
+          const cy = baseY + 11 * Math.sin(cx / 64);
+          const slope = (11 / 64) * Math.cos(cx / 64);
+          const angle = Math.atan(slope);
+          if (x > -20) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(angle);
+            ctx.fillText(str[c], -cw * 0.5, 0);
+            ctx.restore();
+          }
+          x += cw;
+        }
+      }
+
+      // Potong area lingkaran tengah agar teks tidak menimpa logo
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(W / 2, H / 2, 336, 0, Math.PI * 2);
+      ctx.fill();
+
+      _crWmPngCache = canvas.toDataURL('image/png');
+      return _crWmPngCache;
+    }
+
+    const CR_WM_LOGO_PRIMARY = "https://i.ibb.co.com/Vchj5f62/Logo-IZY.png";
+    const CR_WM_LOGO_FALLBACK = "https://i.ibb.co.com/C3bqBprM/Logo-IZY.png";
+    let _crWmLogoSrc = CR_WM_LOGO_PRIMARY;
+    (function preloadWmLogo() {
+      const img = new Image();
+      img.onload = () => { _crWmLogoSrc = CR_WM_LOGO_PRIMARY; };
+      img.onerror = () => {
+        const fb = new Image();
+        fb.src = CR_WM_LOGO_FALLBACK;
+        _crWmLogoSrc = CR_WM_LOGO_FALLBACK;
+      };
+      img.src = CR_WM_LOGO_PRIMARY;
+    })();
+
+    function crBuildWatermarkHtml() {
+      const wmPng = crGetWatermarkTextPng();
       return `
         <div class="cr-wm-layer" aria-hidden="true">
-          <svg class="cr-wm-svg" viewBox="0 0 794 1123" preserveAspectRatio="none">
-            <defs>${pathsHtml}</defs>
-            ${textsHtml}
-          </svg>
+          <img src="${wmPng}" alt="" class="cr-wm-svg" />
           <img src="https://i.ibb.co.com/Vchj5f62/Logo-IZY.png" onerror="this.onerror=null;this.src='https://i.ibb.co.com/C3bqBprM/Logo-IZY.png';" alt="Logo IZY" class="cr-wm-logo" />
         </div>`;
     }
@@ -17219,9 +17275,18 @@ let inboxSesiAktifNamaID = "";
           return vAq + vPkn + vBnd + vMtk + 80 + vBng + 80 + 80 + vPkw + vMtk + 80 + vFis + vKim + vLAr + vBng + vTik;
         };
 
-        const clsListR1 = (crClassData[s.gKey] && Array.isArray(crClassData[s.gKey].santriList) && crClassData[s.gKey].santriList.length > 0)
-          ? crClassData[s.gKey].santriList
-          : [s];
+        const getCombinedClassList = (st) => {
+          const kn = parseInt(st.klsNum, 10);
+          if (kn >= 10 && kn <= 12) {
+            const listL = (crClassData[`${kn}L`] && crClassData[`${kn}L`].santriList) || [];
+            const listP = (crClassData[`${kn}P`] && crClassData[`${kn}P`].santriList) || [];
+            const merged = [...listL, ...listP];
+            return merged.length > 0 ? merged : [st];
+          }
+          const clsObj = crClassData[st.gKey];
+          return (clsObj && Array.isArray(clsObj.santriList) && clsObj.santriList.length > 0) ? clsObj.santriList : [st];
+        };
+        const clsListR1 = getCombinedClassList(s);
         const r1RankTotals = clsListR1.map(st => ({ id: st.id, tot: hitungTotalK13Santri(st) })).sort((a, b) => b.tot - a.tot);
         const r1RankIdx = r1RankTotals.findIndex(x => x.id === s.id);
         const r1Sum = hitungTotalK13Santri(s);
@@ -17271,13 +17336,13 @@ let inboxSesiAktifNamaID = "";
             judul: "Kelompok C (Peminatan)",
             items: [
               { no: 1, nama: "Matematika", guru: gMap.mtk || "-", nilai: nMtk },
-              { no: 2, nama: "Biologi", guru: "Ust. Nur Walad, S.Pd.I", nilai: 80 },
+              { no: 2, nama: "Biologi", guru: "Ust. Nur Walad, S.Pd.I.", nilai: 80 },
               { no: 3, nama: "Fisika", guru: gMap.fisika || "-", nilai: nFisika },
               { no: 4, nama: "Kimia", guru: gMap.kimia || "-", nilai: nKimia }
             ]
           },
           {
-            judul: "LINTAS MINAT DAN/ATAU PENDALAMAN MINAT",
+            judul: "LINTAS MINAT / PENDALAMAN MINAT",
             items: [
               {
                 no: 1,
@@ -17570,7 +17635,7 @@ let inboxSesiAktifNamaID = "";
         { arab: "أصول الفقه", guru: pg.ushulFiqih || "-", res: findPondokMapel(['ushul fiqih', 'usul fiqih']) },
         { arab: "علم الفرائض", guru: pg.ilmuFaroidh || "-", res: findPondokMapel(['faro', 'farai']) },
         { arab: "التحسين", guru: pg.tahsin || "-", res: findPondokMapel(['tahsin']) },
-        { arab: "التاريخ الإسلامي", guru: pg.tarikh || "-", res: findPondokMapel(['siroh', 'tarikh', 'sejarah islam']) }
+        { arab: "سيرة نور اليقين", guru: pg.tarikh || "-", res: findPondokMapel(['siroh', 'tarikh', 'sejarah islam']) }
       ];
 
       const tulisRows = [];
@@ -17596,11 +17661,20 @@ let inboxSesiAktifNamaID = "";
       return [...tulisRows, ...lisanRows];
     }
 
-    function crGetPondokRankInfo(s) {
+    function crGetSantriClassPool(s) {
+      const kn = parseInt(s.klsNum, 10);
+      if (kn >= 10 && kn <= 12) {
+        const listL = (crClassData[`${kn}L`] && crClassData[`${kn}L`].santriList) || [];
+        const listP = (crClassData[`${kn}P`] && crClassData[`${kn}P`].santriList) || [];
+        const merged = [...listL, ...listP];
+        return merged.length > 0 ? merged : [s];
+      }
       const clsObj = crClassData[s.gKey];
-      const list = (clsObj && Array.isArray(clsObj.santriList) && clsObj.santriList.length > 0)
-        ? clsObj.santriList
-        : [s];
+      return (clsObj && Array.isArray(clsObj.santriList) && clsObj.santriList.length > 0) ? clsObj.santriList : [s];
+    }
+
+    function crGetPondokRankInfo(s) {
+      const list = crGetSantriClassPool(s);
       const totals = list.map(st => {
         const rws = crGetPondokRowsData(st);
         const tot = rws.reduce((acc, r) => acc + (Math.round(Number(r.nilai) || 0)), 0);
@@ -17819,7 +17893,12 @@ let inboxSesiAktifNamaID = "";
                     <tr><td style="text-align:center;">3</td><td>Pengembangan Diri</td><td style="text-align:center;">${sumPengDiri}</td><td style="text-align:center;"></td></tr>
                     <tr><td style="text-align:center;">4</td><td>Akhlak Mulia dan Kepribadian</td><td style="text-align:center;">${sumAkhlak}</td><td style="text-align:center;"></td></tr>
                     <tr><td colspan="2" style="text-align:center; font-weight:700;">Total</td><td style="text-align:center; font-weight:700;">${grandTotal}</td><td></td></tr>
-                    <tr><td colspan="2" style="text-align:center; font-weight:700;">Peringkat</td><td style="text-align:center; font-weight:700;">${s.rankSantri}</td><td style="text-align:center;">dari ${s.rankTotal} Siswa</td></tr>
+                    <tr><td colspan="2" style="text-align:center; font-weight:700;">Peringkat</td><td style="text-align:center; font-weight:700;">${(() => {
+                      const pool = crGetSantriClassPool(s);
+                      const sums = pool.map(st => crGetRekapSantriSummary(st)).sort((a, b) => b.jumlahNilai - a.jumlahNilai);
+                      const idx = sums.findIndex(x => x.id === s.id);
+                      return idx >= 0 ? idx + 1 : s.rankSantri;
+                    })()}</td><td style="text-align:center;">dari ${crGetSantriClassPool(s).length} Siswa</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -17842,6 +17921,158 @@ let inboxSesiAktifNamaID = "";
                   <div>Perdamaian, ${crEscapeHtml(tgl)}</div>
                   <div>Wali Kelas</div>
                   <div class="cr-ttd-space" style="height:68px;"></div>
+                  <div class="cr-ttd-name">( .................................................. )</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function crGetRekapSantriSummary(st) {
+      const klsN = parseInt(st.klsNum, 10);
+      let sumUmum = Math.round(Number(st.sum) || 0);
+      if (klsN >= 10 && klsN <= 12) {
+        const getRawFor = (keywords) => {
+          const kws = keywords.map(k => k.toLowerCase());
+          for (let idx = 0; idx < st.mapels.length; idx++) {
+            const ml = String(st.mapels[idx] || '').toLowerCase();
+            if (kws.some(kw => ml.includes(kw))) {
+              const clsObj = crClassData[st.gKey];
+              let classHasAny = false;
+              if (clsObj && Array.isArray(clsObj.santriList)) {
+                classHasAny = clsObj.santriList.some(x => (parseFloat(x.sc[idx]) || 0) > 0);
+              }
+              return { found: true, classHasAny, raw: parseFloat(st.sc[idx]) || 0 };
+            }
+          }
+          return { found: false, classHasAny: false, raw: 0 };
+        };
+        const kv = (rv, mn, mx) => Math.round(mn + (Math.max(0, Math.min(100, Number(rv) || 0)) / 100) * (mx - mn));
+        const pknI = getRawFor(['ppkn', 'pkn', 'pancasila']);
+        const vAq = kv(getRawFor(['aqidah', 'akidah']).raw, 75, 97);
+        const vPkn = (pknI.found && pknI.classHasAny) ? kv(pknI.raw, 70, 97) : 80;
+        const vBnd = kv(getRawFor(['bahasa indonesia', 'b. indonesia', 'indonesia']).raw, 70, 97);
+        const vMtk = kv(getRawFor(['matematika', 'mtk']).raw, 70, 97);
+        const vBng = kv(getRawFor(['bahasa inggris', 'b. inggris', 'inggris']).raw, 70, 97);
+        const vPkw = kv(getRawFor(['pkwu', 'prakarya']).raw, 70, 97);
+        const vFis = kv(getRawFor(['fisika']).raw, 70, 97);
+        const vKim = kv(getRawFor(['kimia']).raw, 70, 97);
+        const vTik = kv(getRawFor(['komputer', 'tik', 'informatika']).raw, 70, 97);
+        const vLAr = kv((st.nilaiLintasMinat !== null && st.nilaiLintasMinat !== undefined) ? (parseFloat(st.nilaiLintasMinat) || 0) : 0, 70, 97);
+        sumUmum = vAq + vPkn + vBnd + vMtk + 80 + vBng + 80 + 80 + vPkw + vMtk + 80 + vFis + vKim + vLAr + vBng + vTik;
+      }
+
+      const pondokRows = crGetPondokRowsData(st);
+      const sumPondok = pondokRows.reduce((a, b) => a + (Math.round(Number(b.nilai) || 0)), 0);
+      const rerataPondok = Number((sumPondok / (pondokRows.length || 1)).toFixed(2));
+
+      const pd = st.pengembanganDiri || {};
+      const sumPengDiri = Math.round(Number(pd.arab) || 0) + Math.round(Number(pd.indonesia) || 0) + Math.round(Number(pd.inggris) || 0) + Math.round(Number(pd.ist) || 0);
+
+      const ac = st.adabCounts || { pengasuhan: 0, kbm: 0, kst: 0 };
+      const nPeng = Math.max(0, 100 - (Number(ac.pengasuhan) || 0));
+      const nKbm = Math.max(0, 100 - (Number(ac.kbm) || 0));
+      const nKst = Math.max(0, 100 - (Number(ac.kst) || 0));
+      const sumAkhlak = (nPeng * 3) + (nKbm * 3) + (nKst * 3);
+
+      const jumlahNilai = sumUmum + sumPondok + sumPengDiri + sumAkhlak;
+      const grade = rerataPondok >= 98 ? 'I' : (rerataPondok >= 95 ? 'II' : (rerataPondok >= 90 ? 'III' : '-'));
+
+      return {
+        id: st.id,
+        nama: st.nama,
+        nis: st.nis || '-',
+        jumlahNilai,
+        rerataPondok,
+        grade
+      };
+    }
+
+    function crBuildRekapKelasHtml(s) {
+      const semester = document.getElementById('cr_semester')?.value || '';
+      const semText = !semester ? '-' : (semester.toLowerCase() === 'ganjil' ? '1 (Satu)' : '2 (Dua)');
+      const tp = '2026/2027';
+      const tgl = document.getElementById('cr_tanggalCetak')?.value || '21 Juni 2026';
+      const klsNum = parseInt(s.klsNum, 10);
+      const program = (klsNum >= 10 && klsNum <= 12) ? 'MIPA' : 'Reguler';
+
+      const rawList = crGetSantriClassPool(s);
+
+      // Hitung ringkasan tiap santri & tentukan peringkat berdasarkan Jumlah Nilai (descending)
+      const summaries = rawList.map(st => crGetRekapSantriSummary(st));
+      const sortedRank = [...summaries].sort((a, b) => b.jumlahNilai - a.jumlahNilai);
+      const rankById = {};
+      sortedRank.forEach((item, idx) => { rankById[item.id] = idx + 1; });
+
+      // Tampilkan urut abjad nama (atau sesuai daftar kelas) dengan kolom Peringkat & Keterangan
+      const displayRows = [...summaries].sort((a, b) => a.nama.localeCompare(b.nama));
+      const rowsHtml = displayRows.map((row, idx) => {
+        const peringkat = rankById[row.id] || (idx + 1);
+        const ket = (peringkat === 1 || peringkat === 2 || peringkat === 3) ? 'Bea Siswa' : '-';
+        const ketStyle = ket === 'Bea Siswa' ? 'font-weight:700; color:#0f766e;' : '';
+        return `
+          <tr>
+            <td style="text-align:center; width:28px;">${idx + 1}</td>
+            <td style="text-align:left;">${crEscapeHtml(row.nama)}</td>
+            <td style="text-align:center; width:82px;">${crEscapeHtml(row.nis)}</td>
+            <td style="text-align:center; width:64px; font-weight:600;">${row.jumlahNilai}</td>
+            <td style="text-align:center; width:80px;">${row.rerataPondok.toFixed(2)}</td>
+            <td style="text-align:center; width:46px; font-weight:600;">${row.grade}</td>
+            <td style="text-align:center; width:56px; font-weight:700;">${peringkat}</td>
+            <td style="text-align:center; width:84px; ${ketStyle}">${ket}</td>
+          </tr>`;
+      }).join('');
+
+      return `
+        <div class="cr-a4-sheet">
+          ${crBuildWatermarkHtml()}
+          <div class="cr-a4-inner">
+            <div style="text-align:center; font-size:11.5pt; font-weight:700; border-bottom:2px solid #000; padding-bottom:4px; margin-bottom:6px; letter-spacing:0.3px;">
+              LAPORAN KOLEKTIF CAPAIAN HASIL BELAJAR
+            </div>
+
+            <div class="cr-k13-id-grid" style="margin-bottom:8px;">
+              <div class="cr-id-col" style="flex:1;">
+                <table class="cr-k13-id-table">
+                  <tr><td style="width:92px;">Kelas</td><td style="width:10px;">:</td><td><b>${crEscapeHtml((klsNum >= 10 && klsNum <= 12) ? `${klsNum} (Putra & Putri)` : s.gKey)}</b></td></tr>
+                  <tr><td>Semester</td><td>:</td><td>${crEscapeHtml(semText)}</td></tr>
+                  <tr><td>Tahun Ajaran</td><td>:</td><td>${crEscapeHtml(tp)}</td></tr>
+                </table>
+              </div>
+              <div class="cr-id-col" style="flex:1;">
+                <table class="cr-k13-id-table">
+                  <tr><td style="width:92px;">Program</td><td style="width:10px;">:</td><td>${crEscapeHtml(program)}</td></tr>
+                  <tr><td>Jumlah siswa</td><td>:</td><td>${displayRows.length}</td></tr>
+                  <tr><td>Wali Kelas</td><td>:</td><td>..................................................</td></tr>
+                </table>
+              </div>
+            </div>
+
+            <table class="cr-r3a-table" style="font-size:8.4pt;">
+              <thead>
+                <tr>
+                  <th style="width:28px;">No</th>
+                  <th>Nama</th>
+                  <th style="width:82px;">NIS</th>
+                  <th style="width:64px;">Jumlah<br>Nilai</th>
+                  <th style="width:80px;">Rerata Mapel<br>Pondok</th>
+                  <th style="width:46px;">Grade</th>
+                  <th style="width:56px;">Peringkat</th>
+                  <th style="width:84px;">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+
+            <div class="cr-ttd-wrap" style="margin-top:16px; font-size:9pt;">
+              <div class="cr-ttd-row" style="justify-content:flex-end;">
+                <div class="cr-ttd-box">
+                  <div>Perdamaian, ${crEscapeHtml(tgl)}</div>
+                  <div>Wali Kelas</div>
+                  <div class="cr-ttd-space" style="height:60px;"></div>
                   <div class="cr-ttd-name">( .................................................. )</div>
                 </div>
               </div>
@@ -17906,10 +18137,12 @@ let inboxSesiAktifNamaID = "";
 
       const sheetHtml = (crJenisRapor === 'rapor2' || crJenisRapor === 'pondok')
         ? crBuildRaporPondokHtml(santri)
-        : (crJenisRapor === 'rapor3a' ? crBuildRapor3AHtml(santri) : crBuildRaporUmumHtml(santri));
+        : (crJenisRapor === 'rapor3a'
+            ? crBuildRapor3AHtml(santri)
+            : (crJenisRapor === 'rekap' ? crBuildRekapKelasHtml(santri) : crBuildRaporUmumHtml(santri)));
       const jenisLabel = (crJenisRapor === 'rapor2' || crJenisRapor === 'pondok')
         ? 'RAPOR 2'
-        : (crJenisRapor === 'rapor3a' ? 'RAPOR 3A' : 'RAPOR 1');
+        : (crJenisRapor === 'rapor3a' ? 'RAPOR 3A' : (crJenisRapor === 'rekap' ? 'REKAP' : 'RAPOR 1'));
 
       container.innerHTML = sheetHtml;
       requestAnimationFrame(() => crAutoFitA4(container));
@@ -17934,10 +18167,12 @@ let inboxSesiAktifNamaID = "";
       if (!ov || !ovHost) return;
       const ovLabel = (crJenisRapor === 'rapor2' || crJenisRapor === 'pondok')
         ? 'RAPOR 2'
-        : (crJenisRapor === 'rapor3a' ? 'RAPOR 3A' : 'RAPOR 1');
+        : (crJenisRapor === 'rapor3a' ? 'RAPOR 3A' : (crJenisRapor === 'rekap' ? 'REKAP' : 'RAPOR 1'));
       ovHost.innerHTML = (crJenisRapor === 'rapor2' || crJenisRapor === 'pondok')
         ? crBuildRaporPondokHtml(santri)
-        : (crJenisRapor === 'rapor3a' ? crBuildRapor3AHtml(santri) : crBuildRaporUmumHtml(santri));
+        : (crJenisRapor === 'rapor3a'
+            ? crBuildRapor3AHtml(santri)
+            : (crJenisRapor === 'rekap' ? crBuildRekapKelasHtml(santri) : crBuildRaporUmumHtml(santri)));
       if (ovInfo) ovInfo.textContent = `${santri.nama} — Kelas ${santri.gKey} (${ovLabel} • A4)`;
       ov.classList.remove('hidden');
       document.body.classList.add('cr-printview-active');
@@ -24089,6 +24324,7 @@ Bendahara IZY`;
         <button type="button" onclick="crSetJenisRaporFromOverlay('rapor1')" id="cr_ovBtnRapor1" class="px-3 py-1.5 rounded text-xs font-bold bg-teal-600 text-white cursor-pointer">RAPOR 1</button>
         <button type="button" onclick="crSetJenisRaporFromOverlay('rapor2')" id="cr_ovBtnRapor2" class="px-3 py-1.5 rounded text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 cursor-pointer">RAPOR 2</button>
         <button type="button" onclick="crSetJenisRaporFromOverlay('rapor3a')" id="cr_ovBtnRapor3A" class="px-3 py-1.5 rounded text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 cursor-pointer">RAPOR 3A</button>
+        <button type="button" onclick="crSetJenisRaporFromOverlay('rekap')" id="cr_ovBtnRekap" class="px-3 py-1.5 rounded text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 cursor-pointer">REKAP</button>
         <button type="button" onclick="cetakDariPrintView()" class="px-4 py-1.5 rounded text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white flex items-center gap-1.5 cursor-pointer shadow">
           <i class="fa-solid fa-print"></i> Print Out Sekarang
         </button>
