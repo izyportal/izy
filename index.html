@@ -1274,6 +1274,9 @@
             <button id="tabBtnBelumSetoran" onclick="pindahMenu('belumSetoran')" class="nav-btn w-full text-left p-2 rounded-lg text-xs font-semibold text-teal-200 flex items-center gap-2">
               <i class="fa-solid fa-circle-exclamation w-4 text-center"></i> Belum Setoran Hari Ini
             </button>
+            <button id="tabBtnHasilUjianTahfizh" onclick="pindahMenu('hasilUjianTahfizh')" class="nav-btn w-full text-left p-2 rounded-lg text-xs font-semibold text-teal-200 flex items-center gap-2">
+              <i class="fa-solid fa-file-signature w-4 text-center"></i> Hasil Ujian Tahfizh
+            </button>
           </div>
         </div>
 
@@ -1333,7 +1336,7 @@
             </span>
           </div>
         </button>
-        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE : 06.12.2026</p>
+        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE : 07.12.2026</p>
       </div>
     </aside>
 
@@ -4585,6 +4588,86 @@
             </div>
           </section>
 
+          <section id="panelHasilUjianTahfizh" class="w-full hidden animate-[fadeIn_0.3s_ease-in-out]">
+            <div class="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden flex flex-col h-[calc(100vh-4.5rem)]">
+              <div class="bg-gradient-to-r from-teal-900 to-teal-700 px-5 py-2.5 flex justify-between items-center text-white shrink-0">
+                <div>
+                  <h2 class="text-xs font-black tracking-widest uppercase">Hasil Ujian Tahfizh</h2>
+                  <p class="text-[9px] text-teal-100 font-medium">Rekapitulasi nilai ujian tahfizh santri (Nilai Asli &amp; Bobot 30% KST)</p>
+                </div>
+                <button type="button" onclick="hutForceRefresh()" id="btnRefreshHut" class="bg-white/15 hover:bg-white text-white hover:text-teal-900 px-2.5 py-1 rounded text-[9px] uppercase font-bold tracking-wider transition flex items-center gap-1.5 shadow-sm">
+                  <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                </button>
+              </div>
+
+              <div class="p-4 flex flex-col flex-1 overflow-hidden space-y-3 bg-slate-50/50">
+                <!-- Filter -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 w-full shrink-0">
+                  <input type="text" id="hutFilterNama" oninput="hutHandleFilter()" placeholder="Cari nama santri / penguji..." class="py-2 px-3 text-[11px] font-bold rounded-lg border border-slate-200 bg-white shadow-sm outline-none focus:border-teal-600 text-slate-700">
+                  <select id="hutFilterKelas" onchange="hutHandleFilter()" class="py-2 px-3 text-[11px] font-bold rounded-lg border border-slate-200 bg-white shadow-sm outline-none focus:border-teal-600 text-slate-700">
+                    <option value="">-- Semua Kelas --</option>
+                  </select>
+                  <select id="hutFilterKategori" onchange="hutHandleFilter()" class="py-2 px-3 text-[11px] font-bold rounded-lg border border-slate-200 bg-white shadow-sm outline-none focus:border-teal-600 text-slate-700">
+                    <option value="">-- Semua Kategori --</option>
+                  </select>
+                  <select id="hutFilterSemester" onchange="hutHandleFilter()" class="py-2 px-3 text-[11px] font-bold rounded-lg border border-slate-200 bg-white shadow-sm outline-none focus:border-teal-600 text-slate-700">
+                    <option value="">-- Semua Semester --</option>
+                  </select>
+                </div>
+
+                <!-- Ringkasan -->
+                <div class="grid grid-cols-3 gap-2 shrink-0">
+                  <div class="bg-white border border-slate-200 rounded-lg px-3 py-2 shadow-sm flex items-center justify-between">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase">Total Data</span>
+                    <span id="hutStatTotal" class="text-xs font-black text-teal-800">0</span>
+                  </div>
+                  <div class="bg-white border border-slate-200 rounded-lg px-3 py-2 shadow-sm flex items-center justify-between">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase">Rata Nilai Asli</span>
+                    <span id="hutStatRataAsli" class="text-xs font-black text-teal-800">0.0</span>
+                  </div>
+                  <div class="bg-white border border-slate-200 rounded-lg px-3 py-2 shadow-sm flex items-center justify-between">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase">Rata KST (30%)</span>
+                    <span id="hutStatRata30" class="text-xs font-black text-emerald-700">0.0</span>
+                  </div>
+                </div>
+
+                <!-- Tabel -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden flex-1 flex flex-col bg-white shadow-sm">
+                  <div id="hutLoading" class="flex-1 p-4 flex items-center justify-center text-teal-700 font-bold text-xs">
+                    <span class="text-center"><i class="fa-solid fa-spinner fa-spin text-xl mb-2 block"></i>Menarik data hasil ujian tahfizh...</span>
+                  </div>
+                  <div id="hutKonten" class="hidden flex-1 flex-col overflow-hidden">
+                    <div id="hutTableWrapper" class="overflow-auto flex-1">
+                      <table class="w-full text-[11px] border-collapse">
+                        <thead class="bg-teal-900 text-white uppercase text-[10px] tracking-wider sticky top-0 z-10 shadow-sm">
+                          <tr>
+                            <th class="border-r border-teal-800 px-2.5 py-2.5 text-center w-10">No</th>
+                            <th class="border-r border-teal-800 px-3 py-2.5 text-left min-w-[170px]">Nama Santri</th>
+                            <th class="border-r border-teal-800 px-2.5 py-2.5 text-center">Kelas</th>
+                            <th class="border-r border-teal-800 px-2.5 py-2.5 text-center">Kategori</th>
+                            <th class="border-r border-teal-800 px-2.5 py-2.5 text-center">Jumlah Juz</th>
+                            <th class="border-r border-teal-800 px-2.5 py-2.5 text-center">Semester</th>
+                            <th class="border-r border-teal-800 px-2.5 py-2.5 text-center">Tanggal</th>
+                            <th class="border-r border-teal-800 px-2.5 py-2.5 text-center">Nilai Asli</th>
+                            <th class="border-r border-teal-800 px-2.5 py-2.5 text-center bg-teal-950 text-emerald-300">Nilai (30%)</th>
+                            <th class="border-r border-teal-800 px-3 py-2.5 text-left min-w-[150px]">Penguji</th>
+                            <th class="px-3 py-2.5 text-left min-w-[160px]">Catatan</th>
+                          </tr>
+                        </thead>
+                        <tbody id="hutTbody" class="divide-y divide-slate-100"></tbody>
+                      </table>
+                    </div>
+                    <div class="flex items-center justify-center gap-3 py-2.5 border-t border-slate-100 bg-slate-50/70 shrink-0">
+                      <button type="button" id="hutPrevBtn" onclick="hutGantiHalaman(-1)" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-bold uppercase tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed">Sebelumnya</button>
+                      <span id="hutInfoHal" class="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Hal 1 / 1</span>
+                      <button type="button" id="hutNextBtn" onclick="hutGantiHalaman(1)" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-bold uppercase tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed">Selanjutnya</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
           <section id="panelDownload" class="w-full hidden animate-[fadeIn_0.3s_ease-in-out]">
             <div class="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden flex flex-col h-[calc(100vh-4.5rem)]">
               <div class="bg-gradient-to-r from-teal-900 to-teal-700 px-5 py-2.5 flex justify-between items-center text-white shrink-0">
@@ -5047,7 +5130,7 @@
                     </div>
                     <div class="flex items-center gap-1">
                       <label class="text-[10px] font-bold text-slate-500 uppercase">Tanggal:</label>
-                      <input type="text" id="cr_tanggalCetak" value="20 Desember 2026" onchange="renderLembarRapor()" class="w-32 px-2 py-1 text-xs border border-slate-300 rounded bg-white font-semibold outline-none" />
+                      <input type="text" id="cr_tanggalCetak" value="21 Juni 2026" onchange="renderLembarRapor()" class="w-32 px-2 py-1 text-xs border border-slate-300 rounded bg-white font-semibold outline-none" />
                     </div>
                   </div>
                 </div>
@@ -6798,7 +6881,7 @@
       rekapNilai: 'menuRekap', nilaiRataAkademik: 'menuRekap', rekapAbsenKbm: 'menuRekap',
       rekapKinerja: 'menuRekap', cekInputNilai: 'menuRekap', rekapPrestasi: 'menuRekap',
       rankingKelas: 'menuRekap', rosterMapel: 'menuRekap', cetakRapor: 'menuRekap',
-      rekapTahfizh: 'menuRekapTahfizh', rekapTasmi: 'menuRekapTahfizh', capaianTahfizh: 'menuRekapTahfizh', belumSetoran: 'menuRekapTahfizh',
+      rekapTahfizh: 'menuRekapTahfizh', rekapTasmi: 'menuRekapTahfizh', capaianTahfizh: 'menuRekapTahfizh', belumSetoran: 'menuRekapTahfizh', hasilUjianTahfizh: 'menuRekapTahfizh',
       rekapAdab: 'menuRekapPengasuh', klasemenAdab: 'menuRekapPengasuh', rekapAmalYaumi: 'menuRekapPengasuh'
     };
 
@@ -6808,7 +6891,7 @@
       'rekapKbm', 'rekapTahfizh', 'rekapNilai', 'rekapAbsenKbm', 'rekapAdab',
       'rekapKinerja', 'cekInputNilai', 'cekJurnal', 'rekapPrestasi', 'profilData',
       'rosterMapel', 'rankingKelas', 'klasemenAdab', 'rekapTasmi', 'inputTasmi',
-      'capaianTahfizh', 'belumSetoran', 'download', 'inbox', 'ujian', 'kontrolUjian',
+      'capaianTahfizh', 'belumSetoran', 'hasilUjianTahfizh', 'download', 'inbox', 'ujian', 'kontrolUjian',
       'kaldik', 'daftar', 'galeri', 'nilaiRataAkademik', 'cetakRapor', 'inputAmalYaumi', 'rekapAmalYaumi', 'inputKeuangan', 'saldoKeuangan', 'tunggakanSpp', 'tunggakanPangkal', 'tunggakanDaftar', 'kasMasuk', 'kasKeluar', 'gajiStaf'
     ]);
 
@@ -6850,7 +6933,7 @@
       const panels = [
         'panelBeranda', 'panelInputSoal', 'panelDaftarSoal', 'panelCekBankSoal', 'panelSettingSoal',
         'panelSetoran', 'panelInputKbm', 'panelNilaiKbm', 'panelAbsenKbm', 'panelAbsenKst', 'panelAdab',
-        'panelRekapKbm', 'panelRekapTahfizh', 'panelRekapNilai', 'panelRekapAbsenKbm', 'panelRekapAdab', 'panelRekapKinerja', 'panelCekInputNilai', 'panelCekJurnal', 'panelRekapPrestasi', 'panelProfilData', 'panelRosterMapel', 'panelRankingKelas', 'panelKlasemenAdab', 'panelRekapTasmi', 'panelInputTasmi', 'panelCapaianTahfizh', 'panelBelumSetoran', 'panelDownload', 'panelInbox', 'panelUjian', 'panelKontrolUjian', 'panelKaldik', 'panelDaftar', 'panelGaleri', 'panelNilaiRataAkademik', 'panelCetakRapor', 'panelInputAmalYaumi', 'panelRekapAmalYaumi', 'panelInputKeuangan', 'panelSaldoKeuangan', 'panelTunggakanSpp', 'panelTunggakanPangkal', 'panelTunggakanDaftar', 'panelKasMasuk', 'panelKasKeluar', 'panelGajiStaf'
+        'panelRekapKbm', 'panelRekapTahfizh', 'panelRekapNilai', 'panelRekapAbsenKbm', 'panelRekapAdab', 'panelRekapKinerja', 'panelCekInputNilai', 'panelCekJurnal', 'panelRekapPrestasi', 'panelProfilData', 'panelRosterMapel', 'panelRankingKelas', 'panelKlasemenAdab', 'panelRekapTasmi', 'panelInputTasmi', 'panelCapaianTahfizh', 'panelBelumSetoran', 'panelHasilUjianTahfizh', 'panelDownload', 'panelInbox', 'panelUjian', 'panelKontrolUjian', 'panelKaldik', 'panelDaftar', 'panelGaleri', 'panelNilaiRataAkademik', 'panelCetakRapor', 'panelInputAmalYaumi', 'panelRekapAmalYaumi', 'panelInputKeuangan', 'panelSaldoKeuangan', 'panelTunggakanSpp', 'panelTunggakanPangkal', 'panelTunggakanDaftar', 'panelKasMasuk', 'panelKasKeluar', 'panelGajiStaf'
       ];
       panels.forEach(p => {
         const el = document.getElementById(p);
@@ -6860,7 +6943,7 @@
       const tabs = [
         'tabBtnBeranda', 'tabBtnInputSoal', 'tabBtnDaftarSoal', 'tabBtnCekBankSoal', 'tabBtnSettingSoal',
         'tabBtnSetoran', 'tabBtnInputKbm', 'tabBtnNilaiKbm', 'tabBtnAbsenKbm', 'tabBtnAbsenKst', 'tabBtnAdab',
-        'tabBtnRekapKbm', 'tabBtnRekapTahfizh', 'tabBtnRekapNilai', 'tabBtnRekapAbsenKbm', 'tabBtnRekapAdab', 'tabBtnRekapKinerja', 'tabBtnCekInputNilai', 'tabBtnCekJurnal', 'tabBtnRekapPrestasi', 'tabBtnProfilData', 'tabBtnRosterMapel', 'tabBtnRankingKelas', 'tabBtnKlasemenAdab', 'tabBtnRekapTasmi', 'tabBtnInputTasmi', 'tabBtnCapaianTahfizh', 'tabBtnBelumSetoran', 'tabBtnDownload', 'tabBtnInbox', 'tabBtnUjian', 'tabBtnKontrolUjian', 'tabBtnKaldik', 'tabBtnDaftar', 'tabBtnGaleri', 'tabBtnNilaiRataAkademik', 'tabBtnCetakRapor', 'tabBtnInputAmalYaumi', 'tabBtnRekapAmalYaumi', 'tabBtnInputKeuangan', 'tabBtnSaldoKeuangan', 'tabBtnTunggakanSpp', 'tabBtnTunggakanPangkal', 'tabBtnTunggakanDaftar', 'tabBtnKasMasuk', 'tabBtnKasKeluar', 'tabBtnGajiStaf'
+        'tabBtnRekapKbm', 'tabBtnRekapTahfizh', 'tabBtnRekapNilai', 'tabBtnRekapAbsenKbm', 'tabBtnRekapAdab', 'tabBtnRekapKinerja', 'tabBtnCekInputNilai', 'tabBtnCekJurnal', 'tabBtnRekapPrestasi', 'tabBtnProfilData', 'tabBtnRosterMapel', 'tabBtnRankingKelas', 'tabBtnKlasemenAdab', 'tabBtnRekapTasmi', 'tabBtnInputTasmi', 'tabBtnCapaianTahfizh', 'tabBtnBelumSetoran', 'tabBtnHasilUjianTahfizh', 'tabBtnDownload', 'tabBtnInbox', 'tabBtnUjian', 'tabBtnKontrolUjian', 'tabBtnKaldik', 'tabBtnDaftar', 'tabBtnGaleri', 'tabBtnNilaiRataAkademik', 'tabBtnCetakRapor', 'tabBtnInputAmalYaumi', 'tabBtnRekapAmalYaumi', 'tabBtnInputKeuangan', 'tabBtnSaldoKeuangan', 'tabBtnTunggakanSpp', 'tabBtnTunggakanPangkal', 'tabBtnTunggakanDaftar', 'tabBtnKasMasuk', 'tabBtnKasKeluar', 'tabBtnGajiStaf'
       ];
       tabs.forEach(t => {
         const el = document.getElementById(t);
@@ -6988,6 +7071,10 @@
         document.getElementById('panelCapaianTahfizh').classList.remove('hidden');
         document.getElementById('tabBtnCapaianTahfizh').classList.add('active');
         if (typeof window.muatCapaianTahfizh === 'function') window.muatCapaianTahfizh();
+      } else if (menu === 'hasilUjianTahfizh') {
+        document.getElementById('panelHasilUjianTahfizh').classList.remove('hidden');
+        document.getElementById('tabBtnHasilUjianTahfizh').classList.add('active');
+        if (typeof window.muatHasilUjianTahfizh === 'function') window.muatHasilUjianTahfizh(false);
       } else if (menu === 'belumSetoran') {
         document.getElementById('panelBelumSetoran').classList.remove('hidden');
         document.getElementById('tabBtnBelumSetoran').classList.add('active');
@@ -13197,12 +13284,39 @@
       .trim()
       .replace(/\s+/g, " ");
 
+    const prestasiNormKey = (name) => prestasiFixName(name)
+      .replace(/['"`’‘\-.,]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
     const prestasiToNumber = (value) => {
       if (typeof value === "number") return Number.isFinite(value) ? value : null;
       if (value === null || value === undefined || value === "") return null;
       const number = Number(String(value).trim().replace(",", "."));
       return Number.isFinite(number) ? number : null;
     };
+
+    async function fetchNilaiUjianTahfizhData() {
+      let data = null;
+      try {
+        const snap = await get(ref(dbUjianTahfizh, "nilai_ujian_tahfizh"));
+        if (snap && snap.exists()) data = snap.val();
+      } catch (e) {
+        console.error("Error SDK KST:", e);
+      }
+      if (!data || (typeof data === "object" && Object.keys(data).length === 0)) {
+        try {
+          const res = await fetch("https://nilai-ujian-tahfizh-default-rtdb.asia-southeast1.firebasedatabase.app/nilai_ujian_tahfizh.json");
+          if (res.ok) {
+            const json = await res.json();
+            if (json && typeof json === "object") data = json;
+          }
+        } catch (e2) {
+          console.error("Error REST KST:", e2);
+        }
+      }
+      return data || {};
+    }
 
     window.loadDataPrestasi = async function(isForceRefresh = false) {
       const tbody = document.getElementById("prestasiTableBody");
@@ -13224,10 +13338,11 @@
         await Promise.all([
           window.kbmFetchAllAkademik(isForceRefresh).then(d => rawAka = d || {}).catch(e => console.error("Error Aka:", e)),
           get(ref(dbAdab, "laporan_adab")).then(s => rawAdab = s.val() || {}).catch(e => console.error("Error Adab:", e)),
-          get(ref(dbUjianTahfizh, "nilai_ujian_tahfizh")).then(s => rawKst = s.val() || {}).catch(e => console.error("Error KST:", e)),
+          fetchNilaiUjianTahfizhData().then(d => rawKst = d || {}).catch(e => console.error("Error KST:", e)),
           get(ref(dbKBM, "master_mapel")).then(s => snapMapel = s).catch(e => console.error("Error Mapel:", e))
         ]);
         const rekap = new Map();
+        const normKeyToNama = new Map();
         const masterMapelMap = {};
 
         if (snapMapel.exists()) {
@@ -13242,10 +13357,16 @@
         }
 
         const getOrCreateSantri = (nama, klsNum, jk) => {
-          if (!rekap.has(nama)) {
-            rekap.set(nama, { akaPH: {}, akaPTS: {}, akaPAS: {}, kstSkor: [], adabPoin: 0, gKey: null });
+          const nKey = prestasiNormKey(nama);
+          let canonicalNama = nama;
+          if (!rekap.has(canonicalNama) && nKey && normKeyToNama.has(nKey)) {
+            canonicalNama = normKeyToNama.get(nKey);
           }
-          const santri = rekap.get(nama);
+          if (!rekap.has(canonicalNama)) {
+            rekap.set(canonicalNama, { akaPH: {}, akaPTS: {}, akaPAS: {}, kstSkor: [], adabPoin: 0, gKey: null });
+            if (nKey && !normKeyToNama.has(nKey)) normKeyToNama.set(nKey, canonicalNama);
+          }
+          const santri = rekap.get(canonicalNama);
           if (!santri.gKey && klsNum && jk) santri.gKey = `${klsNum}${jk}`;
           return santri;
         };
@@ -13278,13 +13399,15 @@
         const bacaRecordKst = (node) => {
           if (!node || typeof node !== "object") return;
 
-          const rawNama = node.namaSantri ?? node.nama_santri ?? node.nama;
+          const rawNama = node.namaSantri ?? node.nama_santri ?? node.nama ?? node.santri;
           const punyaFieldNilai = Object.prototype.hasOwnProperty.call(node, "nilai") ||
-            Object.prototype.hasOwnProperty.call(node, "skor");
+            Object.prototype.hasOwnProperty.call(node, "skor") ||
+            Object.prototype.hasOwnProperty.call(node, "nilaiAsli") ||
+            Object.prototype.hasOwnProperty.call(node, "nilai_asli");
 
           if (rawNama !== undefined && punyaFieldNilai) {
             const nama = prestasiFixName(rawNama);
-            const nilai = prestasiToNumber(node.nilai ?? node.skor);
+            const nilai = prestasiToNumber(node.nilai ?? node.skor ?? node.nilaiAsli ?? node.nilai_asli);
             if (nama && nilai !== null) {
               getOrCreateSantri(nama, null, null).kstSkor.push(nilai);
             }
@@ -13427,6 +13550,198 @@
       window.loadDataPrestasi(true).finally(() => {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> Refresh';
+      });
+    };
+
+    // ==========================================
+    // 12B. LOGIKA REKAP HASIL UJIAN TAHFIZH
+    // ==========================================
+    let hutMasterData = [];
+    let hutFilteredData = [];
+    let hutCurrentPage = 1;
+    const hutRowsPerPage = 25;
+    let hutLoadedOnce = false;
+
+    function hutExtractRecords(node, out) {
+      if (!node || typeof node !== "object") return;
+      const rawNama = node.namaSantri ?? node.nama_santri ?? node.nama ?? node.santri;
+      const punyaNilai = Object.prototype.hasOwnProperty.call(node, "nilai") ||
+        Object.prototype.hasOwnProperty.call(node, "skor") ||
+        Object.prototype.hasOwnProperty.call(node, "nilaiAsli") ||
+        Object.prototype.hasOwnProperty.call(node, "nilai_asli");
+      if (rawNama !== undefined && punyaNilai) {
+        const nilaiAsli = prestasiToNumber(node.nilai ?? node.skor ?? node.nilaiAsli ?? node.nilai_asli);
+        if (String(rawNama).trim() && nilaiAsli !== null) {
+          out.push({
+            namaSantri: String(rawNama).trim(),
+            kelas: String(node.kelas || "-").trim(),
+            kategori: String(node.kategori || "-").trim(),
+            jumlahJuz: String(node.jumlahJuz ?? node.jumlah_juz ?? "-").trim(),
+            semester: String(node.semester || "-").trim(),
+            tanggal: String(node.tanggal || "-").trim(),
+            nilaiAsli: nilaiAsli,
+            nilai30: Math.round(nilaiAsli * 0.3 * 10) / 10,
+            penguji: String(node.penguji || "-").trim(),
+            catatan: String(node.catatan || "-").trim() || "-"
+          });
+        }
+        return;
+      }
+      Object.values(node).forEach(v => hutExtractRecords(v, out));
+    }
+
+    function hutPopulateFilters() {
+      const selKelas = document.getElementById("hutFilterKelas");
+      const selKategori = document.getElementById("hutFilterKategori");
+      const selSemester = document.getElementById("hutFilterSemester");
+      if (!selKelas || !selKategori || !selSemester) return;
+
+      const prevKelas = selKelas.value;
+      const prevKategori = selKategori.value;
+      const prevSemester = selSemester.value;
+
+      const kelasSet = Array.from(new Set(hutMasterData.map(d => d.kelas).filter(v => v && v !== "-")))
+        .sort((a, b) => a.localeCompare(b, "id", { numeric: true }));
+      const kategoriSet = Array.from(new Set(hutMasterData.map(d => d.kategori).filter(v => v && v !== "-")))
+        .sort((a, b) => a.localeCompare(b, "id"));
+      const semesterSet = Array.from(new Set(hutMasterData.map(d => d.semester).filter(v => v && v !== "-")))
+        .sort((a, b) => a.localeCompare(b, "id"));
+
+      selKelas.innerHTML = '<option value="">-- Semua Kelas --</option>' +
+        kelasSet.map(k => `<option value="${escapeHtml(k)}">Kelas ${escapeHtml(k)}</option>`).join("");
+      selKategori.innerHTML = '<option value="">-- Semua Kategori --</option>' +
+        kategoriSet.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join("");
+      selSemester.innerHTML = '<option value="">-- Semua Semester --</option>' +
+        semesterSet.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+
+      if (kelasSet.includes(prevKelas)) selKelas.value = prevKelas;
+      if (kategoriSet.includes(prevKategori)) selKategori.value = prevKategori;
+      if (semesterSet.includes(prevSemester)) selSemester.value = prevSemester;
+    }
+
+    function hutRenderTable() {
+      const tbody = document.getElementById("hutTbody");
+      const infoHal = document.getElementById("hutInfoHal");
+      const prevBtn = document.getElementById("hutPrevBtn");
+      const nextBtn = document.getElementById("hutNextBtn");
+      const statTotal = document.getElementById("hutStatTotal");
+      const statRataAsli = document.getElementById("hutStatRataAsli");
+      const statRata30 = document.getElementById("hutStatRata30");
+      if (!tbody) return;
+
+      const total = hutFilteredData.length;
+      if (statTotal) statTotal.textContent = String(total);
+      if (statRataAsli) {
+        const avgAsli = total ? hutFilteredData.reduce((s, d) => s + d.nilaiAsli, 0) / total : 0;
+        statRataAsli.textContent = avgAsli.toFixed(1);
+      }
+      if (statRata30) {
+        const avg30 = total ? hutFilteredData.reduce((s, d) => s + d.nilai30, 0) / total : 0;
+        statRata30.textContent = avg30.toFixed(1);
+      }
+
+      const totalPages = Math.ceil(total / hutRowsPerPage) || 1;
+      hutCurrentPage = Math.min(totalPages, Math.max(1, hutCurrentPage));
+      const start = (hutCurrentPage - 1) * hutRowsPerPage;
+      const pageData = hutFilteredData.slice(start, start + hutRowsPerPage);
+
+      if (!pageData.length) {
+        tbody.innerHTML = '<tr><td colspan="11" class="py-10 text-center text-slate-400 font-bold text-xs uppercase">Data hasil ujian tahfizh belum tersedia</td></tr>';
+      } else {
+        tbody.innerHTML = pageData.map((item, idx) => `
+          <tr class="hover:bg-teal-50/40 even:bg-slate-50/50 transition">
+            <td class="py-2 px-2.5 text-center font-bold text-slate-500">${start + idx + 1}</td>
+            <td class="py-2 px-3 text-left font-extrabold text-slate-800 uppercase">${escapeHtml(item.namaSantri)}</td>
+            <td class="py-2 px-2.5 text-center font-bold text-slate-600">${escapeHtml(item.kelas)}</td>
+            <td class="py-2 px-2.5 text-center font-semibold text-slate-600">${escapeHtml(item.kategori)}</td>
+            <td class="py-2 px-2.5 text-center font-semibold text-slate-600">${escapeHtml(item.jumlahJuz)}</td>
+            <td class="py-2 px-2.5 text-center font-semibold text-slate-600">${escapeHtml(item.semester)}</td>
+            <td class="py-2 px-2.5 text-center text-slate-500 font-medium">${escapeHtml(item.tanggal)}</td>
+            <td class="py-2 px-2.5 text-center font-black text-slate-800">${item.nilaiAsli}</td>
+            <td class="py-2 px-2.5 text-center font-black text-teal-800 bg-teal-50/80 border-x border-teal-100">${item.nilai30.toFixed(1)}</td>
+            <td class="py-2 px-3 text-left font-medium text-slate-600">${escapeHtml(item.penguji)}</td>
+            <td class="py-2 px-3 text-left text-slate-500">${escapeHtml(item.catatan)}</td>
+          </tr>`).join("");
+      }
+
+      if (infoHal) infoHal.textContent = `Hal ${hutCurrentPage} / ${totalPages}`;
+      if (prevBtn) prevBtn.disabled = total === 0 || hutCurrentPage <= 1;
+      if (nextBtn) nextBtn.disabled = total === 0 || hutCurrentPage >= totalPages;
+    }
+
+    window.hutHandleFilter = () => {
+      const q = (document.getElementById("hutFilterNama")?.value || "").trim().toUpperCase();
+      const kls = document.getElementById("hutFilterKelas")?.value || "";
+      const kat = document.getElementById("hutFilterKategori")?.value || "";
+      const sem = document.getElementById("hutFilterSemester")?.value || "";
+
+      hutFilteredData = hutMasterData.filter(item => {
+        if (q && !item.namaSantri.toUpperCase().includes(q) && !item.penguji.toUpperCase().includes(q)) return false;
+        if (kls && item.kelas !== kls) return false;
+        if (kat && item.kategori !== kat) return false;
+        if (sem && item.semester !== sem) return false;
+        return true;
+      });
+      hutCurrentPage = 1;
+      hutRenderTable();
+      const wrap = document.getElementById("hutTableWrapper");
+      if (wrap) wrap.scrollTop = 0;
+    };
+
+    window.hutGantiHalaman = (dir) => {
+      const totalPages = Math.ceil(hutFilteredData.length / hutRowsPerPage) || 1;
+      hutCurrentPage = Math.min(totalPages, Math.max(1, hutCurrentPage + dir));
+      hutRenderTable();
+      const wrap = document.getElementById("hutTableWrapper");
+      if (wrap) wrap.scrollTop = 0;
+    };
+
+    window.muatHasilUjianTahfizh = async function(isForceRefresh = false) {
+      const loadingEl = document.getElementById("hutLoading");
+      const kontenEl = document.getElementById("hutKonten");
+      if (!loadingEl || !kontenEl) return;
+
+      if (!isForceRefresh && hutLoadedOnce && hutMasterData.length > 0) {
+        loadingEl.classList.add("hidden");
+        kontenEl.classList.remove("hidden");
+        kontenEl.classList.add("flex");
+        hutRenderTable();
+        return;
+      }
+
+      loadingEl.classList.remove("hidden");
+      kontenEl.classList.add("hidden");
+      kontenEl.classList.remove("flex");
+
+      try {
+        const raw = await fetchNilaiUjianTahfizhData();
+        const list = [];
+        hutExtractRecords(raw, list);
+        list.sort((a, b) => a.namaSantri.localeCompare(b.namaSantri, "id", { sensitivity: "base" }));
+        hutMasterData = list;
+        hutLoadedOnce = true;
+        hutPopulateFilters();
+        window.hutHandleFilter();
+        loadingEl.classList.add("hidden");
+        kontenEl.classList.remove("hidden");
+        kontenEl.classList.add("flex");
+      } catch (err) {
+        console.error("Gagal memuat hasil ujian tahfizh:", err);
+        loadingEl.innerHTML = `<span class="text-rose-600 font-bold text-xs">Gagal memuat data: ${escapeHtml(err.message)}</span>`;
+      }
+    };
+
+    window.hutForceRefresh = () => {
+      const btn = document.getElementById("btnRefreshHut");
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memuat...';
+      }
+      window.muatHasilUjianTahfizh(true).finally(() => {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> Refresh';
+        }
       });
     };
 
@@ -15233,7 +15548,7 @@ let inboxSesiAktifNamaID = "";
       const semester = document.getElementById('cr_semester')?.value || '';
       const semesterTampil = semester || '-';
       const tp = '2026/2027';
-      const tgl = document.getElementById('cr_tanggalCetak')?.value || '20 Desember 2026';
+      const tgl = document.getElementById('cr_tanggalCetak')?.value || '21 Juni 2026';
       const klsNum = parseInt(s.klsNum, 10);
       const namaKepsek = (klsNum >= 10 && klsNum <= 12)
         ? "Ust. Rahmat Saleh Siregar, S.Sos."
@@ -15352,7 +15667,7 @@ let inboxSesiAktifNamaID = "";
       const semester = document.getElementById('cr_semester')?.value || '';
       const semPondok = !semester ? '-' : (semester.toLowerCase() === 'ganjil' ? '1 (Satu)' : '2 (Dua)');
       const tp = '2026/2027';
-      const tgl = document.getElementById('cr_tanggalCetak')?.value || '20 Desember 2026';
+      const tgl = document.getElementById('cr_tanggalCetak')?.value || '21 Juni 2026';
       const numKls = s.klsNum;
       const klsText = { "7": "7 (Tujuh)", "8": "8 (Delapan)", "9": "9 (Sembilan)", "10": "10 (Sepuluh)", "11": "11 (Sebelas)", "12": "12 (Dua Belas)" }[numKls] || numKls;
       const mudir = (parseInt(numKls, 10) >= 10 && parseInt(numKls, 10) <= 12)
@@ -15401,7 +15716,7 @@ let inboxSesiAktifNamaID = "";
           <div class="cr-a4-inner">
             <img src="${CR_KOP_PONDOK_URL}" alt="Kop Surat Pondok Pesantren Ibnul Jauzy" class="cr-kop-pondok" />
 
-            <div class="cr-pondok-title">التقرير المدرسي | RAPOR SEKOLAH</div>
+            <div class="cr-pondok-title"><span style="font-family: 'Al-Mothnna', 'Al Mothnna', 'ae_AlMothnna', serif; font-size: 14pt; font-weight: 700;">التقرير المدرسي</span> | RAPOR SEKOLAH</div>
 
             <div class="cr-id-grid" style="font-size:8.6pt; margin-bottom:5px; padding-bottom:4px;">
               <div class="cr-id-col" style="flex:0.9;">
@@ -15448,14 +15763,14 @@ let inboxSesiAktifNamaID = "";
               <thead>
                 <tr>
                   <th colspan="3" class="cr-pondok-th">الدرجة المكتسبة / Nilai Hasil Belajar</th>
-                  <th rowspan="2" class="cr-pondok-th" style="width:44px;">الحد الأدنى<br>KKM</th>
+                  <th rowspan="2" class="cr-pondok-th" style="width:38px;">الحد الأدنى<br>KKM</th>
                   <th colspan="3" rowspan="2" class="cr-pondok-th">المواد الدراسية<br>Mata Pelajaran</th>
-                  <th rowspan="2" class="cr-pondok-th" style="width:32px;">الرقم</th>
+                  <th rowspan="2" class="cr-pondok-th" style="width:30px;">الرقم</th>
                 </tr>
                 <tr>
-                  <th class="cr-pondok-th" style="width:68px;">التقدير<br>Predikat</th>
-                  <th class="cr-pondok-th" style="width:38px;">Nilai</th>
-                  <th class="cr-pondok-th" style="width:38px;">القيمة</th>
+                  <th class="cr-pondok-th" style="width:56px;">التقدير<br>Predikat</th>
+                  <th class="cr-pondok-th" style="width:98px;">Nilai</th>
+                  <th class="cr-pondok-th" style="width:34px;">القيمة</th>
                 </tr>
               </thead>
               <tbody>
@@ -15518,7 +15833,7 @@ let inboxSesiAktifNamaID = "";
                 </tr>
                 <tr>
                   <td style="text-align:center;">${crToArabicNum(s.sHari)}</td>
-                  <td style="text-align:center;">مريض / Sakit</td>
+                  <td style="text-align:center; white-space:nowrap;">مريض / Sakit</td>
                   <td style="text-align:center; font-weight:600;">${avgVal}</td>
                   <td style="text-align:center;">${crToArabicNum(avgVal)}</td>
                   <td style="text-align:left; padding-left:6px;">Rata-rata (Kelompok A &amp; B)</td>
@@ -15526,14 +15841,14 @@ let inboxSesiAktifNamaID = "";
                 </tr>
                 <tr>
                   <td style="text-align:center;">${crToArabicNum(s.iHari)}</td>
-                  <td style="text-align:center;">بعذر / Izin</td>
+                  <td style="text-align:center; white-space:nowrap;">بعذر / Izin</td>
                   <td colspan="2" style="text-align:center; font-weight:600;">${crGetPredikatArab(avgVal)}</td>
                   <td style="text-align:left; padding-left:6px;">Predikat (Kelompok A &amp; B)</td>
                   <td colspan="3" style="text-align:right; padding-right:6px;">التقدير</td>
                 </tr>
                 <tr>
                   <td style="text-align:center;">${crToArabicNum(s.aHari)}</td>
-                  <td style="text-align:center;">بغـير عذر / Alpa</td>
+                  <td style="text-align:center; white-space:nowrap;">بغـير عذر / Alpa</td>
                   <td style="text-align:center; font-weight:600;">${s.rankSantri}</td>
                   <td style="text-align:center;">${crToArabicNum(s.rankSantri)}</td>
                   <td style="text-align:left; padding-left:6px;">Rangking (Kelompok A &amp; B)</td>
