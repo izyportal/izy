@@ -728,6 +728,36 @@
   .cr-a4-inner {
     width: 100%;
     transform-origin: top center;
+    position: relative;
+    z-index: 1;
+  }
+  .cr-wm-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .cr-wm-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .cr-wm-logo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 86mm;
+    height: 86mm;
+    object-fit: contain;
+    filter: grayscale(100%) contrast(180%) brightness(0.72);
+    opacity: 0.15;
+    z-index: 1;
   }
   .cr-kop-pondok {
     width: 100%;
@@ -783,6 +813,179 @@
     background: #e0e0e0 !important;
     font-weight: 700;
     text-align: center;
+  }
+
+  /* Rapor Umum K13 (Kelas 10-12) */
+  .cr-k13-header {
+    text-align: center;
+    border-bottom: 2.5px double #000;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+  .cr-k13-header .h1 { font-size: 13pt; font-weight: 800; letter-spacing: 0.4px; }
+  .cr-k13-header .h2 { font-size: 10.5pt; font-weight: 700; margin-top: 1px; }
+  .cr-k13-header .h3 { font-size: 8.5pt; font-style: italic; margin-top: 1px; }
+
+  .cr-k13-id-grid {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 9pt;
+    line-height: 1.28;
+    border-bottom: 1px solid #000;
+    padding-bottom: 4px;
+    margin-bottom: 5px;
+  }
+  .cr-k13-id-table { width: 100%; border-collapse: collapse; }
+  .cr-k13-id-table td { padding: 1px 2px; vertical-align: top; }
+
+  .cr-k13-title {
+    text-align: center;
+    font-size: 10.5pt;
+    font-weight: 700;
+    margin: 3px 0 4px 0;
+    letter-spacing: 0.4px;
+  }
+  .cr-k13-sec {
+    font-size: 9.2pt;
+    font-weight: 700;
+    margin: 5px 0 3px 0;
+  }
+  .cr-k13-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.6pt;
+    line-height: 1.18;
+  }
+  .cr-k13-table th, .cr-k13-table td {
+    border: 1px solid #000;
+    padding: 2.2px 5px;
+    vertical-align: middle;
+  }
+  .cr-k13-table th {
+    background: #e5e7eb !important;
+    font-weight: 700;
+    text-align: center;
+    padding: 3.5px 5px;
+  }
+  .cr-k13-grp td {
+    background: #f3f4f6 !important;
+    font-weight: 700;
+    text-align: left;
+    padding: 2.5px 5px;
+    font-size: 8.6pt;
+  }
+  .cr-k13-mapel {
+    font-weight: 400;
+    color: #000;
+  }
+  .cr-k13-guru {
+    font-size: 7.8pt;
+    color: #111;
+    margin-top: 1px;
+  }
+  .cr-k13-guru span {
+    font-style: italic;
+    margin-left: 10px;
+  }
+
+  /* RAPOR 2 (Pondok Arab RTL) */
+  .cr-r2-sec {
+    font-size: 10pt;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+  }
+  .cr-r2-table {
+    width: 100%;
+    border-collapse: collapse;
+    direction: rtl;
+    font-family: 'Traditional Arabic', 'Amiri', 'Times New Roman', serif;
+    font-size: 9.5pt;
+    line-height: 1.15;
+  }
+  .cr-r2-table th, .cr-r2-table td {
+    border: 1px solid #000;
+    padding: 1.8px 5px;
+    vertical-align: middle;
+  }
+  .cr-r2-table th {
+    background: #f3f4f6 !important;
+    font-weight: 700;
+    text-align: center;
+    font-size: 9.5pt;
+  }
+  .cr-r2-lisan td {
+    background: transparent !important;
+  }
+  .cr-r2-part-row td {
+    background: #e2e8f0 !important;
+    font-family: 'Times New Roman', Times, serif;
+    font-weight: 700;
+    font-size: 9pt;
+    direction: ltr;
+    text-align: left;
+    padding: 3px 7px;
+  }
+  .cr-r2-summary-row td {
+    background: #f8fafc !important;
+    font-weight: 700;
+    font-size: 9.2pt;
+    padding: 3px 6px;
+  }
+  .cr-r2-mapel {
+    text-align: right;
+    font-size: 11pt;
+    font-weight: 600;
+    line-height: 1.15;
+    padding: 6px 4px 2px 4px;
+  }
+  .cr-r2-guru {
+    direction: ltr;
+    text-align: left;
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 7.8pt;
+    color: #111;
+    margin-top: 1px;
+  }
+  .cr-r2-guru span {
+    font-style: italic;
+    margin-left: 10px;
+  }
+
+  /* RAPOR 3A */
+  .cr-r3a-sec {
+    font-size: 9.5pt;
+    font-weight: 700;
+    margin: 7px 0 3px 0;
+  }
+  .cr-r3a-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.8pt;
+    line-height: 1.22;
+  }
+  .cr-r3a-table th, .cr-r3a-table td {
+    border: 1px solid #000;
+    padding: 2.5px 6px;
+    vertical-align: middle;
+  }
+  .cr-r3a-table th {
+    background: #f3f4f6 !important;
+    font-weight: 700;
+    text-align: center;
+  }
+  .cr-r3a-grid {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-top: 6px;
+  }
+  .cr-r3a-catatan {
+    border: 1px solid #000;
+    min-height: 68px;
+    padding: 5px 8px;
+    margin-top: 8px;
+    font-size: 9pt;
   }
 
   /* Rapor Pondok Styles */
@@ -1144,6 +1347,12 @@
             <button id="tabBtnNilaiKbm" onclick="pindahMenu('nilaiKbm')" class="nav-btn w-full text-left p-2 rounded-lg text-xs font-semibold text-teal-200 flex items-center gap-2">
               <i class="fa-solid fa-star-half-stroke w-4 text-center"></i> Nilai KBM Santri
             </button>
+            <button id="tabBtnNilaiLintasMinat" onclick="pindahMenu('nilaiLintasMinat')" class="nav-btn w-full text-left p-2 rounded-lg text-xs font-semibold text-teal-200 flex items-center gap-2">
+              <i class="fa-solid fa-sliders w-4 text-center"></i> Nilai Lintas Minat
+            </button>
+            <button id="tabBtnNilaiLisan" onclick="pindahMenu('nilaiLisan')" class="nav-btn w-full text-left p-2 rounded-lg text-xs font-semibold text-teal-200 flex items-center gap-2">
+              <i class="fa-solid fa-microphone-lines w-4 text-center"></i> Nilai Lisan Semester
+            </button>
             <button id="tabBtnAbsenKbm" onclick="pindahMenu('absenKbm')" class="nav-btn w-full text-left p-2 rounded-lg text-xs font-semibold text-teal-200 flex items-center gap-2">
               <i class="fa-solid fa-user-check w-4 text-center"></i> Absensi KBM Santri
             </button>
@@ -1191,6 +1400,9 @@
             </button>
             <button id="tabBtnInputAmalYaumi" onclick="pindahMenu('inputAmalYaumi')" class="nav-btn w-full text-left p-2 rounded-lg text-xs font-semibold text-teal-200 flex items-center gap-2">
               <i class="fa-solid fa-clipboard-list w-4 text-center"></i> Input Amal Yaumi
+            </button>
+            <button id="tabBtnPengembanganDiri" onclick="pindahMenu('pengembanganDiri')" class="nav-btn w-full text-left p-2 rounded-lg text-xs font-semibold text-teal-200 flex items-center gap-2">
+              <i class="fa-solid fa-award w-4 text-center"></i> Pengembangan Diri
             </button>
           </div>
         </div>
@@ -2491,6 +2703,243 @@
                 <div class="shrink-0">
                   <button type="button" id="btnSimpanNilaiKbm" onclick="mintaPasswordGuruNilai()" class="w-full py-2.5 bg-teal-800 hover:bg-teal-900 text-white font-bold rounded-lg shadow transition text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-floppy-disk text-xs"></i> Simpan Nilai KBM
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ========================================== -->
+          <!-- PANEL 3B: INPUT NILAI LINTAS MINAT (10-12) -->
+          <!-- ========================================== -->
+          <section id="panelNilaiLintasMinat" class="w-full hidden animate-[fadeIn_0.3s_ease-in-out]">
+            <div class="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden flex flex-col h-[calc(100vh-4.5rem)]">
+              <div class="bg-gradient-to-r from-teal-900 to-teal-700 px-5 py-2.5 flex flex-col md:flex-row md:justify-between md:items-center text-white shrink-0">
+                <div>
+                  <h2 class="text-xs font-black tracking-widest uppercase">Input Nilai Lintas Minat</h2>
+                  <p class="text-[9px] text-teal-100 font-medium">Input nilai Bahasa Arab (Lintas Minat) untuk Rapor Umum Kelas 10 - 12</p>
+                </div>
+                <span class="mt-1 md:mt-0 inline-flex items-center gap-1.5 bg-white/15 border border-white/30 text-[10px] font-bold py-1 px-3 rounded-full">
+                  <i class="fa-solid fa-language"></i> Bahasa Arab (Lintas Minat)
+                </span>
+              </div>
+
+              <div class="p-4 flex flex-col flex-1 overflow-hidden space-y-3">
+                <div class="bg-slate-50/80 p-3 rounded-lg border border-slate-200 shrink-0">
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 items-end">
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Kelas (10 - 12)</label>
+                      <select id="lmFilterKelas" onchange="lmLoadDaftarSantri()" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
+                        <option value="" disabled selected>Pilih Kelas</option>
+                        <option value="Kelas 10">Kelas 10</option>
+                        <option value="Kelas 11">Kelas 11</option>
+                        <option value="Kelas 12">Kelas 12</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Jenis Kelamin</label>
+                      <select id="lmFilterJK" onchange="lmLoadDaftarSantri()" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
+                        <option value="" disabled selected>Pilih JK</option>
+                        <option value="L">Putra (L)</option>
+                        <option value="P">Putri (P)</option>
+                        <option value="Bergabung">Bergabung (L &amp; P)</option>
+                      </select>
+                    </div>
+                    <div class="bg-teal-50 border border-teal-200 rounded-md px-3 py-1.5 text-[10px] text-teal-800 font-semibold">
+                      <div>Guru Putra: <b>Ust. Ahmad Afi Abdul Aziz</b></div>
+                      <div>Guru Putri: <b>Usth. Laila Rahma Agustina Siregar, S.Pd.I</b></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="border border-slate-200 rounded-lg overflow-hidden flex-1 flex flex-col">
+                  <div class="overflow-y-auto flex-1 h-0">
+                    <table class="w-full text-xs text-left">
+                      <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0 z-10 border-b border-slate-200 text-center text-[10px]">
+                        <tr>
+                          <th class="py-2 px-2 w-10">NO</th>
+                          <th class="py-2 px-3 text-left">NAMA SANTRI</th>
+                          <th class="py-2 px-2 w-14 text-center">KLS</th>
+                          <th class="py-2 px-2 w-14 text-center">JK</th>
+                          <th class="py-2 px-2 w-32 text-center">NILAI LINTAS MINAT</th>
+                          <th class="py-2 px-2 w-36 text-center">AKSI</th>
+                        </tr>
+                      </thead>
+                      <tbody id="lmTabelBody" class="divide-y divide-slate-100">
+                        <tr><td colspan="6" class="text-center py-6 text-slate-400 font-medium">Pilih Kelas (10 - 12) &amp; Jenis Kelamin untuk memuat daftar santri...</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="shrink-0">
+                  <button type="button" id="btnSimpanLintasMinat" onclick="lmSimpanNilai()" class="w-full py-2.5 bg-teal-800 hover:bg-teal-900 text-white font-bold rounded-lg shadow transition text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-floppy-disk text-xs"></i> Simpan Nilai Lintas Minat
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ========================================== -->
+          <!-- PANEL 3C: INPUT NILAI LISAN SEMESTER       -->
+          <!-- ========================================== -->
+          <section id="panelNilaiLisan" class="w-full hidden animate-[fadeIn_0.3s_ease-in-out]">
+            <div class="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden flex flex-col h-[calc(100vh-4.5rem)]">
+              <div class="bg-gradient-to-r from-teal-900 to-teal-700 px-5 py-2.5 flex flex-col md:flex-row md:justify-between md:items-center text-white shrink-0">
+                <div>
+                  <h2 class="text-xs font-black tracking-widest uppercase">Input Nilai Lisan Semester</h2>
+                  <p class="text-[9px] text-teal-100 font-medium">Input nilai Ujian Lisan (Bahasa Arab, Bahasa Inggris, Fiqih) untuk Rapor Pondok (RAPOR 2)</p>
+                </div>
+                <span class="mt-1 md:mt-0 inline-flex items-center gap-1.5 bg-white/15 border border-white/30 text-[10px] font-bold py-1 px-3 rounded-full">
+                  <i class="fa-solid fa-microphone-lines"></i> Panitia Ujian Lisan
+                </span>
+              </div>
+
+              <div class="p-4 flex flex-col flex-1 overflow-hidden space-y-3">
+                <div class="bg-slate-50/80 p-3 rounded-lg border border-slate-200 shrink-0">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Kelas</label>
+                      <select id="nlFilterKelas" onchange="nlLoadDaftarSantri()" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
+                        <option value="" disabled selected>Pilih Kelas</option>
+                        <option value="Kelas 7">Kelas 7</option>
+                        <option value="Kelas 8">Kelas 8</option>
+                        <option value="Kelas 9">Kelas 9</option>
+                        <option value="Kelas 10">Kelas 10</option>
+                        <option value="Kelas 11">Kelas 11</option>
+                        <option value="Kelas 12">Kelas 12</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Jenis Kelamin</label>
+                      <select id="nlFilterJK" onchange="nlLoadDaftarSantri()" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
+                        <option value="" disabled selected>Pilih JK</option>
+                        <option value="L">Putra (L)</option>
+                        <option value="P">Putri (P)</option>
+                        <option value="Bergabung">Bergabung (L &amp; P)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Mapel Lisan</label>
+                      <select id="nlMapel" onchange="nlLoadDaftarSantri()" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
+                        <option value="Bahasa Arab">Bahasa Arab</option>
+                        <option value="Bahasa Inggris">Bahasa Inggris</option>
+                        <option value="Fiqih">Fiqih</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Ustadz Penguji</label>
+                      <select id="nlUstadz" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
+                        <option value="" disabled selected>Memuat Ustadz...</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="border border-slate-200 rounded-lg overflow-hidden flex-1 flex flex-col">
+                  <div class="overflow-y-auto flex-1 h-0">
+                    <table class="w-full text-xs text-left">
+                      <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0 z-10 border-b border-slate-200 text-center text-[10px]">
+                        <tr>
+                          <th class="py-2 px-2 w-10">NO</th>
+                          <th class="py-2 px-3 text-left">NAMA SANTRI</th>
+                          <th class="py-2 px-2 w-14 text-center">KLS</th>
+                          <th class="py-2 px-2 w-14 text-center">JK</th>
+                          <th class="py-2 px-2 w-32 text-center">NILAI LISAN</th>
+                          <th class="py-2 px-2 w-36 text-center">AKSI</th>
+                        </tr>
+                      </thead>
+                      <tbody id="nlTabelBody" class="divide-y divide-slate-100">
+                        <tr><td colspan="6" class="text-center py-6 text-slate-400 font-medium">Pilih Kelas, Jenis Kelamin &amp; Mapel Lisan untuk memuat daftar santri...</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="shrink-0">
+                  <button type="button" id="btnSimpanNilaiLisan" onclick="nlSimpanNilai()" class="w-full py-2.5 bg-teal-800 hover:bg-teal-900 text-white font-bold rounded-lg shadow transition text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-floppy-disk text-xs"></i> Simpan Nilai Lisan Semester
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ========================================== -->
+          <!-- PANEL 3D: INPUT PENGEMBANGAN DIRI (PENGASUH) -->
+          <!-- ========================================== -->
+          <section id="panelPengembanganDiri" class="w-full hidden animate-[fadeIn_0.3s_ease-in-out]">
+            <div class="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden flex flex-col h-[calc(100vh-4.5rem)]">
+              <div class="bg-gradient-to-r from-teal-900 to-teal-700 px-5 py-2.5 flex flex-col md:flex-row md:justify-between md:items-center text-white shrink-0">
+                <div>
+                  <h2 class="text-xs font-black tracking-widest uppercase">Input Nilai Pengembangan Diri</h2>
+                  <p class="text-[9px] text-teal-100 font-medium">Input nilai Pidato B. Arab, B. Indonesia, B. Inggris &amp; IST untuk RAPOR 3A</p>
+                </div>
+                <span class="mt-1 md:mt-0 inline-flex items-center gap-1.5 bg-white/15 border border-white/30 text-[10px] font-bold py-1 px-3 rounded-full">
+                  <i class="fa-solid fa-award"></i> Input Pengasuh
+                </span>
+              </div>
+
+              <div class="p-4 flex flex-col flex-1 overflow-hidden space-y-3">
+                <div class="bg-slate-50/80 p-3 rounded-lg border border-slate-200 shrink-0">
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Kelas</label>
+                      <select id="pdFilterKelas" onchange="pdLoadDaftarSantri()" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
+                        <option value="" disabled selected>Pilih Kelas</option>
+                        <option value="Kelas 7">Kelas 7</option>
+                        <option value="Kelas 8">Kelas 8</option>
+                        <option value="Kelas 9">Kelas 9</option>
+                        <option value="Kelas 10">Kelas 10</option>
+                        <option value="Kelas 11">Kelas 11</option>
+                        <option value="Kelas 12">Kelas 12</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Jenis Kelamin</label>
+                      <select id="pdFilterJK" onchange="pdLoadDaftarSantri()" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
+                        <option value="" disabled selected>Pilih JK</option>
+                        <option value="L">Putra (L)</option>
+                        <option value="P">Putri (P)</option>
+                        <option value="Bergabung">Bergabung (L &amp; P)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Pengasuh / Ustadz</label>
+                      <select id="pdUstadz" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
+                        <option value="" disabled selected>Memuat Ustadz...</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="border border-slate-200 rounded-lg overflow-hidden flex-1 flex flex-col">
+                  <div class="overflow-y-auto flex-1 h-0">
+                    <table class="w-full text-xs text-left">
+                      <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0 z-10 border-b border-slate-200 text-center text-[10px]">
+                        <tr>
+                          <th class="py-2 px-2 w-8">NO</th>
+                          <th class="py-2 px-2 text-left">NAMA SANTRI</th>
+                          <th class="py-2 px-1 w-10 text-center">KLS</th>
+                          <th class="py-2 px-1 w-10 text-center">JK</th>
+                          <th class="py-2 px-1 w-20 text-center">Pidato Arab</th>
+                          <th class="py-2 px-1 w-20 text-center">Pidato Indo</th>
+                          <th class="py-2 px-1 w-20 text-center">Pidato Ing</th>
+                          <th class="py-2 px-1 w-20 text-center">IST</th>
+                          <th class="py-2 px-2 w-32 text-center">AKSI</th>
+                        </tr>
+                      </thead>
+                      <tbody id="pdTabelBody" class="divide-y divide-slate-100">
+                        <tr><td colspan="9" class="text-center py-6 text-slate-400 font-medium">Pilih Kelas &amp; Jenis Kelamin untuk memuat daftar santri...</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="shrink-0">
+                  <button type="button" id="btnSimpanPengembanganDiri" onclick="pdSimpanNilai()" class="w-full py-2.5 bg-teal-800 hover:bg-teal-900 text-white font-bold rounded-lg shadow transition text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-floppy-disk text-xs"></i> Simpan Nilai Pengembangan Diri
                   </button>
                 </div>
               </div>
@@ -5104,13 +5553,16 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                   <!-- Pilihan Tampilan Rapor -->
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex flex-wrap items-center gap-1.5">
                     <span class="text-[10px] font-bold text-slate-600 uppercase mr-1">Tampilan:</span>
-                    <button type="button" id="cr_btnJenisUmum" onclick="crSetJenisRapor('umum')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-teal-700 text-white shadow-sm">
-                      <i class="fa-solid fa-file-lines mr-1"></i> Rapor Umum
+                    <button type="button" id="cr_btnRapor1" onclick="crSetJenisRapor('rapor1')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-teal-700 text-white shadow-sm">
+                      <i class="fa-solid fa-file-lines mr-1"></i> RAPOR 1
                     </button>
-                    <button type="button" id="cr_btnJenisPondok" onclick="crSetJenisRapor('pondok')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-slate-700 border border-slate-300 hover:bg-slate-100">
-                      <i class="fa-solid fa-mosque mr-1"></i> Rapor Pondok
+                    <button type="button" id="cr_btnRapor2" onclick="crSetJenisRapor('rapor2')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-slate-700 border border-slate-300 hover:bg-slate-100">
+                      <i class="fa-solid fa-mosque mr-1"></i> RAPOR 2
+                    </button>
+                    <button type="button" id="cr_btnRapor3A" onclick="crSetJenisRapor('rapor3a')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-slate-700 border border-slate-300 hover:bg-slate-100">
+                      <i class="fa-solid fa-clipboard-check mr-1"></i> RAPOR 3A
                     </button>
                   </div>
 
@@ -6874,9 +7326,9 @@
 
     const IZY_MENU_GROUPS = {
       inputKeuangan: 'menuBendahara', saldoKeuangan: 'menuBendahara', tunggakanSpp: 'menuBendahara', tunggakanPangkal: 'menuBendahara', tunggakanDaftar: 'menuBendahara', kasMasuk: 'menuBendahara', kasKeluar: 'menuBendahara', gajiStaf: 'menuBendahara',
-      inputSoal: 'menuInput', inputKbm: 'menuInput', nilaiKbm: 'menuInput', absenKbm: 'menuInput',
+      inputSoal: 'menuInput', inputKbm: 'menuInput', nilaiKbm: 'menuInput', nilaiLintasMinat: 'menuInput', nilaiLisan: 'menuInput', absenKbm: 'menuInput',
       setoran: 'menuInputTahfizh', absenKst: 'menuInputTahfizh', inputTasmi: 'menuInputTahfizh',
-      adab: 'menuInputPengasuh', inputAmalYaumi: 'menuInputPengasuh',
+      adab: 'menuInputPengasuh', inputAmalYaumi: 'menuInputPengasuh', pengembanganDiri: 'menuInputPengasuh',
       daftarSoal: 'menuRekap', cekBankSoal: 'menuRekap', rekapKbm: 'menuRekap', cekJurnal: 'menuRekap',
       rekapNilai: 'menuRekap', nilaiRataAkademik: 'menuRekap', rekapAbsenKbm: 'menuRekap',
       rekapKinerja: 'menuRekap', cekInputNilai: 'menuRekap', rekapPrestasi: 'menuRekap',
@@ -6887,12 +7339,12 @@
 
     const IZY_VALID_MENUS = new Set([
       'beranda', 'inputSoal', 'daftarSoal', 'cekBankSoal', 'settingSoal',
-      'setoran', 'inputKbm', 'nilaiKbm', 'absenKbm', 'absenKst', 'adab',
+      'setoran', 'inputKbm', 'nilaiKbm', 'nilaiLintasMinat', 'nilaiLisan', 'absenKbm', 'absenKst', 'adab',
       'rekapKbm', 'rekapTahfizh', 'rekapNilai', 'rekapAbsenKbm', 'rekapAdab',
       'rekapKinerja', 'cekInputNilai', 'cekJurnal', 'rekapPrestasi', 'profilData',
       'rosterMapel', 'rankingKelas', 'klasemenAdab', 'rekapTasmi', 'inputTasmi',
       'capaianTahfizh', 'belumSetoran', 'hasilUjianTahfizh', 'download', 'inbox', 'ujian', 'kontrolUjian',
-      'kaldik', 'daftar', 'galeri', 'nilaiRataAkademik', 'cetakRapor', 'inputAmalYaumi', 'rekapAmalYaumi', 'inputKeuangan', 'saldoKeuangan', 'tunggakanSpp', 'tunggakanPangkal', 'tunggakanDaftar', 'kasMasuk', 'kasKeluar', 'gajiStaf'
+      'kaldik', 'daftar', 'galeri', 'nilaiRataAkademik', 'cetakRapor', 'inputAmalYaumi', 'pengembanganDiri', 'rekapAmalYaumi', 'inputKeuangan', 'saldoKeuangan', 'tunggakanSpp', 'tunggakanPangkal', 'tunggakanDaftar', 'kasMasuk', 'kasKeluar', 'gajiStaf'
     ]);
 
     let _izyCurrentMenu = 'beranda';
@@ -6932,8 +7384,8 @@
       const opts = options || {};
       const panels = [
         'panelBeranda', 'panelInputSoal', 'panelDaftarSoal', 'panelCekBankSoal', 'panelSettingSoal',
-        'panelSetoran', 'panelInputKbm', 'panelNilaiKbm', 'panelAbsenKbm', 'panelAbsenKst', 'panelAdab',
-        'panelRekapKbm', 'panelRekapTahfizh', 'panelRekapNilai', 'panelRekapAbsenKbm', 'panelRekapAdab', 'panelRekapKinerja', 'panelCekInputNilai', 'panelCekJurnal', 'panelRekapPrestasi', 'panelProfilData', 'panelRosterMapel', 'panelRankingKelas', 'panelKlasemenAdab', 'panelRekapTasmi', 'panelInputTasmi', 'panelCapaianTahfizh', 'panelBelumSetoran', 'panelHasilUjianTahfizh', 'panelDownload', 'panelInbox', 'panelUjian', 'panelKontrolUjian', 'panelKaldik', 'panelDaftar', 'panelGaleri', 'panelNilaiRataAkademik', 'panelCetakRapor', 'panelInputAmalYaumi', 'panelRekapAmalYaumi', 'panelInputKeuangan', 'panelSaldoKeuangan', 'panelTunggakanSpp', 'panelTunggakanPangkal', 'panelTunggakanDaftar', 'panelKasMasuk', 'panelKasKeluar', 'panelGajiStaf'
+        'panelSetoran', 'panelInputKbm', 'panelNilaiKbm', 'panelNilaiLintasMinat', 'panelNilaiLisan', 'panelAbsenKbm', 'panelAbsenKst', 'panelAdab',
+        'panelRekapKbm', 'panelRekapTahfizh', 'panelRekapNilai', 'panelRekapAbsenKbm', 'panelRekapAdab', 'panelRekapKinerja', 'panelCekInputNilai', 'panelCekJurnal', 'panelRekapPrestasi', 'panelProfilData', 'panelRosterMapel', 'panelRankingKelas', 'panelKlasemenAdab', 'panelRekapTasmi', 'panelInputTasmi', 'panelCapaianTahfizh', 'panelBelumSetoran', 'panelHasilUjianTahfizh', 'panelDownload', 'panelInbox', 'panelUjian', 'panelKontrolUjian', 'panelKaldik', 'panelDaftar', 'panelGaleri', 'panelNilaiRataAkademik', 'panelCetakRapor', 'panelInputAmalYaumi', 'panelPengembanganDiri', 'panelRekapAmalYaumi', 'panelInputKeuangan', 'panelSaldoKeuangan', 'panelTunggakanSpp', 'panelTunggakanPangkal', 'panelTunggakanDaftar', 'panelKasMasuk', 'panelKasKeluar', 'panelGajiStaf'
       ];
       panels.forEach(p => {
         const el = document.getElementById(p);
@@ -6942,8 +7394,8 @@
 
       const tabs = [
         'tabBtnBeranda', 'tabBtnInputSoal', 'tabBtnDaftarSoal', 'tabBtnCekBankSoal', 'tabBtnSettingSoal',
-        'tabBtnSetoran', 'tabBtnInputKbm', 'tabBtnNilaiKbm', 'tabBtnAbsenKbm', 'tabBtnAbsenKst', 'tabBtnAdab',
-        'tabBtnRekapKbm', 'tabBtnRekapTahfizh', 'tabBtnRekapNilai', 'tabBtnRekapAbsenKbm', 'tabBtnRekapAdab', 'tabBtnRekapKinerja', 'tabBtnCekInputNilai', 'tabBtnCekJurnal', 'tabBtnRekapPrestasi', 'tabBtnProfilData', 'tabBtnRosterMapel', 'tabBtnRankingKelas', 'tabBtnKlasemenAdab', 'tabBtnRekapTasmi', 'tabBtnInputTasmi', 'tabBtnCapaianTahfizh', 'tabBtnBelumSetoran', 'tabBtnHasilUjianTahfizh', 'tabBtnDownload', 'tabBtnInbox', 'tabBtnUjian', 'tabBtnKontrolUjian', 'tabBtnKaldik', 'tabBtnDaftar', 'tabBtnGaleri', 'tabBtnNilaiRataAkademik', 'tabBtnCetakRapor', 'tabBtnInputAmalYaumi', 'tabBtnRekapAmalYaumi', 'tabBtnInputKeuangan', 'tabBtnSaldoKeuangan', 'tabBtnTunggakanSpp', 'tabBtnTunggakanPangkal', 'tabBtnTunggakanDaftar', 'tabBtnKasMasuk', 'tabBtnKasKeluar', 'tabBtnGajiStaf'
+        'tabBtnSetoran', 'tabBtnInputKbm', 'tabBtnNilaiKbm', 'tabBtnNilaiLintasMinat', 'tabBtnNilaiLisan', 'tabBtnAbsenKbm', 'tabBtnAbsenKst', 'tabBtnAdab',
+        'tabBtnRekapKbm', 'tabBtnRekapTahfizh', 'tabBtnRekapNilai', 'tabBtnRekapAbsenKbm', 'tabBtnRekapAdab', 'tabBtnRekapKinerja', 'tabBtnCekInputNilai', 'tabBtnCekJurnal', 'tabBtnRekapPrestasi', 'tabBtnProfilData', 'tabBtnRosterMapel', 'tabBtnRankingKelas', 'tabBtnKlasemenAdab', 'tabBtnRekapTasmi', 'tabBtnInputTasmi', 'tabBtnCapaianTahfizh', 'tabBtnBelumSetoran', 'tabBtnHasilUjianTahfizh', 'tabBtnDownload', 'tabBtnInbox', 'tabBtnUjian', 'tabBtnKontrolUjian', 'tabBtnKaldik', 'tabBtnDaftar', 'tabBtnGaleri', 'tabBtnNilaiRataAkademik', 'tabBtnCetakRapor', 'tabBtnInputAmalYaumi', 'tabBtnPengembanganDiri', 'tabBtnRekapAmalYaumi', 'tabBtnInputKeuangan', 'tabBtnSaldoKeuangan', 'tabBtnTunggakanSpp', 'tabBtnTunggakanPangkal', 'tabBtnTunggakanDaftar', 'tabBtnKasMasuk', 'tabBtnKasKeluar', 'tabBtnGajiStaf'
       ];
       tabs.forEach(t => {
         const el = document.getElementById(t);
@@ -7007,6 +7459,14 @@
       } else if (menu === 'nilaiKbm') {
         document.getElementById('panelNilaiKbm').classList.remove('hidden');
         document.getElementById('tabBtnNilaiKbm').classList.add('active');
+      } else if (menu === 'nilaiLintasMinat') {
+        document.getElementById('panelNilaiLintasMinat').classList.remove('hidden');
+        document.getElementById('tabBtnNilaiLintasMinat').classList.add('active');
+        if (typeof window.lmLoadDaftarSantri === 'function') window.lmLoadDaftarSantri();
+      } else if (menu === 'nilaiLisan') {
+        document.getElementById('panelNilaiLisan').classList.remove('hidden');
+        document.getElementById('tabBtnNilaiLisan').classList.add('active');
+        if (typeof window.nlLoadDaftarSantri === 'function') window.nlLoadDaftarSantri();
       } else if (menu === 'absenKbm') {
         document.getElementById('panelAbsenKbm').classList.remove('hidden');
         document.getElementById('tabBtnAbsenKbm').classList.add('active');
@@ -7137,6 +7597,10 @@
         document.getElementById('panelInputAmalYaumi').classList.remove('hidden');
         document.getElementById('tabBtnInputAmalYaumi').classList.add('active');
         if (typeof window.muatInputAmalYaumi === 'function') window.muatInputAmalYaumi();
+      } else if (menu === 'pengembanganDiri') {
+        document.getElementById('panelPengembanganDiri').classList.remove('hidden');
+        document.getElementById('tabBtnPengembanganDiri').classList.add('active');
+        if (typeof window.pdLoadDaftarSantri === 'function') window.pdLoadDaftarSantri();
       } else if (menu === 'rekapAmalYaumi') {
         document.getElementById('panelRekapAmalYaumi').classList.remove('hidden');
         document.getElementById('tabBtnRekapAmalYaumi').classList.add('active');
@@ -7432,6 +7896,45 @@
       _kbmMemCache.akademikAllTs = now;
       return normalized;
     };
+
+    // ==========================================
+    // HELPER CEPAT BACA RTDB (REST + CACHE + TIMEOUT)
+    // Menghindari hang WebSocket multi-app Firebase pada Santri Berprestasi & Cetak Rapor
+    // ==========================================
+    const _izyRtdbFastCache = {};
+    async function izyFastRtdbGet(dbInstance, baseUrl, path, forceRefresh = false, ttlMs = 300000) {
+      const cleanPath = String(path || '').replace(/^\/+|\/+$/g, '');
+      const cacheKey = `${baseUrl}::${cleanPath}`;
+      const now = Date.now();
+      if (!forceRefresh && _izyRtdbFastCache[cacheKey] && (now - _izyRtdbFastCache[cacheKey].ts) < ttlMs) {
+        return _izyRtdbFastCache[cacheKey].data;
+      }
+      const url = `${baseUrl.replace(/\/+$/, '')}/${cleanPath}.json`;
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 9000);
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const json = await res.json();
+          const val = json || {};
+          _izyRtdbFastCache[cacheKey] = { data: val, ts: now };
+          return val;
+        }
+      } catch (e) {
+        // Fallback ke SDK jika REST gagal/timeout
+      }
+      try {
+        const sdkVal = await Promise.race([
+          get(ref(dbInstance, cleanPath)).then(s => (s && s.exists() ? (s.val() || {}) : {})),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout')), 8000))
+        ]);
+        _izyRtdbFastCache[cacheKey] = { data: sdkVal, ts: now };
+        return sdkVal;
+      } catch (e2) {
+        return _izyRtdbFastCache[cacheKey] ? _izyRtdbFastCache[cacheKey].data : {};
+      }
+    }
 
     const dbAbsensi = getDatabase(initializeApp({
       apiKey: "AIzaSyAYoigAy-KhXy7Wynt0envOJdcLtwBiWno",
@@ -9372,6 +9875,969 @@
       currentActiveModule = "nilaiKbm";
       bukaModalPassword(namaGuru);
     }
+
+    // ==========================================
+    // 3B. LOGIKA INPUT NILAI LINTAS MINAT (KELAS 10-12)
+    // ==========================================
+    let lmSavedCache = {};
+
+    async function lmMintaPasswordGuru(jkHint = 'L', judulModal = 'Otorisasi Guru Lintas Minat', subInfo = '') {
+      const guruPutra = 'Ust. Ahmad Afi Abdul Aziz';
+      const guruPutri = 'Usth. Laila Rahma Agustina Siregar, S.Pd.I';
+      const defaultGuru = (String(jkHint).toUpperCase().startsWith('P')) ? guruPutri : guruPutra;
+      const stripGelar = (nm) => String(nm || '')
+        .split(',')[0]
+        .replace(/^(ust\.?|usth\.?|ustadz|ustadzah)\s+/i, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+
+      const { value: authResult } = await Swal.fire({
+        title: judulModal,
+        html: `
+          <div style="text-align:left; font-size:12px;">
+            ${subInfo ? `<div style="margin-bottom:8px; padding:6px 10px; background:#f0fdfa; border:1px solid #99f6e4; border-radius:6px; color:#115e59; font-weight:600;">${subInfo}</div>` : ''}
+            <label style="display:block; font-weight:700; color:#475569; margin-bottom:4px;">Pilih Guru (Putra / Putri):</label>
+            <select id="lmAuthGuru" class="swal2-input" style="width:100%; margin:0 0 10px 0; font-size:13px; padding:6px 10px; height:auto;">
+              <option value="${guruPutra}" ${defaultGuru === guruPutra ? 'selected' : ''}>${guruPutra} (Putra)</option>
+              <option value="${guruPutri}" ${defaultGuru === guruPutri ? 'selected' : ''}>${guruPutri} (Putri)</option>
+            </select>
+            <label style="display:block; font-weight:700; color:#475569; margin-bottom:4px;">Password Guru:</label>
+            <input type="password" id="lmAuthPass" class="swal2-input" style="width:100%; margin:0; font-size:13px; padding:8px 10px; height:auto;" placeholder="Masukkan password guru...">
+          </div>
+        `,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: 'Verifikasi',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#0f766e',
+        didOpen: () => {
+          const inpPass = document.getElementById('lmAuthPass');
+          if (inpPass) inpPass.focus();
+        },
+        preConfirm: () => {
+          const g = document.getElementById('lmAuthGuru')?.value || '';
+          const pw = document.getElementById('lmAuthPass')?.value || '';
+          if (!pw.trim()) {
+            Swal.showValidationMessage('Harap masukkan password guru terlebih dahulu!');
+            return false;
+          }
+          let expectedPw = getPasswordForStaf(g);
+          if (expectedPw === null) {
+            const targetBase = stripGelar(g);
+            for (const k in globalPasswordStaf) {
+              if (stripGelar(k) === targetBase && globalPasswordStaf[k] !== undefined) {
+                expectedPw = String(globalPasswordStaf[k]).trim();
+                break;
+              }
+            }
+          }
+          if (expectedPw === null) {
+            Swal.showValidationMessage(`Guru ${g} belum memiliki password di password_staf.`);
+            return false;
+          }
+          if (String(pw).trim() !== expectedPw) {
+            Swal.showValidationMessage(`Password untuk ${g} salah!`);
+            return false;
+          }
+          return { guru: g };
+        }
+      });
+      return authResult || null;
+    }
+
+    window.lmLoadDaftarSantri = async function() {
+      const kls = document.getElementById('lmFilterKelas')?.value || '';
+      const gen = document.getElementById('lmFilterJK')?.value || '';
+      const tbody = document.getElementById('lmTabelBody');
+      if (!tbody) return;
+      if (!kls || !gen) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-slate-400 font-medium">Pilih Kelas (10 - 12) &amp; Jenis Kelamin untuk memuat daftar santri...</td></tr>';
+        return;
+      }
+      if (globalSantriList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-slate-400 font-medium">Data santri masih dimuat...</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-teal-700 font-semibold"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Memuat data Nilai Lintas Minat...</td></tr>';
+
+      const targetKelas = kls.replace('Kelas ', '').trim();
+      const klsKey = window.kbmSanitizeKey(kls);
+      try {
+        const snap = await get(ref(dbKBM, `akademik/LINTAS_MINAT/${klsKey}`));
+        lmSavedCache = snap.exists() ? (snap.val() || {}) : {};
+      } catch (e) {
+        lmSavedCache = {};
+      }
+
+      let rowsHtml = '';
+      let i = 1;
+      globalSantriList.forEach(s => {
+        const isMatchKls = s.kelas === targetKelas || s.kelas.startsWith(targetKelas + ' ');
+        const genderLower = (s.gender || '').toLowerCase();
+        let isMatchGen = false;
+        if (gen === 'L' && (genderLower.startsWith('l') || genderLower === 'putra')) isMatchGen = true;
+        if (gen === 'P' && (genderLower.startsWith('p') || genderLower === 'putri')) isMatchGen = true;
+        if (gen === 'Bergabung') isMatchGen = true;
+
+        if (isMatchKls && isMatchGen) {
+          const jkLabel = (genderLower.startsWith('p') || genderLower === 'putri') ? 'P' : 'L';
+          const sKey = window.kbmSanitizeKey(s.nama);
+          const existing = lmSavedCache[sKey] ? lmSavedCache[sKey].nilai : '';
+          const hasSaved = (existing !== undefined && existing !== null && existing !== '');
+          const valAttr = hasSaved ? existing : '';
+          const readonlyAttr = hasSaved ? 'readonly' : '';
+          const inputClass = hasSaved
+            ? 'w-24 mx-auto bg-slate-100 border border-slate-300 rounded p-1 text-center font-bold text-slate-700 outline-none input-nilai-lintas-minat'
+            : 'w-24 mx-auto bg-white border border-slate-300 rounded p-1 text-center font-bold outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600 input-nilai-lintas-minat';
+
+          const aksiHtml = hasSaved
+            ? `<div class="inline-flex items-center justify-center gap-1">
+                 <button type="button" onclick="lmMulaiEditBaris(this)" class="px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold transition cursor-pointer" title="Edit nilai"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                 <button type="button" onclick="lmHapusNilaiBaris(this)" class="px-2 py-1 rounded bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-bold transition cursor-pointer" title="Hapus nilai"><i class="fa-solid fa-trash"></i> Hapus</button>
+               </div>`
+            : `<span class="text-[10px] text-slate-400 font-medium">Belum diisi</span>`;
+
+          rowsHtml += `
+            <tr class="hover:bg-slate-50 transition" data-skey="${sKey}" data-nama="${s.nama}" data-gender="${jkLabel}">
+              <td class="text-center py-2 text-slate-400 font-bold">${i++}</td>
+              <td class="font-bold text-slate-700 py-2 px-3">${s.nama}</td>
+              <td class="text-center py-2 text-slate-500 font-semibold">${targetKelas}</td>
+              <td class="text-center py-2 text-slate-500 font-semibold">${jkLabel}</td>
+              <td class="text-center py-2 px-2">
+                <input type="number" min="0" max="100" value="${valAttr}" ${readonlyAttr} data-saved="${hasSaved ? '1' : '0'}" class="${inputClass}" data-nama="${s.nama}" data-gender="${jkLabel}" placeholder="0 - 100">
+              </td>
+              <td class="text-center py-2 px-2">${aksiHtml}</td>
+            </tr>`;
+        }
+      });
+
+      tbody.innerHTML = i === 1
+        ? '<tr><td colspan="6" class="text-center py-6 text-slate-400 font-medium">Tidak ada santri di kelas ini.</td></tr>'
+        : rowsHtml;
+    };
+
+    window.lmMulaiEditBaris = function(btn) {
+      const tr = btn.closest('tr');
+      if (!tr) return;
+      const inp = tr.querySelector('.input-nilai-lintas-minat');
+      const aksiTd = btn.closest('td');
+      if (!inp || !aksiTd) return;
+      inp.readOnly = false;
+      inp.dataset.saved = '0';
+      inp.dataset.origVal = inp.value;
+      inp.className = 'w-24 mx-auto bg-white border-2 border-amber-400 rounded p-1 text-center font-bold text-slate-800 outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600 input-nilai-lintas-minat';
+      inp.focus();
+      inp.select();
+      aksiTd.innerHTML = `
+        <div class="inline-flex items-center justify-center gap-1">
+          <button type="button" onclick="lmSimpanEditBaris(this)" class="px-2 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-bold transition cursor-pointer"><i class="fa-solid fa-check"></i> Simpan</button>
+          <button type="button" onclick="lmBatalEditBaris(this)" class="px-2 py-1 rounded bg-slate-400 hover:bg-slate-500 text-white text-[10px] font-bold transition cursor-pointer">Batal</button>
+        </div>`;
+    };
+
+    window.lmBatalEditBaris = function(btn) {
+      const tr = btn.closest('tr');
+      if (!tr) return;
+      const inp = tr.querySelector('.input-nilai-lintas-minat');
+      const aksiTd = btn.closest('td');
+      if (!inp || !aksiTd) return;
+      if (inp.dataset.origVal !== undefined) inp.value = inp.dataset.origVal;
+      inp.readOnly = true;
+      inp.dataset.saved = '1';
+      inp.style.border = '';
+      inp.style.backgroundColor = '';
+      inp.className = 'w-24 mx-auto bg-slate-100 border border-slate-300 rounded p-1 text-center font-bold text-slate-700 outline-none input-nilai-lintas-minat';
+      aksiTd.innerHTML = `
+        <div class="inline-flex items-center justify-center gap-1">
+          <button type="button" onclick="lmMulaiEditBaris(this)" class="px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold transition cursor-pointer" title="Edit nilai"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+          <button type="button" onclick="lmHapusNilaiBaris(this)" class="px-2 py-1 rounded bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-bold transition cursor-pointer" title="Hapus nilai"><i class="fa-solid fa-trash"></i> Hapus</button>
+        </div>`;
+    };
+
+    window.lmSimpanEditBaris = async function(btn) {
+      const kls = document.getElementById('lmFilterKelas')?.value || '';
+      const tr = btn.closest('tr');
+      if (!kls || !tr) return;
+      const inp = tr.querySelector('.input-nilai-lintas-minat');
+      if (!inp) return;
+      const rawVal = inp.value.trim();
+      const numVal = parseFloat(rawVal);
+      if (rawVal === '' || isNaN(numVal) || numVal < 0 || numVal > 100) {
+        inp.style.border = '2px solid red';
+        inp.style.backgroundColor = '#ffe6e6';
+        return Swal.fire({ icon: 'error', title: 'Nilai Tidak Valid', text: 'Nilai harus antara 0 sampai 100. Gunakan tombol Hapus jika ingin menghapus nilai.', confirmButtonColor: '#008080' });
+      }
+      const nama = tr.dataset.nama;
+      const jk = tr.dataset.gender || 'L';
+      const sKey = tr.dataset.skey;
+      const klsKey = window.kbmSanitizeKey(kls);
+
+      const auth = await lmMintaPasswordGuru(jk, 'Otorisasi Edit Nilai', `Simpan revisi nilai untuk <b>${nama}</b> menjadi <b>${Math.round(numVal)}</b>`);
+      if (!auth) return;
+
+      try {
+        await update(ref(dbKBM), {
+          [`akademik/LINTAS_MINAT/${klsKey}/${sKey}`]: {
+            nama,
+            kelas: kls,
+            gender: jk,
+            nilai: Math.round(numVal),
+            updatedAt: Date.now()
+          }
+        });
+        crLoaded = false;
+        Swal.fire({ icon: 'success', title: 'Revisi Disimpan!', text: `Nilai ${nama} berhasil diperbarui.`, showConfirmButton: false, timer: 1500 });
+        await window.lmLoadDaftarSantri();
+      } catch (err) {
+        Swal.fire('Gagal Menyimpan', err.message, 'error');
+      }
+    };
+
+    window.lmHapusNilaiBaris = async function(btn) {
+      const kls = document.getElementById('lmFilterKelas')?.value || '';
+      const tr = btn.closest('tr');
+      if (!kls || !tr) return;
+      const nama = tr.dataset.nama;
+      const jk = tr.dataset.gender || 'L';
+      const sKey = tr.dataset.skey;
+      const klsKey = window.kbmSanitizeKey(kls);
+
+      const auth = await lmMintaPasswordGuru(jk, 'Otorisasi Hapus Nilai', `Hapus Nilai Lintas Minat milik <b>${nama}</b>?`);
+      if (!auth) return;
+
+      try {
+        await update(ref(dbKBM), {
+          [`akademik/LINTAS_MINAT/${klsKey}/${sKey}`]: null
+        });
+        crLoaded = false;
+        Swal.fire({ icon: 'success', title: 'Nilai Dihapus!', text: `Nilai ${nama} berhasil dihapus.`, showConfirmButton: false, timer: 1500 });
+        await window.lmLoadDaftarSantri();
+      } catch (err) {
+        Swal.fire('Gagal Menghapus', err.message, 'error');
+      }
+    };
+
+    window.lmSimpanNilai = async function() {
+      const kls = document.getElementById('lmFilterKelas')?.value || '';
+      const gen = document.getElementById('lmFilterJK')?.value || '';
+      if (!kls || !gen) {
+        return Swal.fire({ icon: 'warning', title: 'Perhatian', text: 'Pilih Kelas dan Jenis Kelamin terlebih dahulu!', confirmButtonColor: '#008080' });
+      }
+      const inps = document.querySelectorAll('.input-nilai-lintas-minat');
+      if (inps.length === 0) {
+        return Swal.fire({ icon: 'warning', title: 'Data Kosong', text: 'Tidak ada daftar santri untuk disimpan.', confirmButtonColor: '#008080' });
+      }
+
+      let invalid = false;
+      const updates = {};
+      const klsKey = window.kbmSanitizeKey(kls);
+      const now = Date.now();
+      let countFilled = 0;
+
+      inps.forEach(inp => {
+        if (inp.readOnly && inp.dataset.saved === '1') return;
+        const rawVal = inp.value.trim();
+        inp.style.border = '';
+        inp.style.backgroundColor = '';
+        if (rawVal === '') return;
+        const numVal = parseFloat(rawVal);
+        if (isNaN(numVal) || numVal < 0 || numVal > 100) {
+          invalid = true;
+          inp.style.border = '2px solid red';
+          inp.style.backgroundColor = '#ffe6e6';
+          return;
+        }
+        countFilled++;
+        const sKey = window.kbmSanitizeKey(inp.dataset.nama);
+        updates[`akademik/LINTAS_MINAT/${klsKey}/${sKey}`] = {
+          nama: inp.dataset.nama,
+          kelas: kls,
+          gender: inp.dataset.gender,
+          nilai: Math.round(numVal),
+          updatedAt: now
+        };
+      });
+
+      if (invalid) {
+        return Swal.fire({ icon: 'error', title: 'Nilai Tidak Valid', text: 'Nilai Lintas Minat harus antara 0 sampai 100.', confirmButtonColor: '#008080' });
+      }
+      if (countFilled === 0) {
+        return Swal.fire({ icon: 'info', title: 'Belum Ada Perubahan', text: 'Silakan isi nilai baru atau klik tombol Edit pada baris yang ingin direvisi.', confirmButtonColor: '#008080' });
+      }
+
+      const authResult = await lmMintaPasswordGuru(gen, 'Otorisasi Guru Lintas Minat');
+      if (!authResult) return;
+
+      const btn = document.getElementById('btnSimpanLintasMinat');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+
+      try {
+        await update(ref(dbKBM), updates);
+        crLoaded = false;
+        Swal.fire({
+          icon: 'success',
+          title: 'Berhasil Disimpan!',
+          text: `${countFilled} Nilai Lintas Minat berhasil disimpan ke database.`,
+          showConfirmButton: false,
+          timer: 1800
+        });
+        await window.lmLoadDaftarSantri();
+      } catch (err) {
+        Swal.fire('Gagal Menyimpan', err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    };
+
+    // ==========================================
+    // 3C. LOGIKA INPUT NILAI LISAN SEMESTER
+    // ==========================================
+    let nlSavedCache = {};
+
+    async function nlMintaPasswordUstadz(judulModal = 'Otorisasi Ustadz Penguji', subInfo = '') {
+      const preSelected = document.getElementById('nlUstadz')?.value || '';
+      const stripGelar = (nm) => String(nm || '')
+        .split(',')[0]
+        .replace(/^(ust\.?|usth\.?|ustadz|ustadzah)\s+/i, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+
+      const optsSource = document.getElementById('nlUstadz');
+      let optsHtml = '<option value="">-- Pilih Ustadz --</option>';
+      if (optsSource) {
+        Array.from(optsSource.options).forEach(o => {
+          if (!o.value) return;
+          const sel = (o.value === preSelected) ? 'selected' : '';
+          optsHtml += `<option value="${o.value.replace(/"/g, '&quot;')}" ${sel}>${o.text}</option>`;
+        });
+      }
+
+      const { value: authResult } = await Swal.fire({
+        title: judulModal,
+        html: `
+          <div style="text-align:left; font-size:12px;">
+            ${subInfo ? `<div style="margin-bottom:8px; padding:6px 10px; background:#f0fdfa; border:1px solid #99f6e4; border-radius:6px; color:#115e59; font-weight:600;">${subInfo}</div>` : ''}
+            <label style="display:block; font-weight:700; color:#475569; margin-bottom:4px;">Ustadz Penguji:</label>
+            <select id="nlAuthGuru" class="swal2-input" style="width:100%; margin:0 0 10px 0; font-size:13px; padding:6px 10px; height:auto;">
+              ${optsHtml}
+            </select>
+            <label style="display:block; font-weight:700; color:#475569; margin-bottom:4px;">Password Ustadz:</label>
+            <input type="password" id="nlAuthPass" class="swal2-input" style="width:100%; margin:0; font-size:13px; padding:8px 10px; height:auto;" placeholder="Masukkan password ustadz...">
+          </div>
+        `,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: 'Verifikasi',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#0f766e',
+        didOpen: () => {
+          const inpPass = document.getElementById('nlAuthPass');
+          if (inpPass) inpPass.focus();
+        },
+        preConfirm: () => {
+          const g = document.getElementById('nlAuthGuru')?.value || '';
+          const pw = document.getElementById('nlAuthPass')?.value || '';
+          if (!g) {
+            Swal.showValidationMessage('Harap pilih nama Ustadz Penguji terlebih dahulu!');
+            return false;
+          }
+          if (!pw.trim()) {
+            Swal.showValidationMessage('Harap masukkan password ustadz terlebih dahulu!');
+            return false;
+          }
+          let expectedPw = getPasswordForStaf(g);
+          if (expectedPw === null) {
+            const targetBase = stripGelar(g);
+            for (const k in globalPasswordStaf) {
+              if (stripGelar(k) === targetBase && globalPasswordStaf[k] !== undefined) {
+                expectedPw = String(globalPasswordStaf[k]).trim();
+                break;
+              }
+            }
+          }
+          if (expectedPw === null) {
+            Swal.showValidationMessage(`Ustadz ${g} belum memiliki password di password_staf.`);
+            return false;
+          }
+          if (String(pw).trim() !== expectedPw) {
+            Swal.showValidationMessage(`Password untuk ${g} salah!`);
+            return false;
+          }
+          return { guru: g };
+        }
+      });
+      return authResult || null;
+    }
+
+    window.nlLoadDaftarSantri = async function() {
+      const kls = document.getElementById('nlFilterKelas')?.value || '';
+      const gen = document.getElementById('nlFilterJK')?.value || '';
+      const mpl = document.getElementById('nlMapel')?.value || '';
+      const tbody = document.getElementById('nlTabelBody');
+      if (!tbody) return;
+      if (!kls || !gen || !mpl) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-slate-400 font-medium">Pilih Kelas, Jenis Kelamin &amp; Mapel Lisan untuk memuat daftar santri...</td></tr>';
+        return;
+      }
+      if (globalSantriList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-slate-400 font-medium">Data santri masih dimuat...</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-teal-700 font-semibold"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Memuat data Nilai Lisan Semester...</td></tr>';
+
+      const targetKelas = kls.replace('Kelas ', '').trim();
+      const klsKey = window.kbmSanitizeKey(kls);
+      const mplKey = window.kbmSanitizeKey(mpl);
+      try {
+        const snap = await get(ref(dbKBM, `akademik/NILAI_LISAN/${klsKey}/${mplKey}`));
+        nlSavedCache = snap.exists() ? (snap.val() || {}) : {};
+      } catch (e) {
+        nlSavedCache = {};
+      }
+
+      let rowsHtml = '';
+      let i = 1;
+      globalSantriList.forEach(s => {
+        const isMatchKls = s.kelas === targetKelas || s.kelas.startsWith(targetKelas + ' ');
+        const genderLower = (s.gender || '').toLowerCase();
+        let isMatchGen = false;
+        if (gen === 'L' && (genderLower.startsWith('l') || genderLower === 'putra')) isMatchGen = true;
+        if (gen === 'P' && (genderLower.startsWith('p') || genderLower === 'putri')) isMatchGen = true;
+        if (gen === 'Bergabung') isMatchGen = true;
+
+        if (isMatchKls && isMatchGen) {
+          const jkLabel = (genderLower.startsWith('p') || genderLower === 'putri') ? 'P' : 'L';
+          const sKey = window.kbmSanitizeKey(s.nama);
+          const existing = nlSavedCache[sKey] ? nlSavedCache[sKey].nilai : '';
+          const hasSaved = (existing !== undefined && existing !== null && existing !== '');
+          const valAttr = hasSaved ? existing : '';
+          const readonlyAttr = hasSaved ? 'readonly' : '';
+          const inputClass = hasSaved
+            ? 'w-24 mx-auto bg-slate-100 border border-slate-300 rounded p-1 text-center font-bold text-slate-700 outline-none input-nilai-lisan'
+            : 'w-24 mx-auto bg-white border border-slate-300 rounded p-1 text-center font-bold outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600 input-nilai-lisan';
+
+          const aksiHtml = hasSaved
+            ? `<div class="inline-flex items-center justify-center gap-1">
+                 <button type="button" onclick="nlMulaiEditBaris(this)" class="px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold transition cursor-pointer"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                 <button type="button" onclick="nlHapusNilaiBaris(this)" class="px-2 py-1 rounded bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-bold transition cursor-pointer"><i class="fa-solid fa-trash"></i> Hapus</button>
+               </div>`
+            : `<span class="text-[10px] text-slate-400 font-medium">Belum diisi</span>`;
+
+          rowsHtml += `
+            <tr class="hover:bg-slate-50 transition" data-skey="${sKey}" data-nama="${s.nama}" data-gender="${jkLabel}">
+              <td class="text-center py-2 text-slate-400 font-bold">${i++}</td>
+              <td class="font-bold text-slate-700 py-2 px-3">${s.nama}</td>
+              <td class="text-center py-2 text-slate-500 font-semibold">${targetKelas}</td>
+              <td class="text-center py-2 text-slate-500 font-semibold">${jkLabel}</td>
+              <td class="text-center py-2 px-2">
+                <input type="number" min="0" max="100" value="${valAttr}" ${readonlyAttr} data-saved="${hasSaved ? '1' : '0'}" class="${inputClass}" data-nama="${s.nama}" data-gender="${jkLabel}" placeholder="0 - 100">
+              </td>
+              <td class="text-center py-2 px-2">${aksiHtml}</td>
+            </tr>`;
+        }
+      });
+
+      tbody.innerHTML = i === 1
+        ? '<tr><td colspan="6" class="text-center py-6 text-slate-400 font-medium">Tidak ada santri di kelas ini.</td></tr>'
+        : rowsHtml;
+    };
+
+    window.nlMulaiEditBaris = function(btn) {
+      const tr = btn.closest('tr');
+      if (!tr) return;
+      const inp = tr.querySelector('.input-nilai-lisan');
+      const aksiTd = btn.closest('td');
+      if (!inp || !aksiTd) return;
+      inp.readOnly = false;
+      inp.dataset.saved = '0';
+      inp.dataset.origVal = inp.value;
+      inp.className = 'w-24 mx-auto bg-white border-2 border-amber-400 rounded p-1 text-center font-bold text-slate-800 outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600 input-nilai-lisan';
+      inp.focus();
+      inp.select();
+      aksiTd.innerHTML = `
+        <div class="inline-flex items-center justify-center gap-1">
+          <button type="button" onclick="nlSimpanEditBaris(this)" class="px-2 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-bold transition cursor-pointer"><i class="fa-solid fa-check"></i> Simpan</button>
+          <button type="button" onclick="nlBatalEditBaris(this)" class="px-2 py-1 rounded bg-slate-400 hover:bg-slate-500 text-white text-[10px] font-bold transition cursor-pointer">Batal</button>
+        </div>`;
+    };
+
+    window.nlBatalEditBaris = function(btn) {
+      const tr = btn.closest('tr');
+      if (!tr) return;
+      const inp = tr.querySelector('.input-nilai-lisan');
+      const aksiTd = btn.closest('td');
+      if (!inp || !aksiTd) return;
+      if (inp.dataset.origVal !== undefined) inp.value = inp.dataset.origVal;
+      inp.readOnly = true;
+      inp.dataset.saved = '1';
+      inp.style.border = '';
+      inp.style.backgroundColor = '';
+      inp.className = 'w-24 mx-auto bg-slate-100 border border-slate-300 rounded p-1 text-center font-bold text-slate-700 outline-none input-nilai-lisan';
+      aksiTd.innerHTML = `
+        <div class="inline-flex items-center justify-center gap-1">
+          <button type="button" onclick="nlMulaiEditBaris(this)" class="px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold transition cursor-pointer"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+          <button type="button" onclick="nlHapusNilaiBaris(this)" class="px-2 py-1 rounded bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-bold transition cursor-pointer"><i class="fa-solid fa-trash"></i> Hapus</button>
+        </div>`;
+    };
+
+    window.nlSimpanEditBaris = async function(btn) {
+      const kls = document.getElementById('nlFilterKelas')?.value || '';
+      const mpl = document.getElementById('nlMapel')?.value || '';
+      const tr = btn.closest('tr');
+      if (!kls || !mpl || !tr) return;
+      const inp = tr.querySelector('.input-nilai-lisan');
+      if (!inp) return;
+      const rawVal = inp.value.trim();
+      const numVal = parseFloat(rawVal);
+      if (rawVal === '' || isNaN(numVal) || numVal < 0 || numVal > 100) {
+        inp.style.border = '2px solid red';
+        inp.style.backgroundColor = '#ffe6e6';
+        return Swal.fire({ icon: 'error', title: 'Nilai Tidak Valid', text: 'Nilai harus antara 0 sampai 100.', confirmButtonColor: '#008080' });
+      }
+      const nama = tr.dataset.nama;
+      const jk = tr.dataset.gender || 'L';
+      const sKey = tr.dataset.skey;
+      const klsKey = window.kbmSanitizeKey(kls);
+      const mplKey = window.kbmSanitizeKey(mpl);
+
+      const auth = await nlMintaPasswordUstadz('Otorisasi Edit Nilai Lisan', `Simpan revisi nilai <b>${mpl}</b> untuk <b>${nama}</b> menjadi <b>${Math.round(numVal)}</b>`);
+      if (!auth) return;
+
+      try {
+        await update(ref(dbKBM), {
+          [`akademik/NILAI_LISAN/${klsKey}/${mplKey}/${sKey}`]: {
+            nama,
+            kelas: kls,
+            gender: jk,
+            mapel: mpl,
+            penguji: auth.guru,
+            nilai: Math.round(numVal),
+            updatedAt: Date.now()
+          }
+        });
+        crLoaded = false;
+        Swal.fire({ icon: 'success', title: 'Revisi Disimpan!', text: `Nilai Lisan ${nama} berhasil diperbarui.`, showConfirmButton: false, timer: 1500 });
+        await window.nlLoadDaftarSantri();
+      } catch (err) {
+        Swal.fire('Gagal Menyimpan', err.message, 'error');
+      }
+    };
+
+    window.nlHapusNilaiBaris = async function(btn) {
+      const kls = document.getElementById('nlFilterKelas')?.value || '';
+      const mpl = document.getElementById('nlMapel')?.value || '';
+      const tr = btn.closest('tr');
+      if (!kls || !mpl || !tr) return;
+      const nama = tr.dataset.nama;
+      const sKey = tr.dataset.skey;
+      const klsKey = window.kbmSanitizeKey(kls);
+      const mplKey = window.kbmSanitizeKey(mpl);
+
+      const auth = await nlMintaPasswordUstadz('Otorisasi Hapus Nilai Lisan', `Hapus Nilai Lisan <b>${mpl}</b> milik <b>${nama}</b>?`);
+      if (!auth) return;
+
+      try {
+        await update(ref(dbKBM), {
+          [`akademik/NILAI_LISAN/${klsKey}/${mplKey}/${sKey}`]: null
+        });
+        crLoaded = false;
+        Swal.fire({ icon: 'success', title: 'Nilai Dihapus!', text: `Nilai Lisan ${nama} berhasil dihapus.`, showConfirmButton: false, timer: 1500 });
+        await window.nlLoadDaftarSantri();
+      } catch (err) {
+        Swal.fire('Gagal Menghapus', err.message, 'error');
+      }
+    };
+
+    window.nlSimpanNilai = async function() {
+      const kls = document.getElementById('nlFilterKelas')?.value || '';
+      const gen = document.getElementById('nlFilterJK')?.value || '';
+      const mpl = document.getElementById('nlMapel')?.value || '';
+      if (!kls || !gen || !mpl) {
+        return Swal.fire({ icon: 'warning', title: 'Perhatian', text: 'Pilih Kelas, Jenis Kelamin, dan Mapel Lisan terlebih dahulu!', confirmButtonColor: '#008080' });
+      }
+      const inps = document.querySelectorAll('.input-nilai-lisan');
+      if (inps.length === 0) {
+        return Swal.fire({ icon: 'warning', title: 'Data Kosong', text: 'Tidak ada daftar santri untuk disimpan.', confirmButtonColor: '#008080' });
+      }
+
+      let invalid = false;
+      const updates = {};
+      const klsKey = window.kbmSanitizeKey(kls);
+      const mplKey = window.kbmSanitizeKey(mpl);
+      const now = Date.now();
+      let countFilled = 0;
+
+      inps.forEach(inp => {
+        if (inp.readOnly && inp.dataset.saved === '1') return;
+        const rawVal = inp.value.trim();
+        inp.style.border = '';
+        inp.style.backgroundColor = '';
+        if (rawVal === '') return;
+        const numVal = parseFloat(rawVal);
+        if (isNaN(numVal) || numVal < 0 || numVal > 100) {
+          invalid = true;
+          inp.style.border = '2px solid red';
+          inp.style.backgroundColor = '#ffe6e6';
+          return;
+        }
+        countFilled++;
+        const sKey = window.kbmSanitizeKey(inp.dataset.nama);
+        updates[`akademik/NILAI_LISAN/${klsKey}/${mplKey}/${sKey}`] = {
+          nama: inp.dataset.nama,
+          kelas: kls,
+          gender: inp.dataset.gender,
+          mapel: mpl,
+          nilai: Math.round(numVal),
+          updatedAt: now
+        };
+      });
+
+      if (invalid) {
+        return Swal.fire({ icon: 'error', title: 'Nilai Tidak Valid', text: 'Nilai Lisan harus antara 0 sampai 100.', confirmButtonColor: '#008080' });
+      }
+      if (countFilled === 0) {
+        return Swal.fire({ icon: 'info', title: 'Belum Ada Perubahan', text: 'Silakan isi nilai baru atau klik Edit pada baris yang ingin direvisi.', confirmButtonColor: '#008080' });
+      }
+
+      const authResult = await nlMintaPasswordUstadz('Otorisasi Ustadz Penguji', `Simpan ${countFilled} nilai lisan <b>${mpl}</b> (${kls})`);
+      if (!authResult) return;
+
+      Object.keys(updates).forEach(k => { updates[k].penguji = authResult.guru; });
+
+      const btn = document.getElementById('btnSimpanNilaiLisan');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+
+      try {
+        await update(ref(dbKBM), updates);
+        crLoaded = false;
+        Swal.fire({
+          icon: 'success',
+          title: 'Berhasil Disimpan!',
+          text: `${countFilled} Nilai Lisan Semester berhasil disimpan.`,
+          showConfirmButton: false,
+          timer: 1800
+        });
+        await window.nlLoadDaftarSantri();
+      } catch (err) {
+        Swal.fire('Gagal Menyimpan', err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    };
+
+    // ==========================================
+    // 3D. LOGIKA INPUT PENGEMBANGAN DIRI (PENGASUH)
+    // ==========================================
+    let pdSavedCache = {};
+
+    async function pdMintaPasswordPengasuh(judulModal = 'Otorisasi Pengasuh', subInfo = '') {
+      const preSelected = document.getElementById('pdUstadz')?.value || '';
+      const stripGelar = (nm) => String(nm || '')
+        .split(',')[0]
+        .replace(/^(ust\.?|usth\.?|ustadz|ustadzah)\s+/i, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+
+      const optsSource = document.getElementById('pdUstadz');
+      let optsHtml = '<option value="">-- Pilih Pengasuh / Ustadz --</option>';
+      if (optsSource) {
+        Array.from(optsSource.options).forEach(o => {
+          if (!o.value) return;
+          const sel = (o.value === preSelected) ? 'selected' : '';
+          optsHtml += `<option value="${o.value.replace(/"/g, '&quot;')}" ${sel}>${o.text}</option>`;
+        });
+      }
+
+      const { value: authResult } = await Swal.fire({
+        title: judulModal,
+        html: `
+          <div style="text-align:left; font-size:12px;">
+            ${subInfo ? `<div style="margin-bottom:8px; padding:6px 10px; background:#f0fdfa; border:1px solid #99f6e4; border-radius:6px; color:#115e59; font-weight:600;">${subInfo}</div>` : ''}
+            <label style="display:block; font-weight:700; color:#475569; margin-bottom:4px;">Pengasuh / Ustadz:</label>
+            <select id="pdAuthGuru" class="swal2-input" style="width:100%; margin:0 0 10px 0; font-size:13px; padding:6px 10px; height:auto;">
+              ${optsHtml}
+            </select>
+            <label style="display:block; font-weight:700; color:#475569; margin-bottom:4px;">Password:</label>
+            <input type="password" id="pdAuthPass" class="swal2-input" style="width:100%; margin:0; font-size:13px; padding:8px 10px; height:auto;" placeholder="Masukkan password...">
+          </div>
+        `,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: 'Verifikasi',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#0f766e',
+        didOpen: () => {
+          const inpPass = document.getElementById('pdAuthPass');
+          if (inpPass) inpPass.focus();
+        },
+        preConfirm: () => {
+          const g = document.getElementById('pdAuthGuru')?.value || '';
+          const pw = document.getElementById('pdAuthPass')?.value || '';
+          if (!g) {
+            Swal.showValidationMessage('Harap pilih nama Pengasuh terlebih dahulu!');
+            return false;
+          }
+          if (!pw.trim()) {
+            Swal.showValidationMessage('Harap masukkan password terlebih dahulu!');
+            return false;
+          }
+          let expectedPw = getPasswordForStaf(g);
+          if (expectedPw === null) {
+            const targetBase = stripGelar(g);
+            for (const k in globalPasswordStaf) {
+              if (stripGelar(k) === targetBase && globalPasswordStaf[k] !== undefined) {
+                expectedPw = String(globalPasswordStaf[k]).trim();
+                break;
+              }
+            }
+          }
+          if (expectedPw === null) {
+            Swal.showValidationMessage(`${g} belum memiliki password di password_staf.`);
+            return false;
+          }
+          if (String(pw).trim() !== expectedPw) {
+            Swal.showValidationMessage(`Password untuk ${g} salah!`);
+            return false;
+          }
+          return { guru: g };
+        }
+      });
+      return authResult || null;
+    }
+
+    window.pdLoadDaftarSantri = async function() {
+      const kls = document.getElementById('pdFilterKelas')?.value || '';
+      const gen = document.getElementById('pdFilterJK')?.value || '';
+      const tbody = document.getElementById('pdTabelBody');
+      if (!tbody) return;
+      if (!kls || !gen) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center py-6 text-slate-400 font-medium">Pilih Kelas &amp; Jenis Kelamin untuk memuat daftar santri...</td></tr>';
+        return;
+      }
+      if (globalSantriList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center py-6 text-slate-400 font-medium">Data santri masih dimuat...</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '<tr><td colspan="9" class="text-center py-6 text-teal-700 font-semibold"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Memuat data Pengembangan Diri...</td></tr>';
+
+      const targetKelas = kls.replace('Kelas ', '').trim();
+      const klsKey = window.kbmSanitizeKey(kls);
+      try {
+        const snap = await get(ref(dbAdab, `pengembangan_diri/${klsKey}`));
+        pdSavedCache = snap.exists() ? (snap.val() || {}) : {};
+      } catch (e) {
+        pdSavedCache = {};
+      }
+
+      let rowsHtml = '';
+      let i = 1;
+      globalSantriList.forEach(s => {
+        const isMatchKls = s.kelas === targetKelas || s.kelas.startsWith(targetKelas + ' ');
+        const genderLower = (s.gender || '').toLowerCase();
+        let isMatchGen = false;
+        if (gen === 'L' && (genderLower.startsWith('l') || genderLower === 'putra')) isMatchGen = true;
+        if (gen === 'P' && (genderLower.startsWith('p') || genderLower === 'putri')) isMatchGen = true;
+        if (gen === 'Bergabung') isMatchGen = true;
+
+        if (isMatchKls && isMatchGen) {
+          const jkLabel = (genderLower.startsWith('p') || genderLower === 'putri') ? 'P' : 'L';
+          const sKey = window.kbmSanitizeKey(s.nama);
+          const rec = pdSavedCache[sKey] || null;
+          const hasSaved = !!(rec && (rec.arab !== undefined || rec.indonesia !== undefined || rec.inggris !== undefined || rec.ist !== undefined));
+          const ro = hasSaved ? 'readonly' : '';
+          const inpCls = hasSaved
+            ? 'w-16 mx-auto bg-slate-100 border border-slate-300 rounded p-1 text-center font-bold text-slate-700 outline-none pd-inp'
+            : 'w-16 mx-auto bg-white border border-slate-300 rounded p-1 text-center font-bold outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600 pd-inp';
+
+          const aksiHtml = hasSaved
+            ? `<div class="inline-flex items-center justify-center gap-1">
+                 <button type="button" onclick="pdMulaiEditBaris(this)" class="px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold transition cursor-pointer"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                 <button type="button" onclick="pdHapusNilaiBaris(this)" class="px-2 py-1 rounded bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-bold transition cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+               </div>`
+            : `<span class="text-[10px] text-slate-400 font-medium">Baru</span>`;
+
+          rowsHtml += `
+            <tr class="hover:bg-slate-50 transition" data-skey="${sKey}" data-nama="${s.nama}" data-gender="${jkLabel}" data-saved="${hasSaved ? '1' : '0'}">
+              <td class="text-center py-2 text-slate-400 font-bold">${i++}</td>
+              <td class="font-bold text-slate-700 py-2 px-2">${s.nama}</td>
+              <td class="text-center py-2 text-slate-500 font-semibold">${targetKelas}</td>
+              <td class="text-center py-2 text-slate-500 font-semibold">${jkLabel}</td>
+              <td class="text-center py-2 px-1"><input type="number" min="0" max="100" value="${rec?.arab ?? ''}" ${ro} data-field="arab" class="${inpCls}" placeholder="0-100"></td>
+              <td class="text-center py-2 px-1"><input type="number" min="0" max="100" value="${rec?.indonesia ?? ''}" ${ro} data-field="indonesia" class="${inpCls}" placeholder="0-100"></td>
+              <td class="text-center py-2 px-1"><input type="number" min="0" max="100" value="${rec?.inggris ?? ''}" ${ro} data-field="inggris" class="${inpCls}" placeholder="0-100"></td>
+              <td class="text-center py-2 px-1"><input type="number" min="0" max="100" value="${rec?.ist ?? ''}" ${ro} data-field="ist" class="${inpCls}" placeholder="0-100"></td>
+              <td class="text-center py-2 px-2">${aksiHtml}</td>
+            </tr>`;
+        }
+      });
+
+      tbody.innerHTML = i === 1
+        ? '<tr><td colspan="9" class="text-center py-6 text-slate-400 font-medium">Tidak ada santri di kelas ini.</td></tr>'
+        : rowsHtml;
+    };
+
+    window.pdMulaiEditBaris = function(btn) {
+      const tr = btn.closest('tr');
+      if (!tr) return;
+      tr.dataset.saved = '0';
+      tr.querySelectorAll('.pd-inp').forEach(inp => {
+        inp.readOnly = false;
+        inp.dataset.origVal = inp.value;
+        inp.className = 'w-16 mx-auto bg-white border-2 border-amber-400 rounded p-1 text-center font-bold text-slate-800 outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600 pd-inp';
+      });
+      const aksiTd = btn.closest('td');
+      if (aksiTd) {
+        aksiTd.innerHTML = `
+          <div class="inline-flex items-center justify-center gap-1">
+            <button type="button" onclick="pdSimpanEditBaris(this)" class="px-2 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-bold transition cursor-pointer"><i class="fa-solid fa-check"></i></button>
+            <button type="button" onclick="pdBatalEditBaris(this)" class="px-2 py-1 rounded bg-slate-400 hover:bg-slate-500 text-white text-[10px] font-bold transition cursor-pointer">Batal</button>
+          </div>`;
+      }
+    };
+
+    window.pdBatalEditBaris = function(btn) {
+      const tr = btn.closest('tr');
+      if (!tr) return;
+      tr.dataset.saved = '1';
+      tr.querySelectorAll('.pd-inp').forEach(inp => {
+        if (inp.dataset.origVal !== undefined) inp.value = inp.dataset.origVal;
+        inp.readOnly = true;
+        inp.style.border = '';
+        inp.style.backgroundColor = '';
+        inp.className = 'w-16 mx-auto bg-slate-100 border border-slate-300 rounded p-1 text-center font-bold text-slate-700 outline-none pd-inp';
+      });
+      const aksiTd = btn.closest('td');
+      if (aksiTd) {
+        aksiTd.innerHTML = `
+          <div class="inline-flex items-center justify-center gap-1">
+            <button type="button" onclick="pdMulaiEditBaris(this)" class="px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold transition cursor-pointer"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+            <button type="button" onclick="pdHapusNilaiBaris(this)" class="px-2 py-1 rounded bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-bold transition cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+          </div>`;
+      }
+    };
+
+    window.pdSimpanEditBaris = async function(btn) {
+      const kls = document.getElementById('pdFilterKelas')?.value || '';
+      const tr = btn.closest('tr');
+      if (!kls || !tr) return;
+      const payload = { nama: tr.dataset.nama, kelas: kls, gender: tr.dataset.gender || 'L', updatedAt: Date.now() };
+      let invalid = false;
+      tr.querySelectorAll('.pd-inp').forEach(inp => {
+        const v = inp.value.trim();
+        const num = parseFloat(v);
+        if (v === '' || isNaN(num) || num < 0 || num > 100) {
+          invalid = true;
+          inp.style.border = '2px solid red';
+          inp.style.backgroundColor = '#ffe6e6';
+        } else {
+          inp.style.border = '';
+          inp.style.backgroundColor = '';
+          payload[inp.dataset.field] = Math.round(num);
+        }
+      });
+      if (invalid) return Swal.fire({ icon: 'error', title: 'Nilai Tidak Valid', text: 'Semua 4 kolom nilai harus diisi (0-100).', confirmButtonColor: '#008080' });
+
+      const auth = await pdMintaPasswordPengasuh('Otorisasi Edit Pengembangan Diri', `Simpan revisi nilai untuk <b>${tr.dataset.nama}</b>`);
+      if (!auth) return;
+      payload.pengasuh = auth.guru;
+
+      try {
+        const klsKey = window.kbmSanitizeKey(kls);
+        await update(ref(dbAdab), { [`pengembangan_diri/${klsKey}/${tr.dataset.skey}`]: payload });
+        crLoaded = false;
+        Swal.fire({ icon: 'success', title: 'Revisi Disimpan!', showConfirmButton: false, timer: 1400 });
+        await window.pdLoadDaftarSantri();
+      } catch (err) {
+        Swal.fire('Gagal Menyimpan', err.message, 'error');
+      }
+    };
+
+    window.pdHapusNilaiBaris = async function(btn) {
+      const kls = document.getElementById('pdFilterKelas')?.value || '';
+      const tr = btn.closest('tr');
+      if (!kls || !tr) return;
+      const auth = await pdMintaPasswordPengasuh('Otorisasi Hapus', `Hapus nilai Pengembangan Diri milik <b>${tr.dataset.nama}</b>?`);
+      if (!auth) return;
+      try {
+        const klsKey = window.kbmSanitizeKey(kls);
+        await update(ref(dbAdab), { [`pengembangan_diri/${klsKey}/${tr.dataset.skey}`]: null });
+        crLoaded = false;
+        Swal.fire({ icon: 'success', title: 'Nilai Dihapus!', showConfirmButton: false, timer: 1400 });
+        await window.pdLoadDaftarSantri();
+      } catch (err) {
+        Swal.fire('Gagal Menghapus', err.message, 'error');
+      }
+    };
+
+    window.pdSimpanNilai = async function() {
+      const kls = document.getElementById('pdFilterKelas')?.value || '';
+      const gen = document.getElementById('pdFilterJK')?.value || '';
+      if (!kls || !gen) return Swal.fire({ icon: 'warning', title: 'Perhatian', text: 'Pilih Kelas dan Jenis Kelamin terlebih dahulu!', confirmButtonColor: '#008080' });
+
+      const rows = document.querySelectorAll('#pdTabelBody tr[data-skey]');
+      if (rows.length === 0) return Swal.fire({ icon: 'warning', title: 'Data Kosong', text: 'Tidak ada daftar santri.', confirmButtonColor: '#008080' });
+
+      const klsKey = window.kbmSanitizeKey(kls);
+      const updates = {};
+      let invalid = false;
+      let countFilled = 0;
+      const now = Date.now();
+
+      rows.forEach(tr => {
+        if (tr.dataset.saved === '1') return;
+        const inps = Array.from(tr.querySelectorAll('.pd-inp'));
+        const vals = inps.map(i => i.value.trim());
+        if (vals.every(v => v === '')) return;
+        const rec = { nama: tr.dataset.nama, kelas: kls, gender: tr.dataset.gender || 'L', updatedAt: now };
+        inps.forEach(inp => {
+          const v = inp.value.trim();
+          const num = parseFloat(v);
+          if (v === '' || isNaN(num) || num < 0 || num > 100) {
+            invalid = true;
+            inp.style.border = '2px solid red';
+            inp.style.backgroundColor = '#ffe6e6';
+          } else {
+            inp.style.border = '';
+            inp.style.backgroundColor = '';
+            rec[inp.dataset.field] = Math.round(num);
+          }
+        });
+        countFilled++;
+        updates[`pengembangan_diri/${klsKey}/${tr.dataset.skey}`] = rec;
+      });
+
+      if (invalid) return Swal.fire({ icon: 'error', title: 'Nilai Tidak Valid', text: 'Pastikan seluruh 4 kolom nilai santri yang diisi bernilai 0 - 100.', confirmButtonColor: '#008080' });
+      if (countFilled === 0) return Swal.fire({ icon: 'info', title: 'Belum Ada Perubahan', text: 'Silakan isi nilai baru atau klik Edit pada baris yang ingin direvisi.', confirmButtonColor: '#008080' });
+
+      const auth = await pdMintaPasswordPengasuh('Otorisasi Pengasuh', `Simpan nilai Pengembangan Diri untuk ${countFilled} santri (${kls})`);
+      if (!auth) return;
+      Object.keys(updates).forEach(k => { updates[k].pengasuh = auth.guru; });
+
+      const btn = document.getElementById('btnSimpanPengembanganDiri');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+      try {
+        await update(ref(dbAdab), updates);
+        crLoaded = false;
+        Swal.fire({ icon: 'success', title: 'Berhasil Disimpan!', text: `${countFilled} data Pengembangan Diri disimpan.`, showConfirmButton: false, timer: 1600 });
+        await window.pdLoadDaftarSantri();
+      } catch (err) {
+        Swal.fire('Gagal Menyimpan', err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    };
 
     // ==========================================
     // 4. LOGIKA ABSENSI KBM SANTRI
@@ -12684,6 +14150,8 @@
       const elAdabPelapor = document.getElementById("adabPelapor");
       const selKbmAbsenGuru = document.getElementById("kbmAbsenGuru");
       const selNilaiGuru = document.getElementById("nilaiGuru");
+      const selNlUstadz = document.getElementById("nlUstadz");
+      const selPdUstadz = document.getElementById("pdUstadz");
       const elAdabSantri = document.getElementById("adabNamaSantri");
       const elRekapAbsenSantri = document.getElementById("rekapAbsenKbmSantri");
 
@@ -12701,6 +14169,8 @@
       elAdabPelapor.innerHTML = '<option value="">-- Pilih Pelapor --</option>';
       selKbmAbsenGuru.innerHTML = '<option value="" disabled selected>Pilih Guru</option>';
       selNilaiGuru.innerHTML = '<option value="" disabled selected>Pilih Guru</option>';
+      if (selNlUstadz) selNlUstadz.innerHTML = '<option value="" disabled selected>Pilih Ustadz</option>';
+      if (selPdUstadz) selPdUstadz.innerHTML = '<option value="" disabled selected>Pilih Pengasuh</option>';
       elAdabSantri.innerHTML = '<option value="">-- Pilih Santri --</option>';
       elRekapAbsenSantri.innerHTML = '<option value="">Semua Santri</option>';
 
@@ -12726,6 +14196,8 @@
         elAdabPelapor.appendChild(new Option(nama, nama));
         selKbmAbsenGuru.appendChild(new Option(nama, nama));
         selNilaiGuru.appendChild(new Option(nama, nama));
+        if (selNlUstadz) selNlUstadz.appendChild(new Option(nama, nama));
+        if (selPdUstadz) selPdUstadz.appendChild(new Option(nama, nama));
         
         elBsNamaGuru.appendChild(new Option(nama, nama));
         elBsFilterGuru.appendChild(new Option(nama, nama));
@@ -13296,26 +14768,13 @@
       return Number.isFinite(number) ? number : null;
     };
 
-    async function fetchNilaiUjianTahfizhData() {
-      let data = null;
-      try {
-        const snap = await get(ref(dbUjianTahfizh, "nilai_ujian_tahfizh"));
-        if (snap && snap.exists()) data = snap.val();
-      } catch (e) {
-        console.error("Error SDK KST:", e);
-      }
-      if (!data || (typeof data === "object" && Object.keys(data).length === 0)) {
-        try {
-          const res = await fetch("https://nilai-ujian-tahfizh-default-rtdb.asia-southeast1.firebasedatabase.app/nilai_ujian_tahfizh.json");
-          if (res.ok) {
-            const json = await res.json();
-            if (json && typeof json === "object") data = json;
-          }
-        } catch (e2) {
-          console.error("Error REST KST:", e2);
-        }
-      }
-      return data || {};
+    async function fetchNilaiUjianTahfizhData(forceRefresh = false) {
+      return await izyFastRtdbGet(
+        dbUjianTahfizh,
+        "https://nilai-ujian-tahfizh-default-rtdb.asia-southeast1.firebasedatabase.app",
+        "nilai_ujian_tahfizh",
+        forceRefresh
+      );
     }
 
     window.loadDataPrestasi = async function(isForceRefresh = false) {
@@ -13333,14 +14792,18 @@
         let rawAka = {};
         let rawAdab = {};
         let rawKst = {};
-        let snapMapel = { exists: () => false, val: () => ({}) };
+        let mapelValObj = {};
 
         await Promise.all([
           window.kbmFetchAllAkademik(isForceRefresh).then(d => rawAka = d || {}).catch(e => console.error("Error Aka:", e)),
-          get(ref(dbAdab, "laporan_adab")).then(s => rawAdab = s.val() || {}).catch(e => console.error("Error Adab:", e)),
-          fetchNilaiUjianTahfizhData().then(d => rawKst = d || {}).catch(e => console.error("Error KST:", e)),
-          get(ref(dbKBM, "master_mapel")).then(s => snapMapel = s).catch(e => console.error("Error Mapel:", e))
+          izyFastRtdbGet(dbAdab, "https://nilaiadabsantri-default-rtdb.asia-southeast1.firebasedatabase.app", "laporan_adab", isForceRefresh).then(d => rawAdab = d || {}).catch(e => console.error("Error Adab:", e)),
+          fetchNilaiUjianTahfizhData(isForceRefresh).then(d => rawKst = d || {}).catch(e => console.error("Error KST:", e)),
+          izyFastRtdbGet(dbKBM, "https://nilai-absensi-kbm-01-default-rtdb.asia-southeast1.firebasedatabase.app", "master_mapel", isForceRefresh).then(d => mapelValObj = d || {}).catch(e => console.error("Error Mapel:", e))
         ]);
+        const snapMapel = {
+          exists: () => mapelValObj && Object.keys(mapelValObj).length > 0,
+          val: () => mapelValObj || {}
+        };
         const rekap = new Map();
         const normKeyToNama = new Map();
         const masterMapelMap = {};
@@ -15211,23 +16674,29 @@ let inboxSesiAktifNamaID = "";
       try {
         const [
           snapBio,
-          snapMapel,
+          mapelRaw,
           rawAka,
-          snapAbs,
-          snapHafalan,
-          snapTahfizh,
-          snapAdab
+          absRaw,
+          hafalanRaw,
+          tahfizhRaw,
+          adabRaw,
+          lintasMinatRaw,
+          lisanRaw,
+          pengembanganDiriRaw
         ] = await Promise.all([
-          apiGet("biodata", "/"),
-          get(ref(dbKBM, "master_mapel")),
-          window.kbmFetchAllAkademik(forceReload),
-          get(ref(dbKBM, "absensi_kbm")),
-          get(ref(dbSetoran, "setoran_hafalan")),
-          get(ref(dbUjianTahfizh, "nilai_ujian_tahfizh")),
-          get(ref(dbAdab, "laporan_adab"))
+          apiGet("biodata", "/").catch(() => ({ val: () => ({}) })),
+          izyFastRtdbGet(dbKBM, "https://nilai-absensi-kbm-01-default-rtdb.asia-southeast1.firebasedatabase.app", "master_mapel", forceReload).catch(() => ({})),
+          window.kbmFetchAllAkademik(forceReload).catch(() => ({})),
+          izyFastRtdbGet(dbKBM, "https://nilai-absensi-kbm-01-default-rtdb.asia-southeast1.firebasedatabase.app", "absensi_kbm", forceReload).catch(() => ({})),
+          izyFastRtdbGet(dbSetoran, "https://data-setoran-hafalan-quran-default-rtdb.asia-southeast1.firebasedatabase.app", "setoran_hafalan", forceReload).catch(() => ({})),
+          izyFastRtdbGet(dbUjianTahfizh, "https://nilai-ujian-tahfizh-default-rtdb.asia-southeast1.firebasedatabase.app", "nilai_ujian_tahfizh", forceReload).catch(() => ({})),
+          izyFastRtdbGet(dbAdab, "https://nilaiadabsantri-default-rtdb.asia-southeast1.firebasedatabase.app", "laporan_adab", forceReload).catch(() => ({})),
+          izyFastRtdbGet(dbKBM, "https://nilai-absensi-kbm-01-default-rtdb.asia-southeast1.firebasedatabase.app", "akademik/LINTAS_MINAT", forceReload).catch(() => ({})),
+          izyFastRtdbGet(dbKBM, "https://nilai-absensi-kbm-01-default-rtdb.asia-southeast1.firebasedatabase.app", "akademik/NILAI_LISAN", forceReload).catch(() => ({})),
+          izyFastRtdbGet(dbAdab, "https://nilaiadabsantri-default-rtdb.asia-southeast1.firebasedatabase.app", "pengembangan_diri", forceReload).catch(() => ({}))
         ]);
 
-        let mapelVal = snapMapel.exists() ? snapMapel.val() : null;
+        let mapelVal = (mapelRaw && Object.keys(mapelRaw).length > 0) ? mapelRaw : null;
         if (!mapelVal) {
           try {
             const resLeg = await fetch("https://nilaikbm-2b05b-default-rtdb.asia-southeast1.firebasedatabase.app/master_mapel.json");
@@ -15270,9 +16739,9 @@ let inboxSesiAktifNamaID = "";
         scanBioCr(snapBio.val() || {});
 
         const absensiMap = {};
-        if (snapAbs.exists()) {
-          snapAbs.forEach(tglNode => {
-            const tglVal = tglNode.val() || {};
+        if (absRaw && typeof absRaw === 'object') {
+          Object.values(absRaw).forEach(tglVal => {
+            if (!tglVal || typeof tglVal !== 'object') return;
             Object.values(tglVal).forEach(mapelNode => {
               if (!mapelNode || typeof mapelNode !== 'object') return;
               Object.values(mapelNode).forEach(d => {
@@ -15289,8 +16758,8 @@ let inboxSesiAktifNamaID = "";
         }
 
         const hafalanMap = {};
-        if (snapHafalan.exists()) {
-          Object.values(snapHafalan.val()).forEach(d => {
+        if (hafalanRaw && typeof hafalanRaw === 'object') {
+          Object.values(hafalanRaw).forEach(d => {
             if (d && d.jenisSetoran === "Ziyadah" && d.namaSantri) {
               const normName = crBersihkanTeks(d.namaSantri).toUpperCase();
               const wNow = crKonversiWaktu(d.waktuInput);
@@ -15303,8 +16772,8 @@ let inboxSesiAktifNamaID = "";
         }
 
         const tahfizhMap = {};
-        if (snapTahfizh.exists()) {
-          Object.values(snapTahfizh.val()).forEach(d => {
+        if (tahfizhRaw && typeof tahfizhRaw === 'object') {
+          Object.values(tahfizhRaw).forEach(d => {
             if (d && d.nama_santri) {
               const normName = crBersihkanTeks(d.nama_santri).toUpperCase();
               tahfizhMap[normName] = parseInt(d.nilai, 10) || 0;
@@ -15313,14 +16782,72 @@ let inboxSesiAktifNamaID = "";
         }
 
         const adabMinusMap = {};
-        if (snapAdab.exists()) {
-          Object.values(snapAdab.val()).forEach(item => {
+        const adabCountMap = {};
+        if (adabRaw && typeof adabRaw === 'object') {
+          Object.values(adabRaw).forEach(item => {
             if (item && item.nama) {
               const normName = crBersihkanTeks(item.nama).toUpperCase();
               adabMinusMap[normName] = (adabMinusMap[normName] || 0) + (parseInt(item.skor, 10) || 0);
+              if (!adabCountMap[normName]) adabCountMap[normName] = { pengasuhan: 0, kbm: 0, kst: 0 };
+              const asp = String(item.aspek || '').toLowerCase();
+              if (asp.includes('pengasuhan')) adabCountMap[normName].pengasuhan++;
+              else if (asp.includes('belajar')) adabCountMap[normName].kbm++;
+              else if (asp.includes('halaqoh') || asp.includes('halaqah')) adabCountMap[normName].kst++;
             }
           });
         }
+
+        const pengembanganDiriMap = {};
+        if (pengembanganDiriRaw && typeof pengembanganDiriRaw === 'object') {
+          Object.values(pengembanganDiriRaw).forEach(klsNode => {
+            if (!klsNode || typeof klsNode !== 'object') return;
+            Object.values(klsNode).forEach(item => {
+              if (item && item.nama) {
+                const normName = crBersihkanTeks(item.nama).toUpperCase();
+                pengembanganDiriMap[normName] = {
+                  arab: parseFloat(item.arab) || 0,
+                  indonesia: parseFloat(item.indonesia) || 0,
+                  inggris: parseFloat(item.inggris) || 0,
+                  ist: parseFloat(item.ist) || 0
+                };
+              }
+            });
+          });
+        }
+
+        const lintasMinatMap = {};
+        if (lintasMinatRaw && typeof lintasMinatRaw === 'object') {
+          Object.values(lintasMinatRaw).forEach(klsNode => {
+            if (!klsNode || typeof klsNode !== 'object') return;
+            Object.values(klsNode).forEach(item => {
+              if (item && item.nama && item.nilai !== undefined && item.nilai !== null && item.nilai !== '') {
+                const normName = crBersihkanTeks(item.nama).toUpperCase();
+                lintasMinatMap[normName] = parseFloat(item.nilai);
+              }
+            });
+          });
+        }
+
+        const nilaiLisanMap = {};
+        if (lisanRaw && typeof lisanRaw === 'object') {
+          Object.values(lisanRaw).forEach(klsNode => {
+            if (!klsNode || typeof klsNode !== 'object') return;
+            Object.entries(klsNode).forEach(([mplKey, mplNode]) => {
+              if (!mplNode || typeof mplNode !== 'object') return;
+              Object.values(mplNode).forEach(item => {
+                if (!item || !item.nama || item.nilai === undefined || item.nilai === null || item.nilai === '') return;
+                const normName = crBersihkanTeks(item.nama).toUpperCase();
+                if (!nilaiLisanMap[normName]) nilaiLisanMap[normName] = {};
+                const mpLow = String(item.mapel || mplKey || '').toLowerCase();
+                if (mpLow.includes('arab')) nilaiLisanMap[normName].arab = parseFloat(item.nilai);
+                else if (mpLow.includes('inggris')) nilaiLisanMap[normName].inggris = parseFloat(item.nilai);
+                else if (mpLow.includes('fiqih') || mpLow.includes('fikih')) nilaiLisanMap[normName].fiqih = parseFloat(item.nilai);
+              });
+            });
+          });
+        }
+
+        const akaGuruMap = {};
 
         const data = {};
         Object.keys(masterData).forEach(gKey => {
@@ -15344,6 +16871,10 @@ let inboxSesiAktifNamaID = "";
             const nama = crBersihkanTeks(v.nama || "NONAME").toUpperCase();
             const mapel = crBersihkanTeks(v.mapel || "");
             if (!mapel) return;
+            const guruAka = crBersihkanTeks(v.nama_guru || v.guru || "");
+            if (guruAka) {
+              akaGuruMap[`${gKey}::${mapel.toLowerCase()}`] = guruAka;
+            }
 
             const skor = parseFloat(skorStr) || 0;
             const kat = crNormalizeKategori(v.kategori);
@@ -15439,6 +16970,30 @@ let inboxSesiAktifNamaID = "";
             const minusAdab = adabMinusMap[normName] || 0;
             const skorAdabReal = 100 - minusAdab;
 
+            const findGuruMapel = (keywords) => {
+              const kws = keywords.map(k => k.toLowerCase());
+              if (Array.isArray(globalJadwalKBM)) {
+                const targetGen = jk === 'P' ? 'putri' : 'putra';
+                const matchJ = globalJadwalKBM.find(j => {
+                  if (!j || !j.namaMapel || !j.namaGuru) return false;
+                  const jKls = String(j.kelas || '').replace(/\D/g, '');
+                  const jGen = String(j.jenisKelamin || '').trim().toLowerCase();
+                  const jMpl = String(j.namaMapel || '').trim().toLowerCase();
+                  const klsOk = jKls === String(klsNum);
+                  const genOk = jGen === targetGen || jGen === 'bergabung' || jGen === 'semua' || jGen === jk.toLowerCase();
+                  const mplOk = kws.some(kw => jMpl.includes(kw));
+                  return klsOk && genOk && mplOk;
+                });
+                if (matchJ && matchJ.namaGuru) return crBersihkanTeks(matchJ.namaGuru);
+              }
+              for (const key in akaGuruMap) {
+                if (!key.startsWith(`${gKey}::`)) continue;
+                const mplPart = key.slice(`${gKey}::`.length);
+                if (kws.some(kw => mplPart.includes(kw))) return akaGuruMap[key];
+              }
+              return "-";
+            };
+
             const record = {
               id: `${gKey}::${santri.nama}`,
               gKey,
@@ -15459,7 +17014,34 @@ let inboxSesiAktifNamaID = "";
               sHari: crHitungHari(absData.s),
               iHari: crHitungHari(absData.i),
               aHari: crHitungHari(absData.a),
-              skorAdabReal
+              skorAdabReal,
+              adabCounts: adabCountMap[normName] || { pengasuhan: 0, kbm: 0, kst: 0 },
+              pengembanganDiri: pengembanganDiriMap[normName] || null,
+              nilaiLintasMinat: Object.prototype.hasOwnProperty.call(lintasMinatMap, normName) ? lintasMinatMap[normName] : null,
+              nilaiLisan: nilaiLisanMap[normName] || {},
+              guruMap: {
+                bind: findGuruMapel(['bahasa indonesia', 'b. indonesia', 'indonesia']),
+                mtk: findGuruMapel(['matematika', 'mtk']),
+                bing: findGuruMapel(['bahasa inggris', 'b. inggris', 'inggris']),
+                fisika: findGuruMapel(['fisika']),
+                kimia: findGuruMapel(['kimia'])
+              },
+              pondokGuruMap: {
+                tauhid: findGuruMapel(['aqidah', 'akidah', 'tauhid']),
+                tafsir: findGuruMapel(['tafsir']),
+                fiqih: findGuruMapel(['fiqih', 'fikih']),
+                nahwu: findGuruMapel(['nahwu']),
+                shorof: findGuruMapel(['shorof', 'sharaf']),
+                tahfizh: findGuruMapel(['tahfidz', 'tahfizh', 'qur']),
+                ilmuTafsir: findGuruMapel(['ilmu tafsir', 'tafsir']),
+                ilmuHadits: findGuruMapel(['ilmu hadits', 'ilmu hadis']),
+                hadits: findGuruMapel(['hadits', 'hadis']),
+                qiraatulKutub: findGuruMapel(['baca kitab', 'qira', 'kutub']),
+                ushulFiqih: findGuruMapel(['ushul fiqih', 'usul fiqih']),
+                ilmuFaroidh: findGuruMapel(['faro', 'farai']),
+                tahsin: findGuruMapel(['tahsin']),
+                tarikh: findGuruMapel(['siroh', 'tarikh', 'sejarah islam'])
+              }
             };
             crAllSantri.push(record);
             return record;
@@ -15519,30 +17101,56 @@ let inboxSesiAktifNamaID = "";
     };
 
     window.crSetJenisRapor = function(jenis) {
-      crJenisRapor = (jenis === 'pondok') ? 'pondok' : 'umum';
-      const btnU = document.getElementById('cr_btnJenisUmum');
-      const btnP = document.getElementById('cr_btnJenisPondok');
-      const ovU = document.getElementById('cr_ovBtnUmum');
-      const ovP = document.getElementById('cr_ovBtnPondok');
-      if (btnU && btnP) {
-        if (crJenisRapor === 'umum') {
-          btnU.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-teal-700 text-white shadow-sm";
-          btnP.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-slate-700 border border-slate-300 hover:bg-slate-100";
-        } else {
-          btnP.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-teal-700 text-white shadow-sm";
-          btnU.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-slate-700 border border-slate-300 hover:bg-slate-100";
-        }
-      }
-      if (ovU && ovP) {
-        ovU.className = crJenisRapor === 'umum'
+      crJenisRapor = (jenis === 'rapor2' || jenis === 'pondok') ? 'rapor2' : (jenis === 'rapor3a' ? 'rapor3a' : 'rapor1');
+      const mapPanel = {
+        rapor1: document.getElementById('cr_btnRapor1'),
+        rapor2: document.getElementById('cr_btnRapor2'),
+        rapor3a: document.getElementById('cr_btnRapor3A')
+      };
+      Object.entries(mapPanel).forEach(([k, el]) => {
+        if (!el) return;
+        el.className = (crJenisRapor === k)
+          ? "px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-teal-700 text-white shadow-sm"
+          : "px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-slate-700 border border-slate-300 hover:bg-slate-100";
+      });
+      const mapOv = {
+        rapor1: document.getElementById('cr_ovBtnRapor1'),
+        rapor2: document.getElementById('cr_ovBtnRapor2'),
+        rapor3a: document.getElementById('cr_ovBtnRapor3A')
+      };
+      Object.entries(mapOv).forEach(([k, el]) => {
+        if (!el) return;
+        el.className = (crJenisRapor === k)
           ? "px-3 py-1.5 rounded text-xs font-bold bg-teal-600 text-white cursor-pointer"
           : "px-3 py-1.5 rounded text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 cursor-pointer";
-        ovP.className = crJenisRapor === 'pondok'
-          ? "px-3 py-1.5 rounded text-xs font-bold bg-teal-600 text-white cursor-pointer"
-          : "px-3 py-1.5 rounded text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 cursor-pointer";
-      }
+      });
       window.renderLembarRapor();
     };
+
+    function crBuildWatermarkHtml() {
+      const uid = Math.random().toString(36).slice(2, 7);
+      const wmUnit = "PPS. IBNUL JAUZY - PERDAMAIAN - KEC. BINJAI   ";
+      const wmText = wmUnit.repeat(6);
+      let pathsHtml = "";
+      let textsHtml = "";
+      const rowStep = 16;
+      const totalRows = Math.ceil(1140 / rowStep);
+      for (let i = 0; i < totalRows; i++) {
+        const y = 12 + i * rowStep;
+        const pid = `crWm_${uid}_${i}`;
+        const d = `M -20 ${y} Q 80 ${y - 5}, 180 ${y} T 380 ${y} T 580 ${y} T 780 ${y} T 980 ${y}`;
+        pathsHtml += `<path id="${pid}" d="${d}" fill="none" />`;
+        textsHtml += `<text font-family="Arial, Helvetica, sans-serif" font-size="7.4" font-weight="700" letter-spacing="0.3" fill="#000000" fill-opacity="0.09"><textPath href="#${pid}" startOffset="0">${wmText}</textPath></text>`;
+      }
+      return `
+        <div class="cr-wm-layer" aria-hidden="true">
+          <svg class="cr-wm-svg" viewBox="0 0 794 1123" preserveAspectRatio="none">
+            <defs>${pathsHtml}</defs>
+            ${textsHtml}
+          </svg>
+          <img src="https://i.ibb.co.com/Vchj5f62/Logo-IZY.png" onerror="this.onerror=null;this.src='https://i.ibb.co.com/C3bqBprM/Logo-IZY.png';" alt="Logo IZY" class="cr-wm-logo" />
+        </div>`;
+    }
 
     function crBuildRaporUmumHtml(s) {
       const semester = document.getElementById('cr_semester')?.value || '';
@@ -15553,6 +17161,256 @@ let inboxSesiAktifNamaID = "";
       const namaKepsek = (klsNum >= 10 && klsNum <= 12)
         ? "Ust. Rahmat Saleh Siregar, S.Sos."
         : "Ust. Sabta Bukhari Muslim, S.Pd.I.";
+
+      if (klsNum >= 10 && klsNum <= 12) {
+        const semK13 = !semester ? '-' : (semester.toLowerCase() === 'ganjil' ? '1 (Satu)' : '2 (Dua)');
+        const isPutri = s.jk === 'P';
+        const kelasPeminatan = `${s.gKey} / MIPA`;
+
+        const getRawMapelInfo = (keywords) => {
+          const kws = keywords.map(k => k.toLowerCase());
+          for (let idx = 0; idx < s.mapels.length; idx++) {
+            const ml = String(s.mapels[idx] || '').toLowerCase();
+            if (kws.some(kw => ml.includes(kw))) {
+              const clsObj = crClassData[s.gKey];
+              let classHasAny = false;
+              if (clsObj && Array.isArray(clsObj.santriList)) {
+                classHasAny = clsObj.santriList.some(st => (parseFloat(st.sc[idx]) || 0) > 0);
+              }
+              return { found: true, classHasAny, raw: parseFloat(s.sc[idx]) || 0 };
+            }
+          }
+          return { found: false, classHasAny: false, raw: 0 };
+        };
+
+        const konversiNilai = (rawVal, minVal, maxVal) => {
+          const clamped = Math.max(0, Math.min(100, Number(rawVal) || 0));
+          return Math.round(minVal + (clamped / 100) * (maxVal - minVal));
+        };
+
+        const hitungTotalK13Santri = (st) => {
+          const getRawFor = (keywords) => {
+            const kws = keywords.map(k => k.toLowerCase());
+            for (let idx = 0; idx < st.mapels.length; idx++) {
+              const ml = String(st.mapels[idx] || '').toLowerCase();
+              if (kws.some(kw => ml.includes(kw))) {
+                const clsObj = crClassData[st.gKey];
+                let classHasAny = false;
+                if (clsObj && Array.isArray(clsObj.santriList)) {
+                  classHasAny = clsObj.santriList.some(x => (parseFloat(x.sc[idx]) || 0) > 0);
+                }
+                return { found: true, classHasAny, raw: parseFloat(st.sc[idx]) || 0 };
+              }
+            }
+            return { found: false, classHasAny: false, raw: 0 };
+          };
+          const kv = (rv, mn, mx) => Math.round(mn + (Math.max(0, Math.min(100, Number(rv) || 0)) / 100) * (mx - mn));
+          const pknI = getRawFor(['ppkn', 'pkn', 'pancasila']);
+          const vAq = kv(getRawFor(['aqidah', 'akidah']).raw, 75, 97);
+          const vPkn = (pknI.found && pknI.classHasAny) ? kv(pknI.raw, 70, 97) : 80;
+          const vBnd = kv(getRawFor(['bahasa indonesia', 'b. indonesia', 'indonesia']).raw, 70, 97);
+          const vMtk = kv(getRawFor(['matematika', 'mtk']).raw, 70, 97);
+          const vBng = kv(getRawFor(['bahasa inggris', 'b. inggris', 'inggris']).raw, 70, 97);
+          const vPkw = kv(getRawFor(['pkwu', 'prakarya']).raw, 70, 97);
+          const vFis = kv(getRawFor(['fisika']).raw, 70, 97);
+          const vKim = kv(getRawFor(['kimia']).raw, 70, 97);
+          const vTik = kv(getRawFor(['komputer', 'tik', 'informatika']).raw, 70, 97);
+          const vLAr = kv((st.nilaiLintasMinat !== null && st.nilaiLintasMinat !== undefined) ? (parseFloat(st.nilaiLintasMinat) || 0) : 0, 70, 97);
+          return vAq + vPkn + vBnd + vMtk + 80 + vBng + 80 + 80 + vPkw + vMtk + 80 + vFis + vKim + vLAr + vBng + vTik;
+        };
+
+        const clsListR1 = (crClassData[s.gKey] && Array.isArray(crClassData[s.gKey].santriList) && crClassData[s.gKey].santriList.length > 0)
+          ? crClassData[s.gKey].santriList
+          : [s];
+        const r1RankTotals = clsListR1.map(st => ({ id: st.id, tot: hitungTotalK13Santri(st) })).sort((a, b) => b.tot - a.tot);
+        const r1RankIdx = r1RankTotals.findIndex(x => x.id === s.id);
+        const r1Sum = hitungTotalK13Santri(s);
+        const r1Avg = (r1Sum / 16).toFixed(2);
+        const r1Rank = r1RankIdx >= 0 ? r1RankIdx + 1 : 1;
+        const r1TotalSantri = r1RankTotals.length;
+
+        const gMap = s.guruMap || {};
+        const nAqidah = konversiNilai(getRawMapelInfo(['aqidah', 'akidah']).raw, 75, 97);
+        const ppknInfo = getRawMapelInfo(['ppkn', 'pkn', 'pancasila']);
+        const nPpkn = (ppknInfo.found && ppknInfo.classHasAny)
+          ? konversiNilai(ppknInfo.raw, 70, 97)
+          : 80;
+        const nBind = konversiNilai(getRawMapelInfo(['bahasa indonesia', 'b. indonesia', 'indonesia']).raw, 70, 97);
+        const nMtk = konversiNilai(getRawMapelInfo(['matematika', 'mtk']).raw, 70, 97);
+        const nBing = konversiNilai(getRawMapelInfo(['bahasa inggris', 'b. inggris', 'inggris']).raw, 70, 97);
+        const nPkwu = konversiNilai(getRawMapelInfo(['pkwu', 'prakarya']).raw, 70, 97);
+        const nFisika = konversiNilai(getRawMapelInfo(['fisika']).raw, 70, 97);
+        const nKimia = konversiNilai(getRawMapelInfo(['kimia']).raw, 70, 97);
+        const nTik = konversiNilai(getRawMapelInfo(['komputer', 'tik', 'informatika']).raw, 70, 97);
+        const nLintasArabRaw = (s.nilaiLintasMinat !== null && s.nilaiLintasMinat !== undefined)
+          ? (parseFloat(s.nilaiLintasMinat) || 0)
+          : 0;
+        const nLintasArab = konversiNilai(nLintasArabRaw, 70, 97);
+
+        const kelompokList = [
+          {
+            judul: "Kelompok A (Wajib)",
+            items: [
+              { no: 1, nama: "Pendidikan Agama dan Budi Pekerti", guru: "Ust. Sabta Bukhari Muslim, S.Pd.I.", nilai: nAqidah },
+              { no: 2, nama: "Pendidikan Pancasila dan Kewarganegaraan", guru: "Ust. Rahmat Saleh Siregar, S.Sos.", nilai: nPpkn },
+              { no: 3, nama: "Bahasa Indonesia", guru: gMap.bind || "-", nilai: nBind },
+              { no: 4, nama: "Matematika", guru: gMap.mtk || "-", nilai: nMtk },
+              { no: 5, nama: "Sejarah Indonesia", guru: "Ust. Arbi Nur Jaka Lestari, S.Pd.", nilai: 80 },
+              { no: 6, nama: "Bahasa Inggris", guru: gMap.bing || "-", nilai: nBing }
+            ]
+          },
+          {
+            judul: "Kelompok B (Wajib)",
+            items: [
+              { no: 1, nama: "Seni Budaya", guru: "Usth. Naisyakila Ridhani, S.Pd.", nilai: 80 },
+              { no: 2, nama: "Pendidikan Jasmani, Olah Raga dan Kesehatan", guru: "Ust. Abdurrahman", nilai: 80 },
+              { no: 3, nama: "Prakarya dan Kewirausahaan", guru: "Ust. Suharman, A.Md.", nilai: nPkwu }
+            ]
+          },
+          {
+            judul: "Kelompok C (Peminatan)",
+            items: [
+              { no: 1, nama: "Matematika", guru: gMap.mtk || "-", nilai: nMtk },
+              { no: 2, nama: "Biologi", guru: "Ust. Nur Walad, S.Pd.I", nilai: 80 },
+              { no: 3, nama: "Fisika", guru: gMap.fisika || "-", nilai: nFisika },
+              { no: 4, nama: "Kimia", guru: gMap.kimia || "-", nilai: nKimia }
+            ]
+          },
+          {
+            judul: "LINTAS MINAT DAN/ATAU PENDALAMAN MINAT",
+            items: [
+              {
+                no: 1,
+                nama: "Bahasa Arab",
+                guru: isPutri ? "Usth. Laila Rahma Agustina Siregar, S.Pd.I" : "Ust. Ahmad Afi Abdul Aziz",
+                nilai: nLintasArab
+              },
+              {
+                no: 2,
+                nama: "Bahasa Inggris",
+                guru: isPutri ? "Usth. Naisyakila Ridhani, S.Pd." : "Ust. Moh Afik Mirza",
+                nilai: nBing
+              }
+            ]
+          },
+          {
+            judul: "MUATAN LOKAL",
+            items: [
+              { no: 1, nama: "TIK", guru: "Ust. Rahmat Saleh Siregar, S.Sos.", nilai: nTik }
+            ]
+          }
+        ];
+
+        let k13RowsHtml = '';
+        kelompokList.forEach(grp => {
+          k13RowsHtml += `<tr class="cr-k13-grp"><td colspan="6">${crEscapeHtml(grp.judul)}</td></tr>`;
+          grp.items.forEach(item => {
+            const pengetahuan = Math.round(Number(item.nilai) || 0);
+            const keterampilan = Math.max(0, pengetahuan - 1);
+            const ket = pengetahuan >= 70 ? "Tuntas" : "Belum Tuntas";
+            const ketStyle = pengetahuan < 70 ? 'color:#b91c1c; font-weight:600;' : '';
+            k13RowsHtml += `
+              <tr>
+                <td style="text-align:center; width:26px;">${item.no}</td>
+                <td style="text-align:left;">
+                  <div class="cr-k13-mapel">${crEscapeHtml(item.nama)}</div>
+                  <div class="cr-k13-guru">Guru:<span>${crEscapeHtml(item.guru)}</span></div>
+                </td>
+                <td style="text-align:center; width:40px;">70</td>
+                <td style="text-align:center; width:74px;">${pengetahuan}</td>
+                <td style="text-align:center; width:74px;">${keterampilan}</td>
+                <td style="text-align:center; width:96px; ${ketStyle}">${ket}</td>
+              </tr>`;
+          });
+        });
+
+        return `
+          <div class="cr-a4-sheet">
+            ${crBuildWatermarkHtml()}
+            <div class="cr-a4-inner">
+              <div class="cr-k13-header">
+                <div class="h1">LAPORAN HASIL BELAJAR SISWA</div>
+                <div class="h2">PONDOK PESANTREN IBNUL JAUZY - KEC. BINJAI - KAB. LANGKAT</div>
+                <div class="h3">Jl Sudama No. 322 Perdamaian, Kecamatan Binjai, Kabupaten Langkat - Sumatera Utara</div>
+              </div>
+
+              <div class="cr-k13-id-grid">
+                <div class="cr-id-col" style="flex:1.25;">
+                  <table class="cr-k13-id-table">
+                    <tr><td style="width:128px;">Nama Peserta Didik</td><td style="width:10px;">:</td><td><b>${crEscapeHtml(s.nama)}</b></td></tr>
+                    <tr><td>NIS</td><td>:</td><td>${crEscapeHtml(s.nis)}</td></tr>
+                    <tr><td>NISN</td><td>:</td><td>${crEscapeHtml(s.nisn)}</td></tr>
+                  </table>
+                </div>
+                <div class="cr-id-col" style="flex:0.9;">
+                  <table class="cr-k13-id-table">
+                    <tr><td style="width:98px;">Kelas/Peminatan</td><td style="width:10px;">:</td><td>${crEscapeHtml(kelasPeminatan)}</td></tr>
+                    <tr><td>Semester</td><td>:</td><td>${crEscapeHtml(semK13)}</td></tr>
+                    <tr><td>Tahun Pelajaran</td><td>:</td><td>${crEscapeHtml(tp)}</td></tr>
+                  </table>
+                </div>
+              </div>
+
+              <div class="cr-k13-title">CAPAIAN HASIL BELAJAR</div>
+              <div class="cr-k13-sec">A. NILAI HASIL BELAJAR</div>
+
+              <table class="cr-k13-table">
+                <thead>
+                  <tr>
+                    <th style="width:26px;">No</th>
+                    <th>Mata Pelajaran</th>
+                    <th style="width:40px;">KKM</th>
+                    <th style="width:74px;">Pengetahuan</th>
+                    <th style="width:74px;">Keterampilan</th>
+                    <th style="width:96px;">Deskripsi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${k13RowsHtml}
+                </tbody>
+              </table>
+
+              <div class="cr-k13-sec" style="margin-top:6px;">B. NILAI SIKAP</div>
+              <table class="cr-k13-table">
+                <thead>
+                  <tr>
+                    <th colspan="2" style="width:110px;">Sikap</th>
+                    <th style="width:62px;">Predikat</th>
+                    <th>Deskripsi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="text-align:center; width:26px;">1</td>
+                    <td style="width:84px;">Spritual</td>
+                    <td style="text-align:center; font-weight:600;">B</td>
+                    <td>Selalu bersyukur dan senantiasa memelihara hubungan baik dengan seluruh umat</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:center;">2</td>
+                    <td>Sosial</td>
+                    <td style="text-align:center; font-weight:600;">B</td>
+                    <td>Selalu berusaha menunjukkan sikap baik terhadap sesama manusia</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <table class="cr-k13-table" style="margin-top:6px;">
+                <tbody>
+                  <tr style="background:#f8fafc; font-weight:700;">
+                    <td style="width:170px;">Jumlah Nilai</td>
+                    <td style="text-align:center; width:90px;">${r1Sum}</td>
+                    <td style="width:130px;">Rerata Nilai</td>
+                    <td style="text-align:center; width:80px;">${r1Avg}</td>
+                    <td style="width:90px;">Peringkat</td>
+                    <td style="text-align:center;">${r1Rank} dari ${r1TotalSantri} Santri</td>
+                  </tr>
+                </tbody>
+              </table>
+
+            </div>
+          </div>`;
+      }
 
       let totalNilai = 0;
       let rowsHtml = '';
@@ -15585,6 +17443,7 @@ let inboxSesiAktifNamaID = "";
 
       return `
         <div class="cr-a4-sheet">
+          ${crBuildWatermarkHtml()}
           <div class="cr-a4-inner">
             <div class="cr-umum-header">
               <div class="h1">LAPORAN HASIL BELAJAR SISWA</div>
@@ -15663,234 +17522,327 @@ let inboxSesiAktifNamaID = "";
         </div>`;
     }
 
-    function crBuildRaporPondokHtml(s) {
-      const semester = document.getElementById('cr_semester')?.value || '';
-      const semPondok = !semester ? '-' : (semester.toLowerCase() === 'ganjil' ? '1 (Satu)' : '2 (Dua)');
-      const tp = '2026/2027';
-      const tgl = document.getElementById('cr_tanggalCetak')?.value || '21 Juni 2026';
-      const numKls = s.klsNum;
-      const klsText = { "7": "7 (Tujuh)", "8": "8 (Delapan)", "9": "9 (Sembilan)", "10": "10 (Sepuluh)", "11": "11 (Sebelas)", "12": "12 (Dua Belas)" }[numKls] || numKls;
-      const mudir = (parseInt(numKls, 10) >= 10 && parseInt(numKls, 10) <= 12)
-        ? "Ust. Rahmat Saleh Siregar, S.Sos."
-        : "Ust. Sabta Bukhari Muslim, S.Pd.I.";
+    function crNumberToArabicWords(num) {
+      const n = Math.max(0, Math.min(100, Math.round(Number(num) || 0)));
+      if (n === 0) return "صفر";
+      if (n === 100) return "مائة";
+      const units = ["", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة"];
+      const teens = ["عشرة", "أحد عشر", "اثنا عشر", "ثلاثة عشر", "أربعة عشر", "خمسة عشر", "ستة عشر", "سبعة عشر", "ثمانية عشر", "تسعة عشر"];
+      const tens = ["", "عشرة", "عشرون", "ثلاثون", "أربعون", "خمسون", "ستون", "سبعون", "ثمانون", "تسعون"];
+      if (n < 10) return units[n];
+      if (n < 20) return teens[n - 10];
+      const u = n % 10;
+      const t = Math.floor(n / 10);
+      if (u === 0) return tens[t];
+      return `${units[u]} و ${tens[t]}`;
+    }
 
-      const mapelAgama = [];
-      const mapelUmum = [];
-      s.mapels.forEach((m, idx) => {
-        const ml = m.toLowerCase();
-        if (ml.includes('aqidah') || ml.includes('akidah') || ml.includes('fiqih') || ml.includes('fikih') || ml.includes('dzikir') || ml.includes('doa') || ml.includes("do'a") || ml.includes('tajwid') || ml.includes('arab') || ml.includes('hadits') || ml.includes('qur') || ml.includes('siroh') || ml.includes('sejarah') || ml.includes('tahsin') || ml.includes('imla') || ml.includes('khat') || ml.includes('khot') || ml.includes('baca kitab') || ml.includes('balaghoh') || ml.includes('nahwu') || ml.includes('shorof') || ml.includes('tafsir') || ml.includes('faro') || ml.includes('farai')) {
-          mapelAgama.push({ nama: m, nilai: s.sc[idx] || 0 });
-        } else {
-          mapelUmum.push({ nama: m, nilai: s.sc[idx] || 0 });
+    function crGetPondokRowsData(s) {
+      const findPondokMapel = (keywords) => {
+        const kws = keywords.map(k => k.toLowerCase());
+        for (let idx = 0; idx < s.mapels.length; idx++) {
+          const ml = String(s.mapels[idx] || '').toLowerCase();
+          if (kws.some(kw => ml.includes(kw))) {
+            const clsObj = crClassData[s.gKey];
+            let classHasAny = true;
+            if (clsObj && Array.isArray(clsObj.santriList) && clsObj.santriList.length > 0) {
+              classHasAny = clsObj.santriList.some(st => (parseFloat(st.sc[idx]) || 0) > 0);
+            }
+            return { taught: classHasAny, nilai: Math.round(parseFloat(s.sc[idx]) || 0) };
+          }
         }
+        return { taught: false, nilai: 0 };
+      };
+      const pg = s.pondokGuruMap || {};
+      const nl = s.nilaiLisan || {};
+
+      const tulisCandidates = [
+        { arab: "التوحيد", guru: pg.tauhid || "-", res: findPondokMapel(['aqidah', 'akidah', 'tauhid']) },
+        { arab: "التفسير", guru: pg.tafsir || "-", res: findPondokMapel(['tafsir']) },
+        { arab: "الفقه", guru: pg.fiqih || "-", res: findPondokMapel(['fiqih', 'fikih']) },
+        { arab: "النحو", guru: pg.nahwu || "-", res: findPondokMapel(['nahwu']) },
+        { arab: "الصرف", guru: pg.shorof || "-", res: findPondokMapel(['shorof', 'sharaf']) },
+        { arab: "تحفيظ القرآن", guru: pg.tahfizh || "-", res: findPondokMapel(['tahfidz', 'tahfizh', 'qur']) },
+        { arab: "علم التفسير", guru: pg.ilmuTafsir || "-", res: findPondokMapel(['ilmu tafsir']) },
+        { arab: "علم الحديث", guru: pg.ilmuHadits || "-", res: findPondokMapel(['ilmu hadits', 'ilmu hadis']) },
+        { arab: "الحديث", guru: pg.hadits || "-", res: findPondokMapel(['hadits', 'hadis']) },
+        { arab: "قراءة الكتب", guru: pg.qiraatulKutub || "-", res: findPondokMapel(['baca kitab', 'qira', 'kutub']) },
+        { arab: "أصول الفقه", guru: pg.ushulFiqih || "-", res: findPondokMapel(['ushul fiqih', 'usul fiqih']) },
+        { arab: "علم الفرائض", guru: pg.ilmuFaroidh || "-", res: findPondokMapel(['faro', 'farai']) },
+        { arab: "التحسين", guru: pg.tahsin || "-", res: findPondokMapel(['tahsin']) },
+        { arab: "التاريخ الإسلامي", guru: pg.tarikh || "-", res: findPondokMapel(['siroh', 'tarikh', 'sejarah islam']) }
+      ];
+
+      const tulisRows = [];
+      let noTulis = 1;
+      tulisCandidates.forEach(c => {
+        if (!c.res.taught) return;
+        tulisRows.push({
+          no: noTulis++,
+          arab: c.arab,
+          guru: c.guru,
+          nilai: c.res.nilai,
+          isLisan: false
+        });
       });
 
-      const renderGroupRows = (list) => list.map((m, i) => {
-        const val = Math.round(m.nilai) || 0;
-        const redStyle = val < 60 ? 'color:#dc2626; font-weight:700;' : '';
+      const lisanRows = [
+        { no: 1, arab: "التحفيظ القرآن الشفهية", guru: "Panitia Ujian", nilai: parseInt(s.nilaiTahfizhExam, 10) || 0, isLisan: true },
+        { no: 2, arab: "اللغة العربية الشفهية", guru: "Panitia Ujian", nilai: Math.round(parseFloat(nl.arab) || 0), isLisan: true },
+        { no: 3, arab: "اللغة الإنجليزية الشفهية", guru: "Panitia Ujian", nilai: Math.round(parseFloat(nl.inggris) || 0), isLisan: true },
+        { no: 4, arab: "الفقه الشفهية", guru: "Panitia Ujian", nilai: Math.round(parseFloat(nl.fiqih) || 0), isLisan: true }
+      ];
+
+      return [...tulisRows, ...lisanRows];
+    }
+
+    function crGetPondokRankInfo(s) {
+      const clsObj = crClassData[s.gKey];
+      const list = (clsObj && Array.isArray(clsObj.santriList) && clsObj.santriList.length > 0)
+        ? clsObj.santriList
+        : [s];
+      const totals = list.map(st => {
+        const rws = crGetPondokRowsData(st);
+        const tot = rws.reduce((acc, r) => acc + (Math.round(Number(r.nilai) || 0)), 0);
+        return { id: st.id, tot };
+      }).sort((a, b) => b.tot - a.tot);
+      const idx = totals.findIndex(x => x.id === s.id);
+      const myRows = crGetPondokRowsData(s);
+      const sumPondok = myRows.reduce((acc, r) => acc + (Math.round(Number(r.nilai) || 0)), 0);
+      const rerataPondok = (sumPondok / (myRows.length || 1)).toFixed(2);
+      return {
+        sumPondok,
+        rerataPondok,
+        rankPondok: idx >= 0 ? idx + 1 : 1,
+        totalSantri: totals.length
+      };
+    }
+
+    function crBuildRaporPondokHtml(s) {
+      const allRows = crGetPondokRowsData(s);
+      const tulisRows = allRows.filter(r => !r.isLisan);
+      const lisanRows = allRows.filter(r => r.isLisan);
+      const rankInfo = crGetPondokRankInfo(s);
+
+      const renderRows = (list) => list.map(r => {
+        const val = Math.round(Number(r.nilai) || 0);
+        const isRed = val < 60;
+        const redStyle = isRed ? 'color:#dc2626; font-weight:700;' : '';
+        const ketArab = isRed ? 'غير كاملة' : 'كاملة';
+        const trCls = r.isLisan ? 'cr-r2-lisan' : '';
         return `
-          <tr>
-            <td style="text-align:center;">${crGetPredikatArab(val)}</td>
-            <td style="text-align:center; ${redStyle}">${val}</td>
-            <td style="text-align:center; ${redStyle}">${crToArabicNum(val)}</td>
-            <td style="text-align:center;">${crToArabicNum(60)}</td>
-            <td colspan="2" style="text-align:left; padding-left:6px;">${crEscapeHtml(m.nama)}</td>
-            <td style="text-align:right; padding-right:6px;">${crEscapeHtml(crTranslateMapel(m.nama))}</td>
-            <td style="text-align:center;">${crToArabicNum(i + 1)}.</td>
+          <tr class="${trCls}">
+            <td style="text-align:center; width:30px;">${crToArabicNum(r.no)}</td>
+            <td>
+              <div class="cr-r2-mapel">${crEscapeHtml(r.arab)}</div>
+              <div class="cr-r2-guru">Guru:<span>${crEscapeHtml(r.guru)}</span></div>
+            </td>
+            <td style="text-align:center; width:56px;">${crToArabicNum(60)}</td>
+            <td style="text-align:center; width:54px; ${redStyle}">${crToArabicNum(val)}</td>
+            <td style="text-align:center; width:138px; ${redStyle}">${crNumberToArabicWords(val)}</td>
+            <td style="text-align:center; width:82px; ${redStyle}">${ketArab}</td>
           </tr>`;
       }).join('');
 
-      const teksJuzSelesai = s.totalJuzSelesai > 0 ? `${s.totalJuzSelesai} Juz` : "-";
-      const sumVal = Math.round(s.sum) || 0;
-      const avgVal = parseFloat(s.avg) || 0;
+      return `
+        <div class="cr-a4-sheet">
+          ${crBuildWatermarkHtml()}
+          <div class="cr-a4-inner">
+            <div class="cr-r2-sec">C. NILAI HASIL BELAJAR PONDOK</div>
+            <table class="cr-r2-table">
+              <thead>
+                <tr>
+                  <th rowspan="3" style="width:30px;">النمرة</th>
+                  <th rowspan="3">المواد الدراسية</th>
+                  <th rowspan="3" style="width:56px;">النهاية<br>الصغرى</th>
+                  <th colspan="3">نتائج تعلم الطالب</th>
+                </tr>
+                <tr>
+                  <th colspan="2">المعرفى</th>
+                  <th rowspan="2" style="width:82px;">المعلومات</th>
+                </tr>
+                <tr>
+                  <th style="width:54px;">رقما</th>
+                  <th style="width:138px;">حرفا</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="cr-r2-part-row">
+                  <td colspan="6">Bagian 1 (Nilai Ujian Tulis)</td>
+                </tr>
+                ${renderRows(tulisRows)}
+                <tr class="cr-r2-part-row">
+                  <td colspan="6">Bagian 2 (Nilai Ujian Lisan)</td>
+                </tr>
+                ${renderRows(lisanRows)}
+                <tr class="cr-r2-summary-row">
+                  <td colspan="3" style="direction:ltr; text-align:left; font-family:'Times New Roman', serif;">Jumlah Nilai Pondok</td>
+                  <td style="text-align:center;">${crToArabicNum(rankInfo.sumPondok)}</td>
+                  <td colspan="2" style="text-align:center; font-family:'Times New Roman', serif;">${rankInfo.sumPondok}</td>
+                </tr>
+                <tr class="cr-r2-summary-row">
+                  <td colspan="3" style="direction:ltr; text-align:left; font-family:'Times New Roman', serif;">Rerata Nilai Pondok</td>
+                  <td style="text-align:center;">${crToArabicNum(rankInfo.rerataPondok)}</td>
+                  <td colspan="2" style="text-align:center; font-family:'Times New Roman', serif;">${rankInfo.rerataPondok}</td>
+                </tr>
+                <tr class="cr-r2-summary-row">
+                  <td colspan="3" style="direction:ltr; text-align:left; font-family:'Times New Roman', serif;">Peringkat</td>
+                  <td style="text-align:center;">${crToArabicNum(rankInfo.rankPondok)}</td>
+                  <td colspan="2" style="text-align:center; font-family:'Times New Roman', serif;">Peringkat ${rankInfo.rankPondok} dari ${rankInfo.totalSantri} Santri</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
 
-      let catatanTeks = "";
-      if (s.rankSantri === 1) catatanTeks = "ممتاز! حافظ على تفوقك وزد في تواضعك / Luar biasa! Pertahankan prestasimu dan tetaplah rendah hati";
-      else if (s.rankSantri <= 3) catatanTeks = "عمل رائع! استمر فـي اجتهادك لتصل إلى القمة / Prestasi yang hebat! Teruslah berjuang untuk mencapai puncak";
-      else if (s.rankSantri <= Math.ceil(s.rankTotal / 2)) catatanTeks = "جيد جدا! لا تتوقف عن التعلم، أنت قادر على المزيد / Sangat baik! Jangan pernah berhenti belajar, kamu pasti bisa";
-      else if (s.rankSantri >= s.rankTotal - 2 && s.rankTotal > 5) catatanTeks = "جدد نيتك وضاعف جهدك، فالمستقبل أفضل بإذن الله / Perbaiki niat dan lipatgandakan belajarmu. Insya Allah sukses";
-      else catatanTeks = "لا تيأس، كل جهد تبذله يقربك من النجاح / Teruslah bersemangat! Setiap doa dan usahamu membawa kesuksesan";
+    function crBuildRapor3AHtml(s) {
+      const tgl = document.getElementById('cr_tanggalCetak')?.value || '21 Juni 2026';
+      const predikatHuruf = (v) => v >= 90 ? 'A' : (v >= 75 ? 'B' : (v >= 60 ? 'C' : 'D'));
+
+      const pd = s.pengembanganDiri || {};
+      const pengDiri = [
+        { no: 1, nama: 'Pidato B. Arab', nilai: Math.round(Number(pd.arab) || 0) },
+        { no: 2, nama: 'Pidato B. Indonesia', nilai: Math.round(Number(pd.indonesia) || 0) },
+        { no: 3, nama: 'Pidato B. Inggris', nilai: Math.round(Number(pd.inggris) || 0) },
+        { no: 4, nama: 'IST', nilai: Math.round(Number(pd.ist) || 0) }
+      ];
+      const sumPengDiri = pengDiri.reduce((a, b) => a + b.nilai, 0);
+
+      const ac = s.adabCounts || { pengasuhan: 0, kbm: 0, kst: 0 };
+      const nPengasuhan = Math.max(0, 100 - (Number(ac.pengasuhan) || 0));
+      const nKbm = Math.max(0, 100 - (Number(ac.kbm) || 0));
+      const nKst = Math.max(0, 100 - (Number(ac.kst) || 0));
+      const akhlakList = [
+        { no: 1, nama: 'Kedisiplinan (Pengasuhan)', nilai: nPengasuhan },
+        { no: 2, nama: 'Kebersihan (Pengasuhan)', nilai: nPengasuhan },
+        { no: 3, nama: 'Tanggungjawab (Pengasuhan)', nilai: nPengasuhan },
+        { no: 4, nama: 'Sopan Santun (KBM)', nilai: nKbm },
+        { no: 5, nama: 'Percaya Diri (KBM)', nilai: nKbm },
+        { no: 6, nama: 'Kompetitif (KBM)', nilai: nKbm },
+        { no: 7, nama: 'Hubungan Sosial (KST)', nilai: nKst },
+        { no: 8, nama: 'Kejujuran (KST)', nilai: nKst },
+        { no: 9, nama: 'Pelaksanaan Ibadah (KST)', nilai: nKst }
+      ];
+      const sumAkhlak = akhlakList.reduce((a, b) => a + b.nilai, 0);
+
+      // Hitung jumlah & rerata Pelajaran Umum + Pondok
+      const sumUmum = Math.round(Number(s.sum) || 0);
+      const pondokRows = crGetPondokRowsData(s);
+      const sumPondok = pondokRows.reduce((a, b) => a + (Math.round(Number(b.nilai) || 0)), 0);
+      const rerataPondok = (sumPondok / (pondokRows.length || 1)).toFixed(2);
+      const grandTotal = sumUmum + sumPondok + sumPengDiri + sumAkhlak;
+
+      let catatanTeks = "Terus tingkatkan semangat belajar, kedisiplinan, dan hafalan Al-Qur'an.";
+      if (s.rankSantri === 1) catatanTeks = "Prestasi luar biasa! Pertahankan ketekunan belajar dan teruslah menjadi teladan bagi teman-teman.";
+      else if (s.rankSantri <= 3) catatanTeks = "Prestasi sangat baik! Teruslah berjuang dan tingkatkan kualitas ibadah serta belajar.";
+      else if (s.rankSantri <= Math.ceil(s.rankTotal / 2)) catatanTeks = "Hasil belajar baik. Tingkatkan terus konsistensi belajar agar meraih hasil yang lebih optimal.";
 
       return `
         <div class="cr-a4-sheet">
+          ${crBuildWatermarkHtml()}
           <div class="cr-a4-inner">
-            <img src="${CR_KOP_PONDOK_URL}" alt="Kop Surat Pondok Pesantren Ibnul Jauzy" class="cr-kop-pondok" />
+            <div class="cr-r3a-sec" style="margin-top:0;">D. PENGEMBANGAN DIRI</div>
+            <table class="cr-r3a-table">
+              <thead>
+                <tr>
+                  <th style="width:32px;">No</th>
+                  <th>JENIS KEGIATAN</th>
+                  <th style="width:80px;">NILAI</th>
+                  <th style="width:90px;">PREDIKAT</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${pengDiri.map(item => `
+                  <tr>
+                    <td style="text-align:center;">${item.no}</td>
+                    <td>${crEscapeHtml(item.nama)}</td>
+                    <td style="text-align:center;">${item.nilai}</td>
+                    <td style="text-align:center;">${predikatHuruf(item.nilai)}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
 
-            <div class="cr-pondok-title"><span style="font-family: 'Al-Mothnna', 'Al Mothnna', 'ae_AlMothnna', serif; font-size: 14pt; font-weight: 700;">التقرير المدرسي</span> | RAPOR SEKOLAH</div>
+            <div class="cr-r3a-sec">E. AKHLAK MULIA DAN KEPRIBADIAN</div>
+            <table class="cr-r3a-table">
+              <thead>
+                <tr>
+                  <th style="width:32px;">No</th>
+                  <th>ASPEK YANG DINILAI</th>
+                  <th style="width:80px;">NILAI</th>
+                  <th style="width:90px;">PREDIKAT</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${akhlakList.map(item => `
+                  <tr>
+                    <td style="text-align:center;">${item.no}</td>
+                    <td>${crEscapeHtml(item.nama)}</td>
+                    <td style="text-align:center;">${item.nilai}</td>
+                    <td style="text-align:center;">${predikatHuruf(item.nilai)}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
 
-            <div class="cr-id-grid" style="font-size:8.6pt; margin-bottom:5px; padding-bottom:4px;">
-              <div class="cr-id-col" style="flex:0.9;">
-                <table class="cr-id-table">
-                  <tr>
-                    <td style="text-align:left;">${crEscapeHtml(klsText)}</td>
-                    <td style="width:12px; text-align:center;">:</td>
-                    <td style="text-align:right; font-weight:600;">Kelas / الفصل</td>
-                  </tr>
-                  <tr>
-                    <td style="text-align:left;">${crEscapeHtml(semPondok)}</td>
-                    <td style="text-align:center;">:</td>
-                    <td style="text-align:right; font-weight:600;">Semester / الدور</td>
-                  </tr>
-                  <tr>
-                    <td style="text-align:left;">${crEscapeHtml(tp)}</td>
-                    <td style="text-align:center;">:</td>
-                    <td style="text-align:right; font-weight:600;">TP / السنة الدراسية</td>
-                  </tr>
+            <div class="cr-r3a-grid">
+              <div style="flex:0.78;">
+                <div class="cr-r3a-sec" style="margin-top:0;">F. KETIDAKHADIRAN</div>
+                <table class="cr-r3a-table">
+                  <thead>
+                    <tr>
+                      <th style="width:28px;">No</th>
+                      <th>KOMPONEN</th>
+                      <th style="width:68px;">JUMLAH</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td style="text-align:center;">1</td><td>Sakit</td><td style="text-align:center;">${s.sHari} Hari</td></tr>
+                    <tr><td style="text-align:center;">2</td><td>Izin</td><td style="text-align:center;">${s.iHari} Hari</td></tr>
+                    <tr><td style="text-align:center;">3</td><td>Tanpa Keterangan</td><td style="text-align:center;">${s.aHari} Hari</td></tr>
+                  </tbody>
                 </table>
               </div>
-              <div class="cr-id-col" style="flex:1.25;">
-                <table class="cr-id-table">
-                  <tr>
-                    <td style="text-align:left; font-weight:700;">${crEscapeHtml(s.nama)}</td>
-                    <td style="width:12px; text-align:center;">:</td>
-                    <td style="text-align:right; font-weight:600;">Nama / اسم الطالب</td>
-                  </tr>
-                  <tr>
-                    <td style="text-align:left;">510012050049 / ${crEscapeHtml(s.nis)}</td>
-                    <td style="text-align:center;">:</td>
-                    <td style="text-align:right; font-weight:600;">NSM/NIS / رقم الطالب</td>
-                  </tr>
-                  <tr>
-                    <td style="text-align:left;">700025797</td>
-                    <td style="text-align:center;">:</td>
-                    <td style="text-align:right; font-weight:600;">NPSN / رقم الطالب للدولي</td>
-                  </tr>
+              <div style="flex:1.22;">
+                <div class="cr-r3a-sec" style="margin-top:0;">G. PRESTASI PESERTA DIDIK</div>
+                <table class="cr-r3a-table">
+                  <thead>
+                    <tr>
+                      <th style="width:28px;">No</th>
+                      <th>KOMPONEN</th>
+                      <th style="width:68px;">JUMLAH</th>
+                      <th style="width:72px;">RERATA</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td style="text-align:center;">1</td><td>Nilai Pelajaran Umum</td><td style="text-align:center;">${sumUmum}</td><td style="text-align:center;"></td></tr>
+                    <tr><td style="text-align:center;">2</td><td>Nilai Pelajaran Pondok</td><td style="text-align:center;">${sumPondok}</td><td style="text-align:center;">${rerataPondok}</td></tr>
+                    <tr><td style="text-align:center;">3</td><td>Pengembangan Diri</td><td style="text-align:center;">${sumPengDiri}</td><td style="text-align:center;"></td></tr>
+                    <tr><td style="text-align:center;">4</td><td>Akhlak Mulia dan Kepribadian</td><td style="text-align:center;">${sumAkhlak}</td><td style="text-align:center;"></td></tr>
+                    <tr><td colspan="2" style="text-align:center; font-weight:700;">Total</td><td style="text-align:center; font-weight:700;">${grandTotal}</td><td></td></tr>
+                    <tr><td colspan="2" style="text-align:center; font-weight:700;">Peringkat</td><td style="text-align:center; font-weight:700;">${s.rankSantri}</td><td style="text-align:center;">dari ${s.rankTotal} Siswa</td></tr>
+                  </tbody>
                 </table>
               </div>
             </div>
 
-            <table class="cr-table-pondok">
-              <thead>
-                <tr>
-                  <th colspan="3" class="cr-pondok-th">الدرجة المكتسبة / Nilai Hasil Belajar</th>
-                  <th rowspan="2" class="cr-pondok-th" style="width:38px;">الحد الأدنى<br>KKM</th>
-                  <th colspan="3" rowspan="2" class="cr-pondok-th">المواد الدراسية<br>Mata Pelajaran</th>
-                  <th rowspan="2" class="cr-pondok-th" style="width:30px;">الرقم</th>
-                </tr>
-                <tr>
-                  <th class="cr-pondok-th" style="width:56px;">التقدير<br>Predikat</th>
-                  <th class="cr-pondok-th" style="width:98px;">Nilai</th>
-                  <th class="cr-pondok-th" style="width:34px;">القيمة</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td colspan="4" class="cr-pondok-grp" style="text-align:left; padding-left:6px;">Kelompok A (Mapel Agama)</td>
-                  <td colspan="4" class="cr-pondok-grp" style="text-align:right; padding-right:6px;">المواد الأساسي</td>
-                </tr>
-                ${renderGroupRows(mapelAgama)}
+            <div class="cr-r3a-catatan">
+              <div style="font-weight:700; margin-bottom:4px;">Catatan Wali Kelas:</div>
+              <div>${crEscapeHtml(catatanTeks)}</div>
+            </div>
 
-                <tr>
-                  <td colspan="4" class="cr-pondok-grp" style="text-align:left; padding-left:6px;">Kelompok B (Mapel Umum)</td>
-                  <td colspan="4" class="cr-pondok-grp" style="text-align:right; padding-right:6px;">المواد الإضافي</td>
-                </tr>
-                ${renderGroupRows(mapelUmum)}
-
-                <tr>
-                  <td colspan="4" class="cr-pondok-grp" style="text-align:left; padding-left:6px;">Kelompok C (Tahfidzul Qur'an)</td>
-                  <td colspan="4" class="cr-pondok-grp" style="text-align:right; padding-right:6px;">المجموعة ج (حفظ القرآن الكريم)</td>
-                </tr>
-                <tr>
-                  <td colspan="3" class="cr-pondok-th">القيمة / Nilai</td>
-                  <td colspan="4" class="cr-pondok-th">معلومة / Keterangan</td>
-                  <td class="cr-pondok-th"></td>
-                </tr>
-                <tr>
-                  <td colspan="3" style="text-align:center; font-weight:600;">${crEscapeHtml(teksJuzSelesai)}</td>
-                  <td colspan="4" style="text-align:center;">Capaian Juz / إنجاز الجزء</td>
-                  <td style="text-align:center;">١.</td>
-                </tr>
-                <tr>
-                  <td colspan="3" style="text-align:center;">${crEscapeHtml(s.ziyadahTeks)}</td>
-                  <td colspan="4" style="text-align:center;">Surah Ziyadah Terakhir / آخر زيادة</td>
-                  <td style="text-align:center;">٢.</td>
-                </tr>
-                <tr>
-                  <td colspan="3" style="text-align:center; font-weight:600;">${s.nilaiTahfizhExam > 0 ? s.nilaiTahfizhExam : '-'}</td>
-                  <td colspan="4" style="text-align:center;">Nilai Tahfidz / قيم تحفيظ القرآن</td>
-                  <td style="text-align:center;">٣.</td>
-                </tr>
-
-                <tr>
-                  <td colspan="4" class="cr-pondok-grp" style="text-align:left; padding-left:6px;">Kelompok D (Adab)</td>
-                  <td colspan="4" class="cr-pondok-grp" style="text-align:right; padding-right:6px;">المجموعة د (الآداب)</td>
-                </tr>
-                <tr>
-                  <td colspan="4" class="cr-pondok-th">معلومة / Keterangan</td>
-                  <td colspan="4" class="cr-pondok-th">القيمة / Nilai</td>
-                </tr>
-                <tr>
-                  <td colspan="4" style="text-align:center; ${s.skorAdabReal < 60 ? 'color:#dc2626;' : ''}">${crGetPredikatArab(s.skorAdabReal)}</td>
-                  <td colspan="4" style="text-align:center; font-weight:600; ${s.skorAdabReal < 60 ? 'color:#dc2626;' : ''}">${s.skorAdabReal}</td>
-                </tr>
-
-                <tr>
-                  <td colspan="2" class="cr-pondok-th">الحضور / Kehadiran</td>
-                  <td style="text-align:center; font-weight:600;">${sumVal}</td>
-                  <td style="text-align:center;">${crToArabicNum(sumVal)}</td>
-                  <td style="text-align:left; padding-left:6px;">Jumlah (Kelompok A &amp; B)</td>
-                  <td colspan="3" style="text-align:right; padding-right:6px;">المجموع</td>
-                </tr>
-                <tr>
-                  <td style="text-align:center;">${crToArabicNum(s.sHari)}</td>
-                  <td style="text-align:center; white-space:nowrap;">مريض / Sakit</td>
-                  <td style="text-align:center; font-weight:600;">${avgVal}</td>
-                  <td style="text-align:center;">${crToArabicNum(avgVal)}</td>
-                  <td style="text-align:left; padding-left:6px;">Rata-rata (Kelompok A &amp; B)</td>
-                  <td colspan="3" style="text-align:right; padding-right:6px;">المعدل</td>
-                </tr>
-                <tr>
-                  <td style="text-align:center;">${crToArabicNum(s.iHari)}</td>
-                  <td style="text-align:center; white-space:nowrap;">بعذر / Izin</td>
-                  <td colspan="2" style="text-align:center; font-weight:600;">${crGetPredikatArab(avgVal)}</td>
-                  <td style="text-align:left; padding-left:6px;">Predikat (Kelompok A &amp; B)</td>
-                  <td colspan="3" style="text-align:right; padding-right:6px;">التقدير</td>
-                </tr>
-                <tr>
-                  <td style="text-align:center;">${crToArabicNum(s.aHari)}</td>
-                  <td style="text-align:center; white-space:nowrap;">بغـير عذر / Alpa</td>
-                  <td style="text-align:center; font-weight:600;">${s.rankSantri}</td>
-                  <td style="text-align:center;">${crToArabicNum(s.rankSantri)}</td>
-                  <td style="text-align:left; padding-left:6px;">Rangking (Kelompok A &amp; B)</td>
-                  <td colspan="3" style="text-align:right; padding-right:6px;">درجة الطالب</td>
-                </tr>
-                <tr>
-                  <td></td>
-                  <td></td>
-                  <td style="text-align:center; font-weight:600;">${s.rankTotal}</td>
-                  <td style="text-align:center;">${crToArabicNum(s.rankTotal)}</td>
-                  <td style="text-align:left; padding-left:6px;">Jumlah Santri</td>
-                  <td colspan="3" style="text-align:right; padding-right:6px;">العدد من الطلاب</td>
-                </tr>
-
-                <tr>
-                  <td colspan="8" class="cr-pondok-th">حالة ترقية الفصل / Status Ketuntasan / Kenaikan Kelas</td>
-                </tr>
-                <tr>
-                  <td colspan="8" style="text-align:center; font-weight:700;">مكتمل / Tuntas</td>
-                </tr>
-                <tr>
-                  <td colspan="8" class="cr-pondok-th">ملحوظات / Catatan</td>
-                </tr>
-                <tr>
-                  <td colspan="8" style="text-align:center; font-size:8pt;">${crEscapeHtml(catatanTeks)}</td>
-                </tr>
-              </tbody>
-            </table>
-
-            <div class="cr-ttd-wrap" style="margin-top:10px; font-size:9pt;">
+            <div class="cr-ttd-wrap" style="margin-top:16px; font-size:9.2pt;">
               <div class="cr-ttd-row">
                 <div class="cr-ttd-box">
-                  <div style="visibility:hidden;">Binjai, ${crEscapeHtml(tgl)}</div>
-                  <div style="font-weight:600;">ولـي الأمر</div>
-                  <div class="cr-ttd-space"></div>
+                  <div>Mengetahui,</div>
+                  <div>Orangtua/Wali</div>
+                  <div class="cr-ttd-space" style="height:68px;"></div>
                   <div class="cr-ttd-name">( .................................................. )</div>
                 </div>
                 <div class="cr-ttd-box">
-                  <div>Binjai, ${crEscapeHtml(tgl)}</div>
-                  <div style="font-weight:600;">مدير المدرسة</div>
-                  <div class="cr-ttd-space"></div>
-                  <div class="cr-ttd-name">( ${crEscapeHtml(mudir)} )</div>
+                  <div>Perdamaian, ${crEscapeHtml(tgl)}</div>
+                  <div>Wali Kelas</div>
+                  <div class="cr-ttd-space" style="height:68px;"></div>
+                  <div class="cr-ttd-name">( .................................................. )</div>
                 </div>
               </div>
             </div>
@@ -15952,9 +17904,12 @@ let inboxSesiAktifNamaID = "";
       emptyEl.classList.add('hidden');
       container.classList.remove('hidden');
 
-      const sheetHtml = (crJenisRapor === 'pondok')
+      const sheetHtml = (crJenisRapor === 'rapor2' || crJenisRapor === 'pondok')
         ? crBuildRaporPondokHtml(santri)
-        : crBuildRaporUmumHtml(santri);
+        : (crJenisRapor === 'rapor3a' ? crBuildRapor3AHtml(santri) : crBuildRaporUmumHtml(santri));
+      const jenisLabel = (crJenisRapor === 'rapor2' || crJenisRapor === 'pondok')
+        ? 'RAPOR 2'
+        : (crJenisRapor === 'rapor3a' ? 'RAPOR 3A' : 'RAPOR 1');
 
       container.innerHTML = sheetHtml;
       requestAnimationFrame(() => crAutoFitA4(container));
@@ -15962,7 +17917,7 @@ let inboxSesiAktifNamaID = "";
       const ov = document.getElementById('cr_printViewOverlay');
       if (ov && !ov.classList.contains('hidden') && ovHost) {
         ovHost.innerHTML = sheetHtml;
-        if (ovInfo) ovInfo.textContent = `${santri.nama} — Kelas ${santri.gKey} (${crJenisRapor === 'pondok' ? 'Rapor Pondok' : 'Rapor Umum'} • A4)`;
+        if (ovInfo) ovInfo.textContent = `${santri.nama} — Kelas ${santri.gKey} (${jenisLabel} • A4)`;
         requestAnimationFrame(() => crAutoFitA4(ovHost));
       }
     };
@@ -15977,10 +17932,13 @@ let inboxSesiAktifNamaID = "";
       const ovHost = document.getElementById('cr_printViewSheetHost');
       const ovInfo = document.getElementById('cr_printViewInfo');
       if (!ov || !ovHost) return;
-      ovHost.innerHTML = (crJenisRapor === 'pondok')
+      const ovLabel = (crJenisRapor === 'rapor2' || crJenisRapor === 'pondok')
+        ? 'RAPOR 2'
+        : (crJenisRapor === 'rapor3a' ? 'RAPOR 3A' : 'RAPOR 1');
+      ovHost.innerHTML = (crJenisRapor === 'rapor2' || crJenisRapor === 'pondok')
         ? crBuildRaporPondokHtml(santri)
-        : crBuildRaporUmumHtml(santri);
-      if (ovInfo) ovInfo.textContent = `${santri.nama} — Kelas ${santri.gKey} (${crJenisRapor === 'pondok' ? 'Rapor Pondok' : 'Rapor Umum'} • A4)`;
+        : (crJenisRapor === 'rapor3a' ? crBuildRapor3AHtml(santri) : crBuildRaporUmumHtml(santri));
+      if (ovInfo) ovInfo.textContent = `${santri.nama} — Kelas ${santri.gKey} (${ovLabel} • A4)`;
       ov.classList.remove('hidden');
       document.body.classList.add('cr-printview-active');
       requestAnimationFrame(() => crAutoFitA4(ovHost));
@@ -21604,12 +23562,15 @@ Bendahara IZY`;
     settingSoal: 'Setting Ujian Soal',
     inputKbm: 'Jurnal Guru KBM',
     nilaiKbm: 'Nilai KBM Santri',
+    nilaiLintasMinat: 'Nilai Lintas Minat',
+    nilaiLisan: 'Nilai Lisan Semester',
     absenKbm: 'Absensi KBM Santri',
     setoran: 'Setoran Tahfizh',
     absenKst: 'Absensi Halaqoh (KST)',
     inputTasmi: 'Input Tasmi',
     adab: 'Input Adab Santri',
     inputAmalYaumi: 'Input Amal Yaumi',
+    pengembanganDiri: 'Pengembangan Diri',
     rekapKbm: 'Rekap Jurnal KBM',
     cekJurnal: 'Cek Jurnal Guru',
     rekapNilai: 'Rekap Nilai KBM',
@@ -22125,8 +24086,9 @@ Bendahara IZY`;
         <span id="cr_printViewInfo" class="text-xs text-slate-300 font-medium">Pratinjau Cetak Rapor (210mm x 297mm)</span>
       </div>
       <div class="flex items-center gap-2">
-        <button type="button" onclick="crSetJenisRaporFromOverlay('umum')" id="cr_ovBtnUmum" class="px-3 py-1.5 rounded text-xs font-bold bg-teal-600 text-white cursor-pointer">Rapor Umum</button>
-        <button type="button" onclick="crSetJenisRaporFromOverlay('pondok')" id="cr_ovBtnPondok" class="px-3 py-1.5 rounded text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 cursor-pointer">Rapor Pondok</button>
+        <button type="button" onclick="crSetJenisRaporFromOverlay('rapor1')" id="cr_ovBtnRapor1" class="px-3 py-1.5 rounded text-xs font-bold bg-teal-600 text-white cursor-pointer">RAPOR 1</button>
+        <button type="button" onclick="crSetJenisRaporFromOverlay('rapor2')" id="cr_ovBtnRapor2" class="px-3 py-1.5 rounded text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 cursor-pointer">RAPOR 2</button>
+        <button type="button" onclick="crSetJenisRaporFromOverlay('rapor3a')" id="cr_ovBtnRapor3A" class="px-3 py-1.5 rounded text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 cursor-pointer">RAPOR 3A</button>
         <button type="button" onclick="cetakDariPrintView()" class="px-4 py-1.5 rounded text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white flex items-center gap-1.5 cursor-pointer shadow">
           <i class="fa-solid fa-print"></i> Print Out Sekarang
         </button>
