@@ -715,7 +715,7 @@
     width: 210mm;
     min-height: 297mm;
     padding: 7mm 9mm;
-    margin: 0 auto;
+    margin: 0 auto 18px auto;
     background: #ffffff;
     color: #000000;
     box-shadow: 0 8px 30px rgba(15, 23, 42, 0.16);
@@ -1119,10 +1119,14 @@
       box-shadow: none !important;
       border: none !important;
       overflow: visible !important;
-      page-break-after: avoid !important;
-      break-after: avoid !important;
+      page-break-after: always !important;
+      break-after: page !important;
       page-break-inside: avoid !important;
       break-inside: avoid !important;
+    }
+    #cr_printAreaRoot .cr-a4-sheet:last-child {
+      page-break-after: avoid !important;
+      break-after: avoid !important;
     }
   }
 </style>
@@ -17029,7 +17033,9 @@ let inboxSesiAktifNamaID = "";
                 mtk: findGuruMapel(['matematika', 'mtk']),
                 bing: findGuruMapel(['bahasa inggris', 'b. inggris', 'inggris']),
                 fisika: findGuruMapel(['fisika']),
-                kimia: findGuruMapel(['kimia'])
+                kimia: findGuruMapel(['kimia']),
+                ipa: findGuruMapel(['ipa', 'ilmu pengetahuan alam']),
+                ips: findGuruMapel(['ips', 'ilmu pengetahuan sosial'])
               },
               pondokGuruMap: {
                 tauhid: findGuruMapel(['aqidah', 'akidah', 'tauhid']),
@@ -17205,6 +17211,153 @@ let inboxSesiAktifNamaID = "";
         <div class="cr-wm-layer" aria-hidden="true">
           <img src="${wmPng}" alt="" class="cr-wm-svg" />
           <img src="https://i.ibb.co.com/Vchj5f62/Logo-IZY.png" onerror="this.onerror=null;this.src='https://i.ibb.co.com/C3bqBprM/Logo-IZY.png';" alt="Logo IZY" class="cr-wm-logo" />
+        </div>`;
+    }
+
+    function crGetK13DeskripsiCatatan(mapelName, nilai100, semesterStr) {
+      const ml = String(mapelName || '').toLowerCase();
+      const isGenap = String(semesterStr || '').toLowerCase().includes('genap');
+      const v = Math.round(Number(nilai100) || 0);
+      const lvlP = v >= 86 ? 'Sangat baik, sudah menguasai seluruh kompetensi' : (v >= 75 ? 'Baik, sudah menguasai sebagian besar kompetensi' : 'Cukup menguasai kompetensi dasar');
+      const lvlK = v >= 86 ? 'Sangat terampil dalam mempraktikkan' : (v >= 75 ? 'Terampil dalam menyelesaikan' : 'Cukup terampil dalam mengikuti');
+
+      let topicP = isGenap ? 'materi lanjutan dan pemecahan masalah semester genap' : 'konsep dasar dan analisis materi semester ganjil';
+      let topicK = isGenap ? 'tugas praktik dan penyajian proyek semester genap' : 'latihan terstruktur dan penerapan konsep semester ganjil';
+      let sikapNote = 'Sudah konsisten mengamalkan ajaran agama, menunjukkan sikap santun, jujur, disiplin, dan kerja sama yang baik.';
+
+      if (ml.includes('agama')) {
+        topicP = isGenap ? 'iman kepada rasul dan hari akhir, zakat/wakaf, serta adab pergaulan Islami' : 'iman kepada Allah dan malaikat, Asmaul Husna, serta perilaku jujur dan amanah';
+        topicK = isGenap ? 'praktik ibadah, bacaan Al-Qur\'an tartil, dan penerapan akhlak mulia' : 'hafalan ayat pilihan, tata cara ibadah wajib, dan pembiasaan akhlak sehari-hari';
+        sikapNote = 'Sudah konsisten menjalankan ibadah dengan tertib, berakhlak mulia, dan memelihara hubungan baik dengan sesama.';
+      } else if (ml.includes('pancasila') || ml.includes('ppkn')) {
+        topicP = isGenap ? 'integrasi nasional, wawasan nusantara, dan dinamika persatuan bangsa' : 'nilai-nilai Pancasila, norma, dan sistem hukum serta konstitusi UUD 1945';
+        topicK = isGenap ? 'analisis kasus kewarganegaraan dan penyajian laporan persatuan bangsa' : 'penyajian telaah norma bermasyarakat dan sejarah perumusan UUD 1945';
+      } else if (ml.includes('indonesia')) {
+        topicP = isGenap ? 'analisis teks negosiasi, debat, biografi, dan apresiasi puisi' : 'analisis struktur dan kaidah teks laporan hasil observasi, eksposisi, serta anekdot';
+        topicK = isGenap ? 'presentasi gagasan debat, penulisan biografi, dan pembacaan karya sastra' : 'penyusunan teks laporan observasi dan eksposisi sesuai kaidah bahasa Indonesia yang baik';
+      } else if (ml.includes('matematika')) {
+        topicP = isGenap ? 'barisan dan deret, trigonometri/limit, serta statistika dan peluang' : 'persamaan dan pertidaksamaan nilai mutlak, sistem persamaan linear, dan fungsi';
+        topicK = isGenap ? 'pemodelan matematika dan penyelesaian masalah kontekstual' : 'penyajian grafik fungsi dan pemecahan soal aljabar secara sistematis';
+      } else if (ml.includes('sejarah')) {
+        topicP = isGenap ? 'masa kolonialisme, pergerakan nasional, hingga proklamasi kemerdekaan Indonesia' : 'konsep kronologis, peradaban awal Nusantara, serta kerajaan Hindu-Buddha dan Islam';
+        topicK = isGenap ? 'penyajian kronologi peristiwa perjuangan bangsa secara runtut' : 'analisis sumber sejarah dan penulisan ringkasan perkembangan kerajaan Nusantara';
+      } else if (ml.includes('inggris')) {
+        topicP = isGenap ? 'teks naratif, prosedur, dan ungkapan transaksional dalam bahasa Inggris' : 'teks deskriptif, pengumuman, recount text, serta ungkapan interaksi sosial';
+        topicK = isGenap ? 'komunikasi lisan dan penulisan teks naratif dengan tata bahasa yang tepat' : 'penyusunan dialog dan teks deskriptif sederhana secara lisan maupun tertulis';
+      } else if (ml.includes('seni')) {
+        topicP = isGenap ? 'konsep pergelaran seni tari/teater dan apresiasi seni budaya Nusantara' : 'unsur estetika seni rupa dua/tiga dimensi dan teori dasar seni musik';
+        topicK = isGenap ? 'penampilan karya seni dan pameran kreativitas budaya' : 'pembuatan karya seni rupa dan praktik teknik dasar seni musik';
+      } else if (ml.includes('jasmani') || ml.includes('pjok')) {
+        topicP = isGenap ? 'teknik senam lantai, gerak berirama, dan pengetahuan pola hidup sehat' : 'peraturan dan teknik dasar permainan bola besar, bola kecil, serta atletik';
+        topicK = isGenap ? 'praktik aktivitas ritmik, kebugaran, dan olahraga bela diri' : 'penerapan teknik dasar permainan olahraga dan latihan kebugaran jasmani';
+      } else if (ml.includes('prakarya')) {
+        topicP = isGenap ? 'perencanaan budidaya, pengolahan produk, dan strategi pemasaran wirausaha' : 'perencanaan usaha, karakteristik bahan kerajinan, dan rekayasa produk kreatif';
+        topicK = isGenap ? 'pengemasan produk dan simulasi pemasaran hasil karya wirausaha' : 'pembuatan karya kerajinan dan produk kreatif yang bernilai guna';
+      } else if (ml.includes('biologi')) {
+        topicP = isGenap ? 'ekosistem, perubahan lingkungan, dan struktur jaringan makhluk hidup' : 'ruang lingkup biologi, keanekaragaman hayati, virus, dan klasifikasi makhluk hidup';
+        topicK = isGenap ? 'pengamatan ekosistem dan penyajian laporan pelestarian lingkungan' : 'pengamatan objek biologi dan pembuatan laporan klasifikasi makhluk hidup';
+      } else if (ml.includes('fisika')) {
+        topicP = isGenap ? 'konsep usaha, energi, momentum, serta fluida dan gelombang' : 'besaran dan satuan, pengukuran, kinematika gerak lurus, dan hukum Newton';
+        topicK = isGenap ? 'percobaan hukum kekekalan energi dan pengolahan data praktikum' : 'penggunaan alat ukur fisika dan penyajian hasil percobaan gerak';
+      } else if (ml.includes('kimia')) {
+        topicP = isGenap ? 'stoikiometri, larutan elektrolit, reaksi redoks, dan termokimia' : 'struktur atom, sistem periodik unsur, dan ikatan kimia';
+        topicK = isGenap ? 'pengujian daya hantar larutan dan perhitungan persamaan reaksi kimia' : 'perancangan model ikatan kimia dan pengamatan sifat unsur';
+      } else if (ml.includes('alam') || ml.includes('ipa')) {
+        topicP = isGenap ? 'sistem organisasi kehidupan, interaksi makhluk hidup, dan tata surya' : 'pengukuran, klasifikasi makhluk hidup, serta zat dan perubahannya';
+        topicK = isGenap ? 'pengamatan ekosistem dan pembuatan laporan penyelidikan ilmiah' : 'penggunaan alat ukur dan percobaan pemisahan campuran';
+      } else if (ml.includes('sosial') || ml.includes('ips')) {
+        topicP = isGenap ? 'kelangkaan sumber daya, kegiatan ekonomi, dan dinamika masyarakat' : 'konektivitas antarruang, interaksi sosial, dan lembaga sosial';
+        topicK = isGenap ? 'penyajian analisis kegiatan ekonomi masyarakat sekitar' : 'pengamatan interaksi sosial dan penyajian peta tematik sederhana';
+      } else if (ml.includes('arab')) {
+        topicP = isGenap ? 'pemahaman qira\'ah, tarkib lanjutan, dan kosakata tematik bahasa Arab' : 'penguasaan mufradat, tarkib dasar (isim dan fi\'il), serta hiwar sehari-hari';
+        topicK = isGenap ? 'membaca teks bahasa Arab berharakat dan menyusun kalimat sederhana' : 'pelafalan percakapan (muhadatsah) dan penulisan kosakata bahasa Arab';
+      } else if (ml.includes('tik')) {
+        topicP = isGenap ? 'pengolahan data, presentasi multimedia, dan pemanfaatan teknologi informasi' : 'pengenalan perangkat lunak pengolah kata/angka dan etika penggunaan teknologi';
+        topicK = isGenap ? 'pembuatan file presentasi dan pengolahan data tabel secara efektif' : 'pengoperasian aplikasi perkantoran dan pengetikan dokumen rapi';
+      }
+
+      return {
+        pengetahuan: `${lvlP}, terutama dalam memahami ${topicP}.`,
+        praktek: `${lvlK} ${topicK}.`,
+        sikap: sikapNote
+      };
+    }
+
+    function crBuildDeskripsiKompetensiSheetHtml(s, subjectItems, isSmp) {
+      const semester = document.getElementById('cr_semester')?.value || '';
+      const semText = !semester ? '-' : (semester.toLowerCase() === 'ganjil' ? '1 (Satu) - Ganjil' : '2 (Dua) - Genap');
+      const tp = '2026/2027';
+      const klsLabel = isSmp ? s.gKey : `${s.gKey} / MIPA`;
+
+      const groups = [];
+      subjectItems.forEach(item => {
+        let g = groups.find(x => x.judul === item.grp);
+        if (!g) {
+          g = { judul: item.grp, items: [] };
+          groups.push(g);
+        }
+        g.items.push(item);
+      });
+
+      let rowsHtml = '';
+      groups.forEach(g => {
+        rowsHtml += `<tr class="cr-k13-grp"><td colspan="4">${crEscapeHtml(g.judul)}</td></tr>`;
+        g.items.forEach(item => {
+          const cat = crGetK13DeskripsiCatatan(item.nama, item.nilai, semester);
+          rowsHtml += `
+            <tr>
+              <td rowspan="3" style="text-align:center; width:24px; vertical-align:middle;">${item.no}.</td>
+              <td rowspan="3" style="text-align:left; width:140px; vertical-align:middle; font-weight:600;">${crEscapeHtml(item.nama)}</td>
+              <td style="width:94px; font-weight:600;">Pengetahuan</td>
+              <td style="text-align:left; font-size:7.6pt; line-height:1.2;">${crEscapeHtml(cat.pengetahuan)}</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;">Praktek</td>
+              <td style="text-align:left; font-size:7.6pt; line-height:1.2;">${crEscapeHtml(cat.praktek)}</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600; font-size:7.6pt;">Sikap Spiritual dan Sosial</td>
+              <td style="text-align:left; font-size:7.6pt; line-height:1.2;">${crEscapeHtml(cat.sikap)}</td>
+            </tr>`;
+        });
+      });
+
+      return `
+        <div class="cr-a4-sheet">
+          ${crBuildWatermarkHtml()}
+          <div class="cr-a4-inner">
+            <div class="cr-k13-id-grid" style="margin-bottom:5px;">
+              <div class="cr-id-col" style="flex:1.25;">
+                <table class="cr-k13-id-table">
+                  <tr><td style="width:118px;">Nama Peserta Didik</td><td style="width:10px;">:</td><td><b>${crEscapeHtml(s.nama)}</b></td></tr>
+                  <tr><td>NIS</td><td>:</td><td>${crEscapeHtml(s.nis)}</td></tr>
+                  <tr><td>NISN</td><td>:</td><td>${crEscapeHtml(s.nisn)}</td></tr>
+                </table>
+              </div>
+              <div class="cr-id-col" style="flex:0.9;">
+                <table class="cr-k13-id-table">
+                  <tr><td style="width:96px;">Kelas${isSmp ? '' : '/Peminatan'}</td><td style="width:10px;">:</td><td>${crEscapeHtml(klsLabel)}</td></tr>
+                  <tr><td>Semester</td><td>:</td><td>${crEscapeHtml(semText)}</td></tr>
+                  <tr><td>Tahun Pelajaran</td><td>:</td><td>${crEscapeHtml(tp)}</td></tr>
+                </table>
+              </div>
+            </div>
+
+            <div class="cr-k13-title" style="margin:3px 0 4px 0;">DESKRIPSI KOMPETENSI</div>
+
+            <table class="cr-k13-table" style="font-size:8pt; line-height:1.15;">
+              <thead>
+                <tr>
+                  <th colspan="2">MATA PELAJARAN</th>
+                  <th style="width:94px;">KOMPETENSI</th>
+                  <th>CATATAN</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
         </div>`;
     }
 
@@ -17474,117 +17627,207 @@ let inboxSesiAktifNamaID = "";
               </table>
 
             </div>
-          </div>`;
+          </div>
+          ${crBuildDeskripsiKompetensiSheetHtml(s, kelompokList.flatMap(g => g.items.map(it => ({ grp: g.judul, no: it.no, nama: it.nama, nilai: it.nilai }))), false)}`;
       }
 
-      let totalNilai = 0;
-      let rowsHtml = '';
-      s.mapels.forEach((mapel, mIdx) => {
-        const nilai = s.sc[mIdx] || 0;
-        totalNilai += parseFloat(nilai) || 0;
-        const predikat = nilai >= 86 ? "sangat baik" : nilai >= 71 ? "baik" : nilai >= 60 ? "cukup" : "kurang";
-        const ml = mapel.toLowerCase();
-        let materiTeks = "memahami dan mempraktikkan materi pembelajaran yang diajarkan dengan benar.";
-        if (ml.includes('aqidah') || ml.includes('akidah')) materiTeks = "memahami konsep keimanan, asmaul husna, dan menerapkannya dalam akhlak sehari-hari.";
-        else if (ml.includes('fiqih') || ml.includes('fikih')) materiTeks = "memahami dan mempraktikkan tata cara ibadah sesuai syariat Islam dengan benar.";
-        else if (ml.includes('arab')) materiTeks = "memahami kosakata (mufradat), tata bahasa, dan keterampilan berkomunikasi bahasa Arab.";
-        else if (ml.includes('inggris')) materiTeks = "menguasai kosakata, tata bahasa (grammar), dan keterampilan komunikasi bahasa Inggris dasar.";
-        else if (ml.includes('hadits') || ml.includes('qur')) materiTeks = "membaca, menghafal, dan memahami makna kandungan ayat atau hadits pilihan dengan tartil.";
-        else if (ml.includes('matematika')) materiTeks = "bernalar kritis dalam menyelesaikan operasi hitung dan memecahkan masalah matematika.";
-        else if (ml.includes('indonesia')) materiTeks = "memahami struktur teks, tata bahasa, dan mengekspresikan gagasan dalam bahasa Indonesia yang baik.";
-        const deskripsi = nilai >= 60
-          ? `Menunjukkan penguasaan yang ${predikat} dalam ${materiTeks}`
-          : `Perlu bimbingan dalam ${materiTeks}`;
+      // RAPOR 1 SMP (Kelas 7 - 9) mengacu Kurikulum K13 (Skala 1-4 + Predikat + Sikap)
+      const semSmp = !semester ? '-' : (semester.toLowerCase() === 'ganjil' ? '1 (Satu)' : '2 (Dua)');
+      const getSmpRawInfo = (keywords) => {
+        const kws = keywords.map(k => k.toLowerCase());
+        for (let idx = 0; idx < s.mapels.length; idx++) {
+          const ml = String(s.mapels[idx] || '').toLowerCase();
+          if (kws.some(kw => ml.includes(kw))) {
+            const clsObj = crClassData[s.gKey];
+            let classHasAny = false;
+            if (clsObj && Array.isArray(clsObj.santriList)) {
+              classHasAny = clsObj.santriList.some(x => (parseFloat(x.sc[idx]) || 0) > 0);
+            }
+            return { found: true, classHasAny, raw: parseFloat(s.sc[idx]) || 0 };
+          }
+        }
+        return { found: false, classHasAny: false, raw: 0 };
+      };
+      const konvSmp = (rv, mn, mx) => Math.round(mn + (Math.max(0, Math.min(100, Number(rv) || 0)) / 100) * (mx - mn));
+      const toSkala4 = (n100) => ((Math.max(25, Math.min(100, n100)) / 100) * 4);
+      const predikatK13 = (v4) => {
+        if (v4 >= 3.85) return 'A';
+        if (v4 >= 3.51) return 'A-';
+        if (v4 >= 3.18) return 'B+';
+        if (v4 >= 2.85) return 'B';
+        if (v4 >= 2.51) return 'B-';
+        if (v4 >= 2.18) return 'C+';
+        if (v4 >= 1.85) return 'C';
+        if (v4 >= 1.51) return 'C-';
+        if (v4 >= 1.18) return 'D+';
+        return 'D';
+      };
 
-        rowsHtml += `
-          <tr>
-            <td style="text-align:center; width:34px;">${mIdx + 1}</td>
-            <td style="text-align:left; width:140px;">${crEscapeHtml(mapel)}</td>
-            <td style="text-align:center; width:44px;">70</td>
-            <td style="text-align:center; width:60px; font-weight:600;">${nilai}</td>
-            <td style="text-align:left;">${crEscapeHtml(deskripsi)}</td>
-          </tr>`;
+      const gMap = s.guruMap || {};
+      const buildSmpSubjectsFor = (st) => {
+        const getRawFor = (keywords) => {
+          const kws = keywords.map(k => k.toLowerCase());
+          for (let idx = 0; idx < st.mapels.length; idx++) {
+            const ml = String(st.mapels[idx] || '').toLowerCase();
+            if (kws.some(kw => ml.includes(kw))) {
+              const clsObj = crClassData[st.gKey];
+              let classHasAny = false;
+              if (clsObj && Array.isArray(clsObj.santriList)) {
+                classHasAny = clsObj.santriList.some(x => (parseFloat(x.sc[idx]) || 0) > 0);
+              }
+              return { found: true, classHasAny, raw: parseFloat(st.sc[idx]) || 0 };
+            }
+          }
+          return { found: false, classHasAny: false, raw: 0 };
+        };
+        const gm = st.guruMap || {};
+        const pknI = getRawFor(['ppkn', 'pkn', 'pancasila']);
+        const ipaI = getRawFor(['ipa', 'ilmu pengetahuan alam']);
+        const ipsI = getRawFor(['ips', 'ilmu pengetahuan sosial']);
+        const pkwI = getRawFor(['pkwu', 'prakarya']);
+        const tikI = getRawFor(['komputer', 'tik', 'informatika']);
+
+        return [
+          { grp: 'Kelompok A (Wajib)', no: 1, nama: 'Pendidikan Agama Islam dan Budi Pekerti', guru: 'Ust. Sabta Bukhari Muslim, S.Pd.I.', n100: konvSmp(getRawFor(['aqidah', 'akidah']).raw, 75, 97) },
+          { grp: 'Kelompok A (Wajib)', no: 2, nama: 'Pendidikan Pancasila dan Kewarganegaraan', guru: 'Ust. Rahmat Saleh Siregar, S.Sos.', n100: (pknI.found && pknI.classHasAny) ? konvSmp(pknI.raw, 70, 97) : 80 },
+          { grp: 'Kelompok A (Wajib)', no: 3, nama: 'Bahasa Indonesia', guru: gm.bind || '-', n100: konvSmp(getRawFor(['bahasa indonesia', 'b. indonesia', 'indonesia']).raw, 70, 97) },
+          { grp: 'Kelompok A (Wajib)', no: 4, nama: 'Matematika', guru: gm.mtk || '-', n100: konvSmp(getRawFor(['matematika', 'mtk']).raw, 70, 97) },
+          { grp: 'Kelompok A (Wajib)', no: 5, nama: 'Ilmu Pengetahuan Alam', guru: gm.ipa || '-', n100: (ipaI.found && ipaI.classHasAny) ? konvSmp(ipaI.raw, 70, 97) : 80 },
+          { grp: 'Kelompok A (Wajib)', no: 6, nama: 'Ilmu Pengetahuan Sosial', guru: gm.ips || '-', n100: (ipsI.found && ipsI.classHasAny) ? konvSmp(ipsI.raw, 70, 97) : 80 },
+          { grp: 'Kelompok A (Wajib)', no: 7, nama: 'Bahasa Inggris', guru: gm.bing || '-', n100: konvSmp(getRawFor(['bahasa inggris', 'b. inggris', 'inggris']).raw, 70, 97) },
+          { grp: 'Kelompok B (Wajib)', no: 1, nama: 'Seni Budaya', guru: 'Usth. Naisyakila Ridhani, S.Pd.', n100: 80 },
+          { grp: 'Kelompok B (Wajib)', no: 2, nama: 'Pendidikan Jasmani, Olah Raga, dan Kesehatan', guru: 'Ust. Abdurrahman', n100: 80 },
+          { grp: 'Kelompok B (Wajib)', no: 3, nama: 'Prakarya', guru: 'Ust. Suharman, A.Md.', n100: (pkwI.found && pkwI.classHasAny) ? konvSmp(pkwI.raw, 70, 97) : 80 },
+          { grp: 'Kelompok B (Muatan Lokal)', no: 4, nama: 'TIK', guru: 'Ust. Rahmat Saleh Siregar, S.Sos.', n100: (tikI.found && tikI.classHasAny) ? konvSmp(tikI.raw, 70, 97) : 80 }
+        ];
+      };
+
+      const smpSubjects = buildSmpSubjectsFor(s);
+      const clsPoolSmp = (crClassData[s.gKey] && Array.isArray(crClassData[s.gKey].santriList) && crClassData[s.gKey].santriList.length > 0)
+        ? crClassData[s.gKey].santriList
+        : [s];
+      const smpRankList = clsPoolSmp.map(st => {
+        const tot = buildSmpSubjectsFor(st).reduce((acc, item) => acc + item.n100, 0);
+        return { id: st.id, tot };
+      }).sort((a, b) => b.tot - a.tot);
+      const smpSum = smpSubjects.reduce((acc, item) => acc + item.n100, 0);
+      const smpAvg = (smpSum / (smpSubjects.length || 1)).toFixed(2);
+      const smpRankIdx = smpRankList.findIndex(x => x.id === s.id);
+      const smpRank = smpRankIdx >= 0 ? smpRankIdx + 1 : 1;
+
+      const totalRowsForAntarMapel = smpSubjects.length + 3; // 11 mapel + 3 group header rows
+      const antarMapelText = "Peserta didik sudah menunjukkan kesungguhannya dalam mengamalkan ajaran agamanya dengan sangat baik. Sudah menunjukkan sikap santun, kerjasama, gotong royong, cinta damai, ramah lingkungan, jujur, percaya diri, serta peduli terhadap sesama.";
+
+      let smpBodyHtml = '';
+      let currentGrp = '';
+      let antarRendered = false;
+      const groupsOrder = ['Kelompok A (Wajib)', 'Kelompok B (Wajib)', 'Kelompok B (Muatan Lokal)'];
+
+      groupsOrder.forEach(grpName => {
+        const items = smpSubjects.filter(x => x.grp === grpName);
+        if (grpName === 'Kelompok A (Wajib)') {
+          smpBodyHtml += `
+            <tr class="cr-k13-grp">
+              <td colspan="2">${crEscapeHtml(grpName)}</td>
+              <td style="text-align:center;">1 - 4</td>
+              <td></td>
+              <td style="text-align:center;">1 - 4</td>
+              <td></td>
+              <td style="text-align:center; font-size:7.5pt;">SB/B/C/K</td>
+              <td rowspan="${totalRowsForAntarMapel}" style="vertical-align:top; text-align:left; font-weight:400; font-size:8pt; line-height:1.25; background:#ffffff !important; padding:5px 6px; width:128px;">
+                ${crEscapeHtml(antarMapelText)}
+              </td>
+            </tr>`;
+          antarRendered = true;
+        } else {
+          smpBodyHtml += `<tr class="cr-k13-grp"><td colspan="7">${crEscapeHtml(grpName)}</td></tr>`;
+        }
+        items.forEach(item => {
+          const ki3 = toSkala4(item.n100);
+          const ki4 = toSkala4(Math.max(25, item.n100 - 1));
+          const sikapHuruf = ki3 >= 3.51 ? 'SB' : 'B';
+          smpBodyHtml += `
+            <tr>
+              <td style="text-align:center; width:26px;">${item.no}.</td>
+              <td style="text-align:left;">
+                <div class="cr-k13-mapel">${crEscapeHtml(item.nama)}</div>
+                <div class="cr-k13-guru">Nama Guru : <span>${crEscapeHtml(item.guru)}</span></div>
+              </td>
+              <td style="text-align:center; width:44px;">${ki3.toFixed(2)}</td>
+              <td style="text-align:center; width:44px;">${predikatK13(ki3)}</td>
+              <td style="text-align:center; width:44px;">${ki4.toFixed(2)}</td>
+              <td style="text-align:center; width:44px;">${predikatK13(ki4)}</td>
+              <td style="text-align:center; width:48px;">${sikapHuruf}</td>
+            </tr>`;
+        });
       });
 
       return `
         <div class="cr-a4-sheet">
           ${crBuildWatermarkHtml()}
           <div class="cr-a4-inner">
-            <div class="cr-umum-header">
+            <div class="cr-k13-header">
               <div class="h1">LAPORAN HASIL BELAJAR SISWA</div>
               <div class="h2">PONDOK PESANTREN IBNUL JAUZY - KEC. BINJAI - KAB. LANGKAT</div>
               <div class="h3">Jl Sudama No. 322 Perdamaian, Kecamatan Binjai, Kabupaten Langkat - Sumatera Utara</div>
             </div>
 
-            <div class="cr-id-grid">
-              <div class="cr-id-col" style="flex:1.35;">
-                <table class="cr-id-table">
-                  <tr><td style="width:78px;">NAMA</td><td>: <b>${crEscapeHtml(s.nama)}</b></td></tr>
-                  <tr><td>NSM/NIS</td><td>: 510012050049 / ${crEscapeHtml(s.nis)}</td></tr>
-                  <tr><td>Madrasah</td><td>: MIS AMAL BHAKTI</td></tr>
-                  <tr><td>Alamat</td><td>: Jl Sudama No. 322 Perdamaian</td></tr>
+            <div class="cr-k13-id-grid">
+              <div class="cr-id-col" style="flex:1.25;">
+                <table class="cr-k13-id-table">
+                  <tr><td style="width:118px;">Nama Peserta Didik</td><td style="width:10px;">:</td><td><b>${crEscapeHtml(s.nama)}</b></td></tr>
+                  <tr><td>NIS</td><td>:</td><td>${crEscapeHtml(s.nis)}</td></tr>
+                  <tr><td>NISN</td><td>:</td><td>${crEscapeHtml(s.nisn)}</td></tr>
                 </table>
               </div>
               <div class="cr-id-col" style="flex:0.85;">
-                <table class="cr-id-table">
-                  <tr><td style="width:92px;">Kelas</td><td>: ${crEscapeHtml(s.gKey)}</td></tr>
-                  <tr><td>Semester</td><td>: ${crEscapeHtml(semesterTampil)}</td></tr>
-                  <tr><td>Tahun Ajaran</td><td>: ${crEscapeHtml(tp)}</td></tr>
+                <table class="cr-k13-id-table">
+                  <tr><td style="width:94px;">Kelas</td><td style="width:10px;">:</td><td>${crEscapeHtml(s.gKey)}</td></tr>
+                  <tr><td>Semester</td><td>:</td><td>${crEscapeHtml(semSmp)}</td></tr>
+                  <tr><td>Tahun Pelajaran</td><td>:</td><td>${crEscapeHtml(tp)}</td></tr>
                 </table>
               </div>
             </div>
 
-            <div class="cr-umum-title">CAPAIAN HASIL BELAJAR</div>
+            <div class="cr-k13-title">CAPAIAN KOMPETENSI</div>
 
-            <table class="cr-table-umum">
+            <table class="cr-k13-table">
               <thead>
                 <tr>
-                  <th style="width:34px;">NO</th>
-                  <th style="width:140px;">Mata Pelajaran</th>
-                  <th style="width:44px;">KKM</th>
-                  <th style="width:60px;">Nilai Akhir</th>
-                  <th>Capaian Kompetensi</th>
+                  <th colspan="2" rowspan="2">MATA PELAJARAN</th>
+                  <th colspan="2">Pengetahuan<br>(KI-3)</th>
+                  <th colspan="2">Keterampilan<br>(KI-4)</th>
+                  <th colspan="2">Sikap Spiritual dan Sosial<br>(KI-1 dan KI-2)</th>
+                </tr>
+                <tr>
+                  <th style="width:44px;">Angka</th>
+                  <th style="width:44px;">Predikat</th>
+                  <th style="width:44px;">Angka</th>
+                  <th style="width:44px;">Predikat</th>
+                  <th style="width:48px;">Dlm Mapel</th>
+                  <th style="width:128px;">Antar Mapel</th>
                 </tr>
               </thead>
               <tbody>
-                ${rowsHtml}
-                <tr>
-                  <td colspan="3" style="text-align:center; font-weight:700;">Jumlah</td>
-                  <td style="text-align:center; font-weight:700;">${totalNilai.toFixed(0)}</td>
-                  <td></td>
-                </tr>
+                ${smpBodyHtml}
               </tbody>
             </table>
 
-            <div class="cr-ttd-wrap">
-              <div class="cr-ttd-row">
-                <div class="cr-ttd-box">
-                  <div style="visibility:hidden;">Perdamaian, ${crEscapeHtml(tgl)}</div>
-                  <div>Orang Tua/Wali</div>
-                  <div class="cr-ttd-space"></div>
-                  <div class="cr-ttd-name">( .................................................. )</div>
-                </div>
-                <div class="cr-ttd-box">
-                  <div>Perdamaian, ${crEscapeHtml(tgl)}</div>
-                  <div>Wali Kelas</div>
-                  <div class="cr-ttd-space"></div>
-                  <div class="cr-ttd-name">( .................................................. )</div>
-                </div>
-              </div>
-              <div class="cr-ttd-center">
-                <div>Mengetahui,</div>
-                <div>Kepala Sekolah</div>
-                <div class="cr-ttd-space-kepsek"></div>
-                <div class="cr-ttd-name" style="text-decoration:underline;">${crEscapeHtml(namaKepsek)}</div>
-              </div>
-            </div>
-
-            <div class="cr-footer-meta">
-              <span>${crEscapeHtml(s.gKey)}_${crEscapeHtml(s.nama.replace(/ /g, '_'))}</span>
-              <span>Halaman 1</span>
-            </div>
+            <table class="cr-k13-table" style="margin-top:8px;">
+              <tbody>
+                <tr style="background:#f8fafc; font-weight:700;">
+                  <td style="width:140px;">Jumlah Nilai</td>
+                  <td style="text-align:center; width:80px;">${smpSum}</td>
+                  <td style="width:120px;">Rerata Nilai</td>
+                  <td style="text-align:center; width:80px;">${smpAvg}</td>
+                  <td style="width:90px;">Peringkat</td>
+                  <td style="text-align:center;">${smpRank} dari ${smpRankList.length} Santri</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-        </div>`;
+        </div>
+        ${crBuildDeskripsiKompetensiSheetHtml(s, smpSubjects.map(it => ({ grp: it.grp, no: it.no, nama: it.nama, nilai: it.n100 })), true)}`;
     }
 
     function crNumberToArabicWords(num) {
@@ -18083,17 +18326,18 @@ let inboxSesiAktifNamaID = "";
 
     function crAutoFitA4(containerEl) {
       if (!containerEl) return;
-      const sheet = containerEl.querySelector('.cr-a4-sheet');
-      const inner = containerEl.querySelector('.cr-a4-inner');
-      if (!sheet || !inner) return;
-      inner.style.zoom = '1';
-      // 262mm @ 96dpi ≈ 990px agar 100% muat 1 halaman A4 pada Epson L3110/L3210/HP Ink Tank 500
-      const maxPrintablePx = 990;
-      const actualH = inner.scrollHeight;
-      if (actualH > maxPrintablePx) {
-        const scale = Math.max(0.68, Math.floor((maxPrintablePx / actualH) * 100) / 100);
-        inner.style.zoom = String(scale);
-      }
+      const sheets = containerEl.querySelectorAll('.cr-a4-sheet');
+      const maxPrintablePx = 1015;
+      sheets.forEach(sheet => {
+        const inner = sheet.querySelector('.cr-a4-inner');
+        if (!inner) return;
+        inner.style.zoom = '1';
+        const actualH = inner.scrollHeight;
+        if (actualH > maxPrintablePx) {
+          const scale = Math.max(0.62, Math.floor((maxPrintablePx / actualH) * 100) / 100);
+          inner.style.zoom = String(scale);
+        }
+      });
     }
 
     function crValidasiSemesterDanSiapkanPrint(sourceContainerEl) {
