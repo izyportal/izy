@@ -861,8 +861,11 @@
   }
   .cr-k13-table th, .cr-k13-table td {
     border: 1px solid #000;
-    padding: 2.2px 5px;
+    padding: 2.6px 5px;
     vertical-align: middle;
+  }
+  .cr-k13-table.cr-smp-tall th, .cr-k13-table.cr-smp-tall td {
+    padding: 5.5px 6px;
   }
   .cr-k13-table th {
     background: #e5e7eb !important;
@@ -948,7 +951,7 @@
   }
   .cr-r2-table th, .cr-r2-table td {
     border: 1px solid #000;
-    padding: 1.8px 5px;
+    padding: 5.5px 6px;
     vertical-align: middle;
   }
   .cr-r2-table th {
@@ -1009,7 +1012,7 @@
   }
   .cr-r3a-table th, .cr-r3a-table td {
     border: 1px solid #000;
-    padding: 2.5px 6px;
+    padding: 4.5px 6px;
     vertical-align: middle;
   }
   .cr-r3a-table th {
@@ -1025,9 +1028,9 @@
   }
   .cr-r3a-catatan {
     border: 1px solid #000;
-    min-height: 68px;
-    padding: 5px 8px;
-    margin-top: 8px;
+    min-height: 112px;
+    padding: 7px 10px;
+    margin-top: 12px;
     font-size: 9pt;
   }
 
@@ -1501,10 +1504,10 @@
               <i class="fa-solid fa-ranking-star w-4 text-center"></i> Ranking Kelas
             </button>
             <button id="tabBtnRosterMapel" onclick="pindahMenu('rosterMapel')" class="nav-btn w-full text-left p-2 rounded-lg text-xs font-semibold text-teal-200 flex items-center gap-2">
-              <i class="fa-solid fa-calendar-days w-4 text-center"></i> Roster & Mapel KBM
+              <i class="fa-solid fa-calendar-days w-4 text-center"></i> Mapel KBM
             </button>
             <button id="tabBtnCetakRapor" onclick="pindahMenu('cetakRapor')" class="nav-btn w-full text-left p-2 rounded-lg text-xs font-semibold text-teal-200 flex items-center gap-2">
-              <i class="fa-solid fa-print w-4 text-center"></i> Cetak Rapor
+              <i class="fa-solid fa-print w-4 text-center"></i> Cetak e-Rapor
             </button>
           </div>
         </div>
@@ -1595,7 +1598,7 @@
             </span>
           </div>
         </button>
-        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE : 07.12.2026</p>
+        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE : 08.12.2026</p>
       </div>
     </aside>
 
@@ -2773,7 +2776,18 @@
 
               <div class="p-4 flex flex-col flex-1 overflow-hidden space-y-3">
                 <div class="bg-slate-50/80 p-3 rounded-lg border border-slate-200 shrink-0">
-                  <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 items-end">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5 items-end">
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">TP.</label>
+                      <input type="text" id="lmTahunPelajaran" value="2026/2027" readonly class="w-full p-1.5 text-xs border border-slate-300 rounded bg-slate-100 font-bold text-slate-700 outline-none cursor-not-allowed select-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Sem.</label>
+                      <select id="lmSemester" onchange="lmLoadDaftarSantri()" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
+                        <option value="Ganjil" selected>Ganjil</option>
+                        <option value="Genap">Genap</option>
+                      </select>
+                    </div>
                     <div>
                       <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Kelas (10 - 12)</label>
                       <select id="lmFilterKelas" onchange="lmLoadDaftarSantri()" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
@@ -2845,7 +2859,18 @@
 
               <div class="p-4 flex flex-col flex-1 overflow-hidden space-y-3">
                 <div class="bg-slate-50/80 p-3 rounded-lg border border-slate-200 shrink-0">
-                  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-2.5">
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">TP.</label>
+                      <input type="text" id="nlTahunPelajaran" value="2026/2027" readonly class="w-full p-1.5 text-xs border border-slate-300 rounded bg-slate-100 font-bold text-slate-700 outline-none cursor-not-allowed select-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Sem.</label>
+                      <select id="nlSemester" onchange="nlLoadDaftarSantri()" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
+                        <option value="Ganjil" selected>Ganjil</option>
+                        <option value="Genap">Genap</option>
+                      </select>
+                    </div>
                     <div>
                       <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Kelas</label>
                       <select id="nlFilterKelas" onchange="nlLoadDaftarSantri()" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
@@ -5547,18 +5572,21 @@
               <!-- Header Toolbar (disembunyikan saat print) -->
               <div class="cr-no-print bg-gradient-to-r from-teal-900 to-teal-700 px-5 py-2.5 flex flex-wrap justify-between items-center gap-2 text-white">
                 <div>
-                  <h2 class="text-xs font-black tracking-widest uppercase">Cetak Rapor Santri (A4)</h2>
-                  <p class="text-[9px] text-teal-100 font-medium">Pilih nama santri untuk menampilkan lembar Rapor Umum atau Rapor Pondok ukuran A4</p>
+                  <h2 class="text-xs font-black tracking-widest uppercase">Cetak e-Rapor Santri | Ukuran A4</h2>
+                  <p class="text-[9px] text-teal-100 font-medium">Rapor Digital - Pondok Pesantren Ibnul Jauzy</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <button type="button" onclick="muatCetakRapor(true)" class="bg-white/15 hover:bg-white text-white hover:text-teal-900 px-2.5 py-1.5 rounded text-[10px] uppercase font-bold tracking-wider transition flex items-center gap-1 cursor-pointer">
-                    <i class="fa-solid fa-rotate"></i> Muat Ulang
+                    <i class="fa-solid fa-rotate"></i> Refresh
                   </button>
                   <button type="button" onclick="bukaPrintViewRapor()" class="bg-sky-500 hover:bg-sky-600 text-white px-3 py-1.5 rounded text-[10px] uppercase font-bold tracking-wider transition flex items-center gap-1.5 cursor-pointer shadow-sm">
                     <i class="fa-solid fa-eye"></i> Print View
                   </button>
                   <button type="button" onclick="cetakLangsungRapor()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 rounded text-[10px] uppercase font-bold tracking-wider transition flex items-center gap-1.5 cursor-pointer shadow-sm">
                     <i class="fa-solid fa-print"></i> Print Out
+                  </button>
+                  <button type="button" onclick="bukaModalExportPdfRapor()" class="bg-rose-500 hover:bg-rose-600 text-white px-3 py-1.5 rounded text-[10px] uppercase font-bold tracking-wider transition flex items-center gap-1.5 cursor-pointer shadow-sm">
+                    <i class="fa-solid fa-file-pdf"></i> Export PDF
                   </button>
                 </div>
               </div>
@@ -5567,7 +5595,7 @@
               <div class="cr-no-print p-4 pb-2 flex flex-col gap-2.5">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
                   <div>
-                    <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Filter Kelas</label>
+                    <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Pilih Kelas</label>
                     <select id="cr_filterKelas" onchange="crPerbaruiDaftarSantri()" class="w-full p-2 text-xs border border-slate-300 rounded-md focus:ring-1 focus:ring-teal-600 bg-white outline-none font-bold">
                       <option value="ALL">Semua Kelas (7 - 12)</option>
                       <option value="7">Kelas 7</option>
@@ -5579,7 +5607,7 @@
                     </select>
                   </div>
                   <div>
-                    <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Filter Jenis Kelamin</label>
+                    <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Pilih Jenis Kelamin</label>
                     <select id="cr_filterGender" onchange="crPerbaruiDaftarSantri()" class="w-full p-2 text-xs border border-slate-300 rounded-md focus:ring-1 focus:ring-teal-600 bg-white outline-none font-bold">
                       <option value="ALL">Semua (Putra &amp; Putri)</option>
                       <option value="L">Putra (L)</option>
@@ -10132,6 +10160,8 @@
             nama,
             kelas: kls,
             gender: jk,
+            tp: document.getElementById('lmTahunPelajaran')?.value || '2026/2027',
+            semester: document.getElementById('lmSemester')?.value || 'Ganjil',
             nilai: Math.round(numVal),
             updatedAt: Date.now()
           }
@@ -10204,6 +10234,8 @@
           nama: inp.dataset.nama,
           kelas: kls,
           gender: inp.dataset.gender,
+          tp: document.getElementById('lmTahunPelajaran')?.value || '2026/2027',
+          semester: document.getElementById('lmSemester')?.value || 'Ganjil',
           nilai: Math.round(numVal),
           updatedAt: now
         };
@@ -10465,6 +10497,8 @@
             kelas: kls,
             gender: jk,
             mapel: mpl,
+            tp: document.getElementById('nlTahunPelajaran')?.value || '2026/2027',
+            semester: document.getElementById('nlSemester')?.value || 'Ganjil',
             penguji: auth.guru,
             nilai: Math.round(numVal),
             updatedAt: Date.now()
@@ -10542,6 +10576,8 @@
           kelas: kls,
           gender: inp.dataset.gender,
           mapel: mpl,
+          tp: document.getElementById('nlTahunPelajaran')?.value || '2026/2027',
+          semester: document.getElementById('nlSemester')?.value || 'Ganjil',
           nilai: Math.round(numVal),
           updatedAt: now
         };
@@ -17387,8 +17423,8 @@ let inboxSesiAktifNamaID = "";
               <div class="cr-id-col" style="flex:0.9;">
                 <table class="cr-k13-id-table">
                   <tr><td style="width:96px;">Kelas${isSmp ? '' : '/Peminatan'}</td><td style="width:10px;">:</td><td>${crEscapeHtml(klsLabel)}</td></tr>
-                  <tr><td>Semester</td><td>:</td><td>${crEscapeHtml(semText)}</td></tr>
-                  <tr><td>Tahun Pelajaran</td><td>:</td><td>${crEscapeHtml(tp)}</td></tr>
+                  <tr><td style="white-space:nowrap;">Semester</td><td>:</td><td>${crEscapeHtml(semText)}</td></tr>
+                  <tr><td style="white-space:nowrap;">Tahun Pelajaran</td><td>:</td><td>${crEscapeHtml(tp)}</td></tr>
                 </table>
               </div>
             </div>
@@ -17613,8 +17649,8 @@ let inboxSesiAktifNamaID = "";
                 <div class="cr-id-col" style="flex:0.9;">
                   <table class="cr-k13-id-table">
                     <tr><td style="width:98px;">Kelas/Peminatan</td><td style="width:10px;">:</td><td>${crEscapeHtml(kelasPeminatan)}</td></tr>
-                    <tr><td>Semester</td><td>:</td><td>${crEscapeHtml(semK13)}</td></tr>
-                    <tr><td>Tahun Pelajaran</td><td>:</td><td>${crEscapeHtml(tp)}</td></tr>
+                    <tr><td style="white-space:nowrap;">Semester</td><td>:</td><td>${crEscapeHtml(semK13)}</td></tr>
+                    <tr><td style="white-space:nowrap;">Tahun Pelajaran</td><td>:</td><td>${crEscapeHtml(tp)}</td></tr>
                   </table>
                 </div>
               </div>
@@ -17756,8 +17792,8 @@ let inboxSesiAktifNamaID = "";
               <div class="cr-id-col" style="flex:0.9;">
                 <table class="cr-k13-id-table">
                   <tr><td style="width:98px; white-space:nowrap;">Kelas</td><td style="width:10px;">:</td><td>${crEscapeHtml(s.gKey)}</td></tr>
-                  <tr><td>Semester</td><td>:</td><td>${crEscapeHtml(semSmp)}</td></tr>
-                  <tr><td>Tahun Pelajaran</td><td>:</td><td>${crEscapeHtml(tp)}</td></tr>
+                  <tr><td style="white-space:nowrap;">Semester</td><td>:</td><td>${crEscapeHtml(semSmp)}</td></tr>
+                  <tr><td style="white-space:nowrap;">Tahun Pelajaran</td><td>:</td><td>${crEscapeHtml(tp)}</td></tr>
                 </table>
               </div>
             </div>
@@ -17765,7 +17801,7 @@ let inboxSesiAktifNamaID = "";
             <div class="cr-k13-title">CAPAIAN HASIL BELAJAR</div>
             <div class="cr-k13-sec">A. NILAI HASIL BELAJAR</div>
 
-            <table class="cr-k13-table">
+            <table class="cr-k13-table cr-smp-tall">
               <thead>
                 <tr>
                   <th style="width:26px;">No</th>
@@ -18246,7 +18282,7 @@ let inboxSesiAktifNamaID = "";
               <div class="cr-id-col" style="flex:1;">
                 <table class="cr-k13-id-table">
                   <tr><td style="width:92px;">Kelas</td><td style="width:10px;">:</td><td><b>${crEscapeHtml((klsNum >= 10 && klsNum <= 12) ? `${klsNum} (Putra & Putri)` : s.gKey)}</b></td></tr>
-                  <tr><td>Semester</td><td>:</td><td>${crEscapeHtml(semText)}</td></tr>
+                  <tr><td style="white-space:nowrap;">Semester</td><td>:</td><td>${crEscapeHtml(semText)}</td></tr>
                   <tr><td>Tahun Ajaran</td><td>:</td><td>${crEscapeHtml(tp)}</td></tr>
                 </table>
               </div>
@@ -18415,6 +18451,126 @@ let inboxSesiAktifNamaID = "";
       const container = document.getElementById('cr_sheetContainer');
       if (!crValidasiSemesterDanSiapkanPrint(container)) return;
       setTimeout(() => window.print(), 80);
+    };
+
+    window.bukaModalExportPdfRapor = async function() {
+      const semEl = document.getElementById('cr_semester');
+      const semVal = semEl ? String(semEl.value || '').trim() : '';
+      if (!semVal) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Pilih Semester Dulu',
+          text: 'Silakan pilih Semester (Ganjil atau Genap) terlebih dahulu sebelum Export PDF.'
+        }).then(() => { if (semEl) semEl.focus(); });
+        return;
+      }
+      if (!crAllSantri || crAllSantri.length === 0) {
+        Swal.fire('Data Belum Siap', 'Data santri sedang dimuat atau kosong. Klik Refresh terlebih dahulu.', 'info');
+        return;
+      }
+
+      const semNum = semVal.toLowerCase() === 'genap' ? '2' : '1';
+      const tpRaw = (document.getElementById('cr_tahunAjaran')?.value || '2026/2027').replace(/\//g, '-');
+
+      const { value: formVal } = await Swal.fire({
+        title: 'Export e-Rapor ke PDF (A4)',
+        html: `
+          <div style="text-align:left; font-size:12px;">
+            <label style="display:block; font-weight:700; color:#475569; margin-bottom:4px;">Pilih Kelas Export:</label>
+            <select id="crPdfKelasOpt" class="swal2-input" style="width:100%; margin:0 0 10px 0; font-size:13px; padding:6px 10px; height:auto;">
+              <option value="7L">Kelas 7 Putra</option>
+              <option value="7P">Kelas 7 Putri</option>
+              <option value="8L">Kelas 8 Putra</option>
+              <option value="8P">Kelas 8 Putri</option>
+              <option value="9L">Kelas 9 Putra</option>
+              <option value="9P">Kelas 9 Putri</option>
+              <option value="10">Kelas 10</option>
+              <option value="11">Kelas 11</option>
+              <option value="12">Kelas 12</option>
+            </select>
+
+            <label style="display:block; font-weight:700; color:#475569; margin-bottom:4px;">Lembar yang Disertakan:</label>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; padding:6px 8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px;">
+              <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="crPdfInc1" checked> RAPOR 1</label>
+              <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="crPdfInc2" checked> RAPOR 2</label>
+              <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="crPdfInc3" checked> RAPOR 3A</label>
+              <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="crPdfIncRekap" checked> REKAP</label>
+            </div>
+
+            <div style="font-size:11px; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; border-radius:6px; padding:6px 8px;">
+              Nama file otomatis: <b id="crPdfNamePreview">E-RAPOR_${tpRaw}_SEM.${semNum}_KLS.7L_IZY.pdf</b><br>
+              <span style="color:#475569;">Pada dialog cetak, pilih Destination: <b>Save as PDF</b> (Ukuran A4).</span>
+            </div>
+          </div>
+        `,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: 'Export PDF (A4)',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#e11d48',
+        didOpen: () => {
+          const sel = document.getElementById('crPdfKelasOpt');
+          const prev = document.getElementById('crPdfNamePreview');
+          if (sel && prev) {
+            sel.addEventListener('change', () => {
+              prev.textContent = `E-RAPOR_${tpRaw}_SEM.${semNum}_KLS.${sel.value}_IZY.pdf`;
+            });
+          }
+        },
+        preConfirm: () => {
+          const klsOpt = document.getElementById('crPdfKelasOpt')?.value || '7L';
+          const inc1 = document.getElementById('crPdfInc1')?.checked;
+          const inc2 = document.getElementById('crPdfInc2')?.checked;
+          const inc3 = document.getElementById('crPdfInc3')?.checked;
+          const incRekap = document.getElementById('crPdfIncRekap')?.checked;
+          if (!inc1 && !inc2 && !inc3 && !incRekap) {
+            Swal.showValidationMessage('Pilih minimal satu lembar rapor!');
+            return false;
+          }
+          return { klsOpt, inc1, inc2, inc3, incRekap };
+        }
+      });
+
+      if (!formVal) return;
+
+      const { klsOpt, inc1, inc2, inc3, incRekap } = formVal;
+      const isUpper = (klsOpt === '10' || klsOpt === '11' || klsOpt === '12');
+      const targetSantri = crAllSantri.filter(st => {
+        if (isUpper) return String(st.klsNum) === klsOpt;
+        return st.gKey === klsOpt;
+      }).sort((a, b) => a.nama.localeCompare(b.nama));
+
+      if (targetSantri.length === 0) {
+        return Swal.fire('Data Kosong', `Tidak ditemukan data santri untuk pilihan ${klsOpt}.`, 'warning');
+      }
+
+      const printRoot = document.getElementById('cr_printAreaRoot');
+      if (!printRoot) return;
+
+      let allSheetsHtml = '';
+      targetSantri.forEach(st => {
+        if (inc1) allSheetsHtml += crBuildRaporUmumHtml(st);
+        if (inc2) allSheetsHtml += crBuildRaporPondokHtml(st);
+        if (inc3) allSheetsHtml += crBuildRapor3AHtml(st);
+      });
+      if (incRekap) {
+        allSheetsHtml += crBuildRekapKelasHtml(targetSantri[0]);
+      }
+
+      printRoot.innerHTML = allSheetsHtml;
+      crAutoFitA4(printRoot);
+
+      const fileNameBase = `E-RAPOR_${tpRaw}_SEM.${semNum}_KLS.${klsOpt}_IZY`;
+      const origTitle = document.title;
+      document.title = fileNameBase;
+
+      const restoreTitle = () => {
+        document.title = origTitle;
+        window.removeEventListener('afterprint', restoreTitle);
+      };
+      window.addEventListener('afterprint', restoreTitle);
+
+      setTimeout(() => window.print(), 120);
     };
 
     // ============================================================
@@ -24026,8 +24182,8 @@ Bendahara IZY`;
     cekInputNilai: 'Cek Input Nilai',
     rekapPrestasi: 'Rekap Prestasi Santri',
     rankingKelas: 'Ranking Kelas',
-    rosterMapel: 'Roster Mapel',
-    cetakRapor: 'Cetak Rapor',
+    rosterMapel: 'Mapel KBM',
+    cetakRapor: 'Cetak e-Rapor',
     rekapTahfizh: 'Rekap Tahfizh',
     rekapTasmi: 'Rekap Tasmi',
     capaianTahfizh: 'Capaian Tahfizh',
