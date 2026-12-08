@@ -16785,7 +16785,7 @@ let inboxSesiAktifNamaID = "";
         let mapelVal = (mapelRaw && Object.keys(mapelRaw).length > 0) ? mapelRaw : null;
         if (!mapelVal) {
           try {
-            const resLeg = await fetch("https://nilaikbm-2b05b-default-rtdb.asia-southeast1.firebasedatabase.app/master_mapel.json");
+            const resLeg = await fetch("https://nilai-absensi-kbm-01-default-rtdb.asia-southeast1.firebasedatabase.app/master_mapel.json");
             if (resLeg.ok) mapelVal = await resLeg.json();
           } catch (e) {}
         }
