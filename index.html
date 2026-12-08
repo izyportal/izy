@@ -890,6 +890,47 @@
     font-style: italic;
     margin-left: 10px;
   }
+  .cr-footer-3col {
+    position: absolute;
+    left: 9mm;
+    right: 9mm;
+    bottom: 6mm;
+    display: flex;
+    align-items: stretch;
+    border: 1px solid #000;
+    font-size: 7.6pt;
+    font-family: 'Times New Roman', Times, serif;
+    color: #000;
+    z-index: 2;
+  }
+  .cr-footer-3col .f-left {
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    padding: 3px 8px;
+    border-right: 1px solid #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cr-footer-3col .f-center {
+    flex: 1;
+    text-align: center;
+    padding: 3px 8px;
+    border-right: 1px solid #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cr-footer-3col .f-right {
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    padding: 3px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
   /* RAPOR 2 (Pondok Arab RTL) */
   .cr-r2-sec {
@@ -5591,7 +5632,7 @@
                     </div>
                     <div class="flex items-center gap-1">
                       <label class="text-[10px] font-bold text-slate-500 uppercase">Tanggal:</label>
-                      <input type="text" id="cr_tanggalCetak" value="21 Juni 2026" onchange="renderLembarRapor()" class="w-32 px-2 py-1 text-xs border border-slate-300 rounded bg-white font-semibold outline-none" />
+                      <input type="text" id="cr_tanggalCetak" value="20 Desember 2026" onchange="renderLembarRapor()" class="w-32 px-2 py-1 text-xs border border-slate-300 rounded bg-white font-semibold outline-none" />
                     </div>
                   </div>
                 </div>
@@ -17214,6 +17255,15 @@ let inboxSesiAktifNamaID = "";
         </div>`;
     }
 
+    function crBuildFooter3ColHtml() {
+      return `
+        <div class="cr-footer-3col">
+          <div class="f-left">PPS. IBNUL JAUZY</div>
+          <div class="f-center">Jl Sudama No. 322 Perdamaian, Kecamatan Binjai, Kabupaten Langkat - Sumatera Utara</div>
+          <div class="f-right">NPSN.70025797</div>
+        </div>`;
+    }
+
     function crGetK13DeskripsiCatatan(mapelName, nilai100, semesterStr) {
       const ml = String(mapelName || '').toLowerCase();
       const isGenap = String(semesterStr || '').toLowerCase().includes('genap');
@@ -17358,6 +17408,7 @@ let inboxSesiAktifNamaID = "";
               </tbody>
             </table>
           </div>
+          ${crBuildFooter3ColHtml()}
         </div>`;
     }
 
@@ -17365,7 +17416,7 @@ let inboxSesiAktifNamaID = "";
       const semester = document.getElementById('cr_semester')?.value || '';
       const semesterTampil = semester || '-';
       const tp = '2026/2027';
-      const tgl = document.getElementById('cr_tanggalCetak')?.value || '21 Juni 2026';
+      const tgl = document.getElementById('cr_tanggalCetak')?.value || '20 Desember 2026';
       const klsNum = parseInt(s.klsNum, 10);
       const namaKepsek = (klsNum >= 10 && klsNum <= 12)
         ? "Ust. Rahmat Saleh Siregar, S.Sos."
@@ -17548,8 +17599,7 @@ let inboxSesiAktifNamaID = "";
             <div class="cr-a4-inner">
               <div class="cr-k13-header">
                 <div class="h1">LAPORAN HASIL BELAJAR SISWA</div>
-                <div class="h2">PONDOK PESANTREN IBNUL JAUZY - KEC. BINJAI - KAB. LANGKAT</div>
-                <div class="h3">Jl Sudama No. 322 Perdamaian, Kecamatan Binjai, Kabupaten Langkat - Sumatera Utara</div>
+                <div class="h2">PONDOK PESANTREN IBNUL JAUZY</div>
               </div>
 
               <div class="cr-k13-id-grid">
@@ -17613,57 +17663,15 @@ let inboxSesiAktifNamaID = "";
                 </tbody>
               </table>
 
-              <table class="cr-k13-table" style="margin-top:6px;">
-                <tbody>
-                  <tr style="background:#f8fafc; font-weight:700;">
-                    <td style="width:170px;">Jumlah Nilai</td>
-                    <td style="text-align:center; width:90px;">${r1Sum}</td>
-                    <td style="width:130px;">Rerata Nilai</td>
-                    <td style="text-align:center; width:80px;">${r1Avg}</td>
-                    <td style="width:90px;">Peringkat</td>
-                    <td style="text-align:center;">${r1Rank} dari ${r1TotalSantri} Santri</td>
-                  </tr>
-                </tbody>
-              </table>
-
             </div>
-          </div>
-          ${crBuildDeskripsiKompetensiSheetHtml(s, kelompokList.flatMap(g => g.items.map(it => ({ grp: g.judul, no: it.no, nama: it.nama, nilai: it.nilai }))), false)}`;
+            ${crBuildFooter3ColHtml()}
+          </div>`;
       }
 
-      // RAPOR 1 SMP (Kelas 7 - 9) mengacu Kurikulum K13 (Skala 1-4 + Predikat + Sikap)
+      // RAPOR 1 SMP (Kelas 7 - 9) menggunakan format sama seperti SMA: KKM, Pengetahuan, Keterampilan, Deskripsi + B. NILAI SIKAP
       const semSmp = !semester ? '-' : (semester.toLowerCase() === 'ganjil' ? '1 (Satu)' : '2 (Dua)');
-      const getSmpRawInfo = (keywords) => {
-        const kws = keywords.map(k => k.toLowerCase());
-        for (let idx = 0; idx < s.mapels.length; idx++) {
-          const ml = String(s.mapels[idx] || '').toLowerCase();
-          if (kws.some(kw => ml.includes(kw))) {
-            const clsObj = crClassData[s.gKey];
-            let classHasAny = false;
-            if (clsObj && Array.isArray(clsObj.santriList)) {
-              classHasAny = clsObj.santriList.some(x => (parseFloat(x.sc[idx]) || 0) > 0);
-            }
-            return { found: true, classHasAny, raw: parseFloat(s.sc[idx]) || 0 };
-          }
-        }
-        return { found: false, classHasAny: false, raw: 0 };
-      };
       const konvSmp = (rv, mn, mx) => Math.round(mn + (Math.max(0, Math.min(100, Number(rv) || 0)) / 100) * (mx - mn));
-      const toSkala4 = (n100) => ((Math.max(25, Math.min(100, n100)) / 100) * 4);
-      const predikatK13 = (v4) => {
-        if (v4 >= 3.85) return 'A';
-        if (v4 >= 3.51) return 'A-';
-        if (v4 >= 3.18) return 'B+';
-        if (v4 >= 2.85) return 'B';
-        if (v4 >= 2.51) return 'B-';
-        if (v4 >= 2.18) return 'C+';
-        if (v4 >= 1.85) return 'C';
-        if (v4 >= 1.51) return 'C-';
-        if (v4 >= 1.18) return 'D+';
-        return 'D';
-      };
 
-      const gMap = s.guruMap || {};
       const buildSmpSubjectsFor = (st) => {
         const getRawFor = (keywords) => {
           const kws = keywords.map(k => k.toLowerCase());
@@ -17688,76 +17696,42 @@ let inboxSesiAktifNamaID = "";
         const tikI = getRawFor(['komputer', 'tik', 'informatika']);
 
         return [
-          { grp: 'Kelompok A (Wajib)', no: 1, nama: 'Pendidikan Agama Islam dan Budi Pekerti', guru: 'Ust. Sabta Bukhari Muslim, S.Pd.I.', n100: konvSmp(getRawFor(['aqidah', 'akidah']).raw, 75, 97) },
-          { grp: 'Kelompok A (Wajib)', no: 2, nama: 'Pendidikan Pancasila dan Kewarganegaraan', guru: 'Ust. Rahmat Saleh Siregar, S.Sos.', n100: (pknI.found && pknI.classHasAny) ? konvSmp(pknI.raw, 70, 97) : 80 },
-          { grp: 'Kelompok A (Wajib)', no: 3, nama: 'Bahasa Indonesia', guru: gm.bind || '-', n100: konvSmp(getRawFor(['bahasa indonesia', 'b. indonesia', 'indonesia']).raw, 70, 97) },
-          { grp: 'Kelompok A (Wajib)', no: 4, nama: 'Matematika', guru: gm.mtk || '-', n100: konvSmp(getRawFor(['matematika', 'mtk']).raw, 70, 97) },
-          { grp: 'Kelompok A (Wajib)', no: 5, nama: 'Ilmu Pengetahuan Alam', guru: gm.ipa || '-', n100: (ipaI.found && ipaI.classHasAny) ? konvSmp(ipaI.raw, 70, 97) : 80 },
-          { grp: 'Kelompok A (Wajib)', no: 6, nama: 'Ilmu Pengetahuan Sosial', guru: gm.ips || '-', n100: (ipsI.found && ipsI.classHasAny) ? konvSmp(ipsI.raw, 70, 97) : 80 },
-          { grp: 'Kelompok A (Wajib)', no: 7, nama: 'Bahasa Inggris', guru: gm.bing || '-', n100: konvSmp(getRawFor(['bahasa inggris', 'b. inggris', 'inggris']).raw, 70, 97) },
-          { grp: 'Kelompok B (Wajib)', no: 1, nama: 'Seni Budaya', guru: 'Usth. Naisyakila Ridhani, S.Pd.', n100: 80 },
-          { grp: 'Kelompok B (Wajib)', no: 2, nama: 'Pendidikan Jasmani, Olah Raga, dan Kesehatan', guru: 'Ust. Abdurrahman', n100: 80 },
-          { grp: 'Kelompok B (Wajib)', no: 3, nama: 'Prakarya', guru: 'Ust. Suharman, A.Md.', n100: (pkwI.found && pkwI.classHasAny) ? konvSmp(pkwI.raw, 70, 97) : 80 },
-          { grp: 'Kelompok B (Muatan Lokal)', no: 4, nama: 'TIK', guru: 'Ust. Rahmat Saleh Siregar, S.Sos.', n100: (tikI.found && tikI.classHasAny) ? konvSmp(tikI.raw, 70, 97) : 80 }
+          { grp: 'Kelompok A (Wajib)', no: 1, nama: 'Pendidikan Agama Islam dan Budi Pekerti', guru: 'Ust. Sabta Bukhari Muslim, S.Pd.I.', nilai: konvSmp(getRawFor(['aqidah', 'akidah']).raw, 75, 97) },
+          { grp: 'Kelompok A (Wajib)', no: 2, nama: 'Pendidikan Pancasila dan Kewarganegaraan', guru: 'Ust. Rahmat Saleh Siregar, S.Sos.', nilai: (pknI.found && pknI.classHasAny) ? konvSmp(pknI.raw, 70, 97) : 80 },
+          { grp: 'Kelompok A (Wajib)', no: 3, nama: 'Bahasa Indonesia', guru: gm.bind || '-', nilai: konvSmp(getRawFor(['bahasa indonesia', 'b. indonesia', 'indonesia']).raw, 70, 97) },
+          { grp: 'Kelompok A (Wajib)', no: 4, nama: 'Matematika', guru: gm.mtk || '-', nilai: konvSmp(getRawFor(['matematika', 'mtk']).raw, 70, 97) },
+          { grp: 'Kelompok A (Wajib)', no: 5, nama: 'Ilmu Pengetahuan Alam', guru: gm.ipa || '-', nilai: (ipaI.found && ipaI.classHasAny) ? konvSmp(ipaI.raw, 70, 97) : 80 },
+          { grp: 'Kelompok A (Wajib)', no: 6, nama: 'Ilmu Pengetahuan Sosial', guru: gm.ips || '-', nilai: (ipsI.found && ipsI.classHasAny) ? konvSmp(ipsI.raw, 70, 97) : 80 },
+          { grp: 'Kelompok A (Wajib)', no: 7, nama: 'Bahasa Inggris', guru: gm.bing || '-', nilai: konvSmp(getRawFor(['bahasa inggris', 'b. inggris', 'inggris']).raw, 70, 97) },
+          { grp: 'Kelompok B (Wajib)', no: 1, nama: 'Seni Budaya', guru: 'Usth. Naisyakila Ridhani, S.Pd.', nilai: 80 },
+          { grp: 'Kelompok B (Wajib)', no: 2, nama: 'Pendidikan Jasmani, Olah Raga, dan Kesehatan', guru: 'Ust. Abdurrahman', nilai: 80 },
+          { grp: 'Kelompok B (Wajib)', no: 3, nama: 'Prakarya', guru: 'Ust. Suharman, A.Md.', nilai: (pkwI.found && pkwI.classHasAny) ? konvSmp(pkwI.raw, 70, 97) : 80 },
+          { grp: 'Kelompok B (Muatan Lokal)', no: 4, nama: 'TIK', guru: 'Ust. Rahmat Saleh Siregar, S.Sos.', nilai: (tikI.found && tikI.classHasAny) ? konvSmp(tikI.raw, 70, 97) : 80 }
         ];
       };
 
       const smpSubjects = buildSmpSubjectsFor(s);
-      const clsPoolSmp = (crClassData[s.gKey] && Array.isArray(crClassData[s.gKey].santriList) && crClassData[s.gKey].santriList.length > 0)
-        ? crClassData[s.gKey].santriList
-        : [s];
-      const smpRankList = clsPoolSmp.map(st => {
-        const tot = buildSmpSubjectsFor(st).reduce((acc, item) => acc + item.n100, 0);
-        return { id: st.id, tot };
-      }).sort((a, b) => b.tot - a.tot);
-      const smpSum = smpSubjects.reduce((acc, item) => acc + item.n100, 0);
-      const smpAvg = (smpSum / (smpSubjects.length || 1)).toFixed(2);
-      const smpRankIdx = smpRankList.findIndex(x => x.id === s.id);
-      const smpRank = smpRankIdx >= 0 ? smpRankIdx + 1 : 1;
-
-      const totalRowsForAntarMapel = smpSubjects.length + 3; // 11 mapel + 3 group header rows
-      const antarMapelText = "Peserta didik sudah menunjukkan kesungguhannya dalam mengamalkan ajaran agamanya dengan sangat baik. Sudah menunjukkan sikap santun, kerjasama, gotong royong, cinta damai, ramah lingkungan, jujur, percaya diri, serta peduli terhadap sesama.";
-
-      let smpBodyHtml = '';
-      let currentGrp = '';
-      let antarRendered = false;
       const groupsOrder = ['Kelompok A (Wajib)', 'Kelompok B (Wajib)', 'Kelompok B (Muatan Lokal)'];
-
+      let smpRowsHtml = '';
       groupsOrder.forEach(grpName => {
         const items = smpSubjects.filter(x => x.grp === grpName);
-        if (grpName === 'Kelompok A (Wajib)') {
-          smpBodyHtml += `
-            <tr class="cr-k13-grp">
-              <td colspan="2">${crEscapeHtml(grpName)}</td>
-              <td style="text-align:center;">1 - 4</td>
-              <td></td>
-              <td style="text-align:center;">1 - 4</td>
-              <td></td>
-              <td style="text-align:center; font-size:7.5pt;">SB/B/C/K</td>
-              <td rowspan="${totalRowsForAntarMapel}" style="vertical-align:top; text-align:left; font-weight:400; font-size:8pt; line-height:1.25; background:#ffffff !important; padding:5px 6px; width:128px;">
-                ${crEscapeHtml(antarMapelText)}
-              </td>
-            </tr>`;
-          antarRendered = true;
-        } else {
-          smpBodyHtml += `<tr class="cr-k13-grp"><td colspan="7">${crEscapeHtml(grpName)}</td></tr>`;
-        }
+        smpRowsHtml += `<tr class="cr-k13-grp"><td colspan="6">${crEscapeHtml(grpName)}</td></tr>`;
         items.forEach(item => {
-          const ki3 = toSkala4(item.n100);
-          const ki4 = toSkala4(Math.max(25, item.n100 - 1));
-          const sikapHuruf = ki3 >= 3.51 ? 'SB' : 'B';
-          smpBodyHtml += `
+          const pengetahuan = Math.round(Number(item.nilai) || 0);
+          const keterampilan = Math.max(0, pengetahuan - 1);
+          const ket = pengetahuan >= 70 ? "Tuntas" : "Belum Tuntas";
+          const ketStyle = pengetahuan < 70 ? 'color:#b91c1c; font-weight:600;' : '';
+          smpRowsHtml += `
             <tr>
-              <td style="text-align:center; width:26px;">${item.no}.</td>
+              <td style="text-align:center; width:26px;">${item.no}</td>
               <td style="text-align:left;">
                 <div class="cr-k13-mapel">${crEscapeHtml(item.nama)}</div>
-                <div class="cr-k13-guru">Nama Guru : <span>${crEscapeHtml(item.guru)}</span></div>
+                <div class="cr-k13-guru">Guru:<span>${crEscapeHtml(item.guru)}</span></div>
               </td>
-              <td style="text-align:center; width:44px;">${ki3.toFixed(2)}</td>
-              <td style="text-align:center; width:44px;">${predikatK13(ki3)}</td>
-              <td style="text-align:center; width:44px;">${ki4.toFixed(2)}</td>
-              <td style="text-align:center; width:44px;">${predikatK13(ki4)}</td>
-              <td style="text-align:center; width:48px;">${sikapHuruf}</td>
+              <td style="text-align:center; width:40px;">70</td>
+              <td style="text-align:center; width:74px;">${pengetahuan}</td>
+              <td style="text-align:center; width:74px;">${keterampilan}</td>
+              <td style="text-align:center; width:96px; ${ketStyle}">${ket}</td>
             </tr>`;
         });
       });
@@ -17768,66 +17742,72 @@ let inboxSesiAktifNamaID = "";
           <div class="cr-a4-inner">
             <div class="cr-k13-header">
               <div class="h1">LAPORAN HASIL BELAJAR SISWA</div>
-              <div class="h2">PONDOK PESANTREN IBNUL JAUZY - KEC. BINJAI - KAB. LANGKAT</div>
-              <div class="h3">Jl Sudama No. 322 Perdamaian, Kecamatan Binjai, Kabupaten Langkat - Sumatera Utara</div>
+              <div class="h2">PONDOK PESANTREN IBNUL JAUZY</div>
             </div>
 
             <div class="cr-k13-id-grid">
               <div class="cr-id-col" style="flex:1.25;">
                 <table class="cr-k13-id-table">
-                  <tr><td style="width:118px;">Nama Peserta Didik</td><td style="width:10px;">:</td><td><b>${crEscapeHtml(s.nama)}</b></td></tr>
+                  <tr><td style="width:128px; white-space:nowrap;">Nama Peserta Didik</td><td style="width:10px;">:</td><td><b>${crEscapeHtml(s.nama)}</b></td></tr>
                   <tr><td>NIS</td><td>:</td><td>${crEscapeHtml(s.nis)}</td></tr>
                   <tr><td>NISN</td><td>:</td><td>${crEscapeHtml(s.nisn)}</td></tr>
                 </table>
               </div>
-              <div class="cr-id-col" style="flex:0.85;">
+              <div class="cr-id-col" style="flex:0.9;">
                 <table class="cr-k13-id-table">
-                  <tr><td style="width:94px;">Kelas</td><td style="width:10px;">:</td><td>${crEscapeHtml(s.gKey)}</td></tr>
+                  <tr><td style="width:98px; white-space:nowrap;">Kelas</td><td style="width:10px;">:</td><td>${crEscapeHtml(s.gKey)}</td></tr>
                   <tr><td>Semester</td><td>:</td><td>${crEscapeHtml(semSmp)}</td></tr>
                   <tr><td>Tahun Pelajaran</td><td>:</td><td>${crEscapeHtml(tp)}</td></tr>
                 </table>
               </div>
             </div>
 
-            <div class="cr-k13-title">CAPAIAN KOMPETENSI</div>
+            <div class="cr-k13-title">CAPAIAN HASIL BELAJAR</div>
+            <div class="cr-k13-sec">A. NILAI HASIL BELAJAR</div>
 
             <table class="cr-k13-table">
               <thead>
                 <tr>
-                  <th colspan="2" rowspan="2">MATA PELAJARAN</th>
-                  <th colspan="2">Pengetahuan<br>(KI-3)</th>
-                  <th colspan="2">Keterampilan<br>(KI-4)</th>
-                  <th colspan="2">Sikap Spiritual dan Sosial<br>(KI-1 dan KI-2)</th>
-                </tr>
-                <tr>
-                  <th style="width:44px;">Angka</th>
-                  <th style="width:44px;">Predikat</th>
-                  <th style="width:44px;">Angka</th>
-                  <th style="width:44px;">Predikat</th>
-                  <th style="width:48px;">Dlm Mapel</th>
-                  <th style="width:128px;">Antar Mapel</th>
+                  <th style="width:26px;">No</th>
+                  <th>Mata Pelajaran</th>
+                  <th style="width:40px;">KKM</th>
+                  <th style="width:74px;">Pengetahuan</th>
+                  <th style="width:74px;">Keterampilan</th>
+                  <th style="width:96px;">Deskripsi</th>
                 </tr>
               </thead>
               <tbody>
-                ${smpBodyHtml}
+                ${smpRowsHtml}
               </tbody>
             </table>
 
-            <table class="cr-k13-table" style="margin-top:8px;">
+            <div class="cr-k13-sec" style="margin-top:6px;">B. NILAI SIKAP</div>
+            <table class="cr-k13-table">
+              <thead>
+                <tr>
+                  <th colspan="2" style="width:110px;">Sikap</th>
+                  <th style="width:62px;">Predikat</th>
+                  <th>Deskripsi</th>
+                </tr>
+              </thead>
               <tbody>
-                <tr style="background:#f8fafc; font-weight:700;">
-                  <td style="width:140px;">Jumlah Nilai</td>
-                  <td style="text-align:center; width:80px;">${smpSum}</td>
-                  <td style="width:120px;">Rerata Nilai</td>
-                  <td style="text-align:center; width:80px;">${smpAvg}</td>
-                  <td style="width:90px;">Peringkat</td>
-                  <td style="text-align:center;">${smpRank} dari ${smpRankList.length} Santri</td>
+                <tr>
+                  <td style="text-align:center; width:26px;">1</td>
+                  <td style="width:84px;">Spritual</td>
+                  <td style="text-align:center; font-weight:600;">B</td>
+                  <td>Selalu bersyukur dan senantiasa memelihara hubungan baik dengan seluruh umat</td>
+                </tr>
+                <tr>
+                  <td style="text-align:center;">2</td>
+                  <td>Sosial</td>
+                  <td style="text-align:center; font-weight:600;">B</td>
+                  <td>Selalu berusaha menunjukkan sikap baik terhadap sesama manusia</td>
                 </tr>
               </tbody>
             </table>
           </div>
-        </div>
-        ${crBuildDeskripsiKompetensiSheetHtml(s, smpSubjects.map(it => ({ grp: it.grp, no: it.no, nama: it.nama, nilai: it.n100 })), true)}`;
+          ${crBuildFooter3ColHtml()}
+        </div>`;
     }
 
     function crNumberToArabicWords(num) {
@@ -17992,29 +17972,15 @@ let inboxSesiAktifNamaID = "";
                   <td colspan="6">Bagian 2 (Nilai Ujian Lisan)</td>
                 </tr>
                 ${renderRows(lisanRows)}
-                <tr class="cr-r2-summary-row">
-                  <td colspan="3" style="direction:ltr; text-align:left; font-family:'Times New Roman', serif;">Jumlah Nilai Pondok</td>
-                  <td style="text-align:center;">${crToArabicNum(rankInfo.sumPondok)}</td>
-                  <td colspan="2" style="text-align:center; font-family:'Times New Roman', serif;">${rankInfo.sumPondok}</td>
-                </tr>
-                <tr class="cr-r2-summary-row">
-                  <td colspan="3" style="direction:ltr; text-align:left; font-family:'Times New Roman', serif;">Rerata Nilai Pondok</td>
-                  <td style="text-align:center;">${crToArabicNum(rankInfo.rerataPondok)}</td>
-                  <td colspan="2" style="text-align:center; font-family:'Times New Roman', serif;">${rankInfo.rerataPondok}</td>
-                </tr>
-                <tr class="cr-r2-summary-row">
-                  <td colspan="3" style="direction:ltr; text-align:left; font-family:'Times New Roman', serif;">Peringkat</td>
-                  <td style="text-align:center;">${crToArabicNum(rankInfo.rankPondok)}</td>
-                  <td colspan="2" style="text-align:center; font-family:'Times New Roman', serif;">Peringkat ${rankInfo.rankPondok} dari ${rankInfo.totalSantri} Santri</td>
-                </tr>
               </tbody>
             </table>
           </div>
+          ${crBuildFooter3ColHtml()}
         </div>`;
     }
 
     function crBuildRapor3AHtml(s) {
-      const tgl = document.getElementById('cr_tanggalCetak')?.value || '21 Juni 2026';
+      const tgl = document.getElementById('cr_tanggalCetak')?.value || '20 Desember 2026';
       const predikatHuruf = (v) => v >= 90 ? 'A' : (v >= 75 ? 'B' : (v >= 60 ? 'C' : 'D'));
 
       const pd = s.pengembanganDiri || {};
@@ -18169,6 +18135,7 @@ let inboxSesiAktifNamaID = "";
               </div>
             </div>
           </div>
+          ${crBuildFooter3ColHtml()}
         </div>`;
     }
 
@@ -18236,7 +18203,7 @@ let inboxSesiAktifNamaID = "";
       const semester = document.getElementById('cr_semester')?.value || '';
       const semText = !semester ? '-' : (semester.toLowerCase() === 'ganjil' ? '1 (Satu)' : '2 (Dua)');
       const tp = '2026/2027';
-      const tgl = document.getElementById('cr_tanggalCetak')?.value || '21 Juni 2026';
+      const tgl = document.getElementById('cr_tanggalCetak')?.value || '20 Desember 2026';
       const klsNum = parseInt(s.klsNum, 10);
       const program = (klsNum >= 10 && klsNum <= 12) ? 'MIPA' : 'Reguler';
 
