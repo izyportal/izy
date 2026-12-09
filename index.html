@@ -40,6 +40,12 @@
     const dbKontrol = fbAppKontrol.database();
     let kontrolListenerAttached = false;
     let _rowsKontrol = [];
+    let _kontrolAllDatesLoaded = false;
+    let _kontrolRefreshTimer = null;
+    let _kontrolIsFetching = false;
+    function getTodayTanggalUjian() {
+      return new Date().toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta' });
+    }
     function ambilWaktu(str) {
       if (!str) return '-';
       var m = String(str).match(/\d{1,2}[\.:]\d{2}([\.:]\d{2})?/);
@@ -102,62 +108,110 @@
       if (kat) rows = rows.filter(function(r){ return String(r.kategori || '').toUpperCase() === kat.toUpperCase(); });
       if (cari) rows = rows.filter(function(r){ return String(r.nama || '').toLowerCase().indexOf(cari) !== -1; });
       if (mapel) rows = rows.filter(function(r){ return (r.mapel || '-') === mapel; });
-      if (tgl) rows = rows.filter(function(r){ return (r.tanggal || '-') === tgl; });
+      if (tgl === '__TODAY__') { const td = getTodayTanggalUjian(); rows = rows.filter(function(r){ return (r.tanggal || '-') === td; }); }
+      else if (tgl) rows = rows.filter(function(r){ return (r.tanggal || '-') === tgl; });
       if (kls) rows = rows.filter(function(r){ return (r.kelas || '-') === kls; });
       if (gru) rows = rows.filter(function(r){ return (r.guru || '-') === gru; });
       renderTbodyKontrol(rows);
     }
+    function populateKontrolDropdowns(rowsList) {
+      const sel = document.getElementById('filterMapelKontrol');
+      if (sel) {
+        const mapels = [];
+        rowsList.forEach(function(r){ const mp = r.mapel || '-'; if (mapels.indexOf(mp) === -1) mapels.push(mp); });
+        mapels.sort();
+        const cur = sel.value;
+        sel.innerHTML = '<option value="">Semua Mapel</option>' + mapels.map(function(mp){ return '<option value="' + mp + '">' + mp + '</option>'; }).join('');
+        sel.value = cur;
+      }
+      const selT = document.getElementById('filterTanggalKontrol');
+      if (selT) {
+        const td = getTodayTanggalUjian();
+        const tgls = [];
+        rowsList.forEach(function(r){ const t = r.tanggal || '-'; if (t !== '-' && t !== td && tgls.indexOf(t) === -1) tgls.push(t); });
+        tgls.sort();
+        const curT = selT.value || '__TODAY__';
+        selT.innerHTML = '<option value="__TODAY__">Hari Ini (' + td + ')</option><option value="">Semua Tanggal (Arsip)</option>'
+          + tgls.map(function(t){ return '<option value="' + t + '">' + t + '</option>'; }).join('');
+        selT.value = curT;
+      }
+      const selK = document.getElementById('filterKelasKontrol');
+      if (selK) {
+        const klss = [];
+        rowsList.forEach(function(r){ const k = r.kelas || '-'; if (klss.indexOf(k) === -1) klss.push(k); });
+        klss.sort();
+        const curK = selK.value;
+        selK.innerHTML = '<option value="">Semua Kelas</option>' + klss.map(function(k){ return '<option value="' + k + '">' + k + '</option>'; }).join('');
+        selK.value = curK;
+      }
+      const selG = document.getElementById('filterGuruKontrol');
+      if (selG) {
+        const grus = [];
+        rowsList.forEach(function(r){ const g = r.guru || '-'; if (grus.indexOf(g) === -1 && g !== '-') grus.push(g); });
+        grus.sort();
+        const curG = selG.value;
+        selG.innerHTML = '<option value="">Semua Guru</option>' + grus.map(function(g){ return '<option value="' + g + '">' + g + '</option>'; }).join('');
+        selG.value = curG;
+      }
+    }
+
+    async function fetchKontrolUjianOnce(forceAllDates) {
+      if (_kontrolIsFetching) return;
+      _kontrolIsFetching = true;
+      const btnRef = document.getElementById('btnRefreshKontrolUjian');
+      if (btnRef) btnRef.classList.add('opacity-60');
+      try {
+        const selT = document.getElementById('filterTanggalKontrol');
+        const wantAll = !!forceAllDates || (selT && selT.value === '');
+        const todayStr = getTodayTanggalUjian();
+        const queryRef = wantAll
+          ? dbKontrol.ref('hasil_ujian')
+          : dbKontrol.ref('hasil_ujian').orderByChild('tanggal').equalTo(todayStr);
+        const snap = await queryRef.once('value');
+        const data = snap.val() || {};
+        _rowsKontrol = Object.values(data).sort(function(a,b){ return (a.waktu_mulai || a.waktu || '') < (b.waktu_mulai || b.waktu || '') ? -1 : 1; });
+        if (wantAll) _kontrolAllDatesLoaded = true;
+        populateKontrolDropdowns(_rowsKontrol);
+        terapkanFilter();
+      } catch (err) {
+        console.error('fetchKontrolUjianOnce error:', err);
+      } finally {
+        _kontrolIsFetching = false;
+        if (btnRef) btnRef.classList.remove('opacity-60');
+      }
+    }
+
     function renderKontrolUjian() {
       if (!kontrolListenerAttached) {
         kontrolListenerAttached = true;
-        dbKontrol.ref('hasil_ujian').on('value', function(snap) {
-          const data = snap.val() || {};
-          _rowsKontrol = Object.values(data).sort(function(a,b){ return (a.waktu_mulai || a.waktu || '') < (b.waktu_mulai || b.waktu || '') ? -1 : 1; });
-          // isi dropdown mapel (unik)
-          const sel = document.getElementById('filterMapelKontrol');
-          if (sel) {
-            const mapels = [];
-            Object.values(data).forEach(function(r){ const mp = r.mapel || '-'; if (mapels.indexOf(mp) === -1) mapels.push(mp); });
-            mapels.sort();
-            const cur = sel.value;
-            sel.innerHTML = '<option value="">Semua Mapel</option>' + mapels.map(function(mp){ return '<option value="' + mp + '">' + mp + '</option>'; }).join('');
-            sel.value = cur;
-            const selT = document.getElementById('filterTanggalKontrol');
-            if (selT) {
-              const tgls = [];
-              Object.values(data).forEach(function(r){ const t = r.tanggal || '-'; if (tgls.indexOf(t) === -1) tgls.push(t); });
-              tgls.sort();
-              const curT = selT.value;
-              selT.innerHTML = '<option value="">Semua Tanggal</option>' + tgls.map(function(t){ return '<option value="' + t + '">' + t + '</option>'; }).join('');
-              selT.value = curT;
+        fetchKontrolUjianOnce(false);
+        if (!_kontrolRefreshTimer) {
+          _kontrolRefreshTimer = setInterval(function() {
+            const panel = document.getElementById('panelKontrolUjian');
+            if (panel && !panel.classList.contains('hidden') && !document.hidden) {
+              fetchKontrolUjianOnce(_kontrolAllDatesLoaded);
             }
-            const selK = document.getElementById('filterKelasKontrol');
-            if (selK) {
-              const klss = [];
-              Object.values(data).forEach(function(r){ const k = r.kelas || '-'; if (klss.indexOf(k) === -1) klss.push(k); });
-              klss.sort();
-              const curK = selK.value;
-              selK.innerHTML = '<option value="">Semua Kelas</option>' + klss.map(function(k){ return '<option value="' + k + '">' + k + '</option>'; }).join('');
-              selK.value = curK;
-            }
-            const selG = document.getElementById('filterGuruKontrol');
-            if (selG) {
-              const grus = [];
-              Object.values(data).forEach(function(r){ const g = r.guru || '-'; if (grus.indexOf(g) === -1 && g !== '-') grus.push(g); });
-              grus.sort();
-              const curG = selG.value;
-              selG.innerHTML = '<option value="">Semua Guru</option>' + grus.map(function(g){ return '<option value="' + g + '">' + g + '</option>'; }).join('');
-              selG.value = curG;
-            }
-          }
-          terapkanFilter();
-        });
+          }, 30000);
+        }
       } else {
-        terapkanFilter();
+        fetchKontrolUjianOnce(_kontrolAllDatesLoaded);
       }
     }
+
+    function refreshKontrolUjianManual() {
+      fetchKontrolUjianOnce(_kontrolAllDatesLoaded);
+    }
+
     document.addEventListener('change', function(e){
-      if (e.target && (e.target.id === 'filterKategoriKontrol' || e.target.id === 'filterMapelKontrol' || e.target.id === 'filterTanggalKontrol' || e.target.id === 'filterKelasKontrol' || e.target.id === 'filterGuruKontrol')) terapkanFilter();
+      if (e.target && e.target.id === 'filterTanggalKontrol') {
+        if (e.target.value === '' && !_kontrolAllDatesLoaded) {
+          fetchKontrolUjianOnce(true);
+          return;
+        }
+        terapkanFilter();
+        return;
+      }
+      if (e.target && (e.target.id === 'filterKategoriKontrol' || e.target.id === 'filterMapelKontrol' || e.target.id === 'filterKelasKontrol' || e.target.id === 'filterGuruKontrol')) terapkanFilter();
       if (e.target && (e.target.id === 'dlHasilMapel' || e.target.id === 'dlHasilTanggal' || e.target.id === 'dlHasilKelas' || e.target.id === 'dlHasilGuru' || e.target.id === 'dlHasilKategori')) updateInfoDownloadHasilUjian();
     });
     document.addEventListener('input', function(e){ if (e.target && e.target.id === 'searchNamaKontrol') terapkanFilter(); });
@@ -240,22 +294,14 @@
       if (btnEl) btnEl.disabled = (rows.length === 0);
     }
 
-    function bukaModalDownloadHasilUjian() {
+    async function bukaModalDownloadHasilUjian() {
       const modal = document.getElementById('modalDownloadHasilUjian');
       if (!modal) return;
       modal.classList.remove('hidden');
-      if (!kontrolListenerAttached) {
-        renderKontrolUjian();
+      if (!_kontrolAllDatesLoaded) {
+        await fetchKontrolUjianOnce(true);
       }
-      if (_rowsKontrol.length === 0) {
-        dbKontrol.ref('hasil_ujian').once('value').then(function(snap){
-          const data = snap.val() || {};
-          _rowsKontrol = Object.values(data).sort(function(a,b){ return (a.waktu_mulai || a.waktu || '') < (b.waktu_mulai || b.waktu || '') ? -1 : 1; });
-          isiDropdownModalDownloadHasilUjian();
-        });
-      } else {
-        isiDropdownModalDownloadHasilUjian();
-      }
+      isiDropdownModalDownloadHasilUjian();
     }
 
     function tutupModalDownloadHasilUjian() {
@@ -1598,7 +1644,7 @@
             </span>
           </div>
         </button>
-        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE : 08.12.2026</p>
+        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE : 09.12.2026</p>
       </div>
     </aside>
 
@@ -1861,7 +1907,8 @@
                     <option value="">Semua Mapel</option>
                   </select>
                   <select id="filterTanggalKontrol" class="text-[10px] font-bold text-sky-900 bg-white/90 border border-white/40 rounded-lg px-2 py-1 outline-none cursor-pointer">
-                    <option value="">Semua Tanggal</option>
+                    <option value="__TODAY__">Hari Ini</option>
+                    <option value="">Semua Tanggal (Arsip)</option>
                   </select>
                   <select id="filterKelasKontrol" class="text-[10px] font-bold text-sky-900 bg-white/90 border border-white/40 rounded-lg px-2 py-1 outline-none cursor-pointer">
                     <option value="">Semua Kelas</option>
@@ -1869,10 +1916,16 @@
                   <select id="filterGuruKontrol" class="text-[10px] font-bold text-sky-900 bg-white/90 border border-white/40 rounded-lg px-2 py-1 outline-none cursor-pointer max-w-[180px] truncate">
                     <option value="">Semua Guru</option>
                   </select>
-                  <button type="button" onclick="bukaModalDownloadHasilUjian()" class="ml-auto inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 hover:bg-amber-500 text-slate-900 px-3 py-1 rounded-lg shadow-sm transition cursor-pointer shrink-0">
-                    <i class="fa-solid fa-download"></i>
-                    <span>DOWNLOAD</span>
-                  </button>
+                  <div class="ml-auto flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="btnRefreshKontrolUjian" onclick="refreshKontrolUjianManual()" class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider bg-white/20 hover:bg-white text-white hover:text-sky-900 border border-white/30 px-2.5 py-1 rounded-lg shadow-sm transition cursor-pointer">
+                      <i class="fa-solid fa-arrows-rotate"></i>
+                      <span>REFRESH</span>
+                    </button>
+                    <button type="button" onclick="bukaModalDownloadHasilUjian()" class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 hover:bg-amber-500 text-slate-900 px-3 py-1 rounded-lg shadow-sm transition cursor-pointer">
+                      <i class="fa-solid fa-download"></i>
+                      <span>DOWNLOAD</span>
+                    </button>
+                  </div>
                 </div>
               </div>
               <div class="overflow-x-auto">
@@ -1898,7 +1951,7 @@
               <div class="px-5 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center gap-5 text-[10px] font-semibold text-slate-600">
                 <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-orange-500"></i> Selesai semua soal</span>
                 <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-slate-400"></i> Belum selesai</span>
-                <span class="ml-auto text-slate-400">Data ter-update otomatis secara live</span>
+                <span class="ml-auto text-slate-400">Hemat kuota: auto-refresh 30 detik saat halaman ini dibuka</span>
               </div>
             </div>
 
@@ -3259,9 +3312,9 @@
 
               <div class="p-4 md:p-5">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 mb-4 w-full">
-                  <select id="rkTpDisplay" disabled title="Tahun Pelajaran aktif" class="p-2 text-xs border border-teal-200 rounded-md bg-teal-50 text-teal-800 font-bold outline-none cursor-not-allowed shadow-sm"></select>
-                  <select id="rkSemDisplay" disabled title="Semester aktif" class="p-2 text-xs border border-teal-200 rounded-md bg-teal-50 text-teal-800 font-bold outline-none cursor-not-allowed shadow-sm"></select>
-                  <select id="rkBulanDisplay" disabled title="Bulan aktif" class="p-2 text-xs border border-teal-200 rounded-md bg-teal-50 text-teal-800 font-bold outline-none cursor-not-allowed shadow-sm"></select>
+                  <select id="rkTpDisplay" title="Tahun Pelajaran" class="p-2 text-xs border border-teal-200 rounded-md bg-teal-50 text-teal-800 font-bold outline-none focus:ring-1 focus:ring-teal-600 cursor-pointer shadow-sm"></select>
+                  <select id="rkSemDisplay" title="Semester" class="p-2 text-xs border border-teal-200 rounded-md bg-teal-50 text-teal-800 font-bold outline-none focus:ring-1 focus:ring-teal-600 cursor-pointer shadow-sm"></select>
+                  <select id="rkBulanDisplay" title="Bulan" class="p-2 text-xs border border-teal-200 rounded-md bg-teal-50 text-teal-800 font-bold outline-none focus:ring-1 focus:ring-teal-600 cursor-pointer shadow-sm"></select>
                   <select id="filterMapel" class="p-2 text-xs border border-slate-300 rounded-md bg-slate-50 text-slate-700 font-bold outline-none focus:ring-1 focus:ring-teal-600 shadow-sm">
                     <option value="">Semua Mapel</option>
                   </select>
@@ -3698,7 +3751,6 @@
                 <div class="cj-filters">
                   <select id="cj_tpSelect">
                     <option value="2026/2027">TP.2026/2027</option>
-                    <option value="2027/2028">TP.2027/2028</option>
                   </select>
                   <select id="cj_semesterSelect">
                     <option value="Ganjil">Ganjil</option>
@@ -11389,23 +11441,121 @@
     function rkCurrentPeriode() {
       const n = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
       const y = n.getFullYear(), mo = n.getMonth() + 1;
-      if (mo >= 7) return { tp: `TP.${y}/${y + 1}`, semester: "Ganjil", bulan: `${RK_BULAN_NAMA[mo - 1]} ${y}` };
-      return { tp: `TP.${y - 1}/${y}`, semester: "Genap", bulan: `${RK_BULAN_NAMA[mo - 1]} ${y}` };
+      const bulanKey = `${y}-${String(mo).padStart(2, "0")}`;
+      if (mo >= 7) return { tpVal: `${y}/${y + 1}`, tp: `TP.${y}/${y + 1}`, semester: "Ganjil", bulanKey, bulan: `${RK_BULAN_NAMA[mo - 1]} ${y}` };
+      return { tpVal: `${y - 1}/${y}`, tp: `TP.${y - 1}/${y}`, semester: "Genap", bulanKey, bulan: `${RK_BULAN_NAMA[mo - 1]} ${y}` };
     }
+    function rkBulanList(tpVal, sem) {
+      const startYear = parseInt(String(tpVal).split("/")[0], 10) || 2026;
+      const list = [];
+      if (sem === "Genap") {
+        for (let m = 1; m <= 6; m++) list.push(`${startYear + 1}-${String(m).padStart(2, "0")}`);
+      } else {
+        for (let m = 7; m <= 12; m++) list.push(`${startYear}-${String(m).padStart(2, "0")}`);
+      }
+      return list;
+    }
+    function rkFormatBulanLabel(bulanKey) {
+      const parts = String(bulanKey || "").split("-");
+      if (parts.length !== 2) return bulanKey;
+      const mm = parseInt(parts[1], 10);
+      return `${RK_BULAN_NAMA[mm - 1] || parts[1]} ${parts[0]}`;
+    }
+    function rkRebuildBulanOptions(tpVal, semVal, targetBulanKey) {
+      const bulEl = document.getElementById("rkBulanDisplay");
+      if (!bulEl) return;
+      const months = rkBulanList(tpVal, semVal);
+      const activeKey = rkCurrentPeriode().bulanKey;
+      bulEl.innerHTML = months.map(k => `<option value="${k}">${rkFormatBulanLabel(k)}</option>`).join("");
+      if (targetBulanKey && months.includes(targetBulanKey)) bulEl.value = targetBulanKey;
+      else if (months.includes(activeKey)) bulEl.value = activeKey;
+      else if (months.length > 0) bulEl.value = months[0];
+    }
+    let rkLastValidState = null;
     function renderRekapPeriodeDisplay() {
       const p = rkCurrentPeriode();
       const tpEl = document.getElementById("rkTpDisplay");
       const semEl = document.getElementById("rkSemDisplay");
       const bulEl = document.getElementById("rkBulanDisplay");
-      if (tpEl) tpEl.innerHTML = `<option>${p.tp}</option>`;
-      if (semEl) semEl.innerHTML = `<option>${p.semester}</option>`;
-      if (bulEl) bulEl.innerHTML = `<option>${p.bulan}</option>`;
+      if (tpEl) {
+        const tpOptions = ["2026/2027"];
+        if (!tpOptions.includes(p.tpVal)) tpOptions.unshift(p.tpVal);
+        tpEl.innerHTML = tpOptions.map(v => `<option value="${v}">TP.${v}</option>`).join("");
+        tpEl.value = p.tpVal;
+      }
+      if (semEl) {
+        semEl.innerHTML = '<option value="Ganjil">Ganjil</option><option value="Genap">Genap</option>';
+        semEl.value = p.semester;
+      }
+      rkRebuildBulanOptions(tpEl ? tpEl.value : p.tpVal, semEl ? semEl.value : p.semester, p.bulanKey);
+      rkLastValidState = {
+        tp: tpEl ? tpEl.value : p.tpVal,
+        sem: semEl ? semEl.value : p.semester,
+        bulan: bulEl ? bulEl.value : p.bulanKey
+      };
     }
     renderRekapPeriodeDisplay();
 
+    (function bindRekapPeriodeHandlers() {
+      const tpEl = document.getElementById("rkTpDisplay");
+      const semEl = document.getElementById("rkSemDisplay");
+      const bulEl = document.getElementById("rkBulanDisplay");
+      if (!tpEl || !semEl || !bulEl) return;
+
+      async function handleTpOrSemChange() {
+        const activeKey = rkCurrentPeriode().bulanKey;
+        const newTp = tpEl.value;
+        const newSem = semEl.value;
+        const months = rkBulanList(newTp, newSem);
+        const candidateBulan = months.includes(activeKey) ? activeKey : (months[0] || activeKey);
+        if (candidateBulan < activeKey) {
+          const ok = typeof window.verifikasiPasswordStafBulanLalu === "function"
+            ? await window.verifikasiPasswordStafBulanLalu(rkFormatBulanLabel(candidateBulan))
+            : false;
+          if (!ok) {
+            tpEl.value = rkLastValidState.tp;
+            semEl.value = rkLastValidState.sem;
+            rkRebuildBulanOptions(rkLastValidState.tp, rkLastValidState.sem, rkLastValidState.bulan);
+            return;
+          }
+        }
+        rkRebuildBulanOptions(newTp, newSem, candidateBulan);
+        rkLastValidState = { tp: newTp, sem: newSem, bulan: bulEl.value };
+        rekapItemsShown = 10;
+        if (typeof window.loadRekapJurnalViaProxy === "function") {
+          await window.loadRekapJurnalViaProxy(bulEl.value, true);
+        }
+      }
+
+      tpEl.addEventListener("change", handleTpOrSemChange);
+      semEl.addEventListener("change", handleTpOrSemChange);
+      bulEl.addEventListener("change", async () => {
+        const activeKey = rkCurrentPeriode().bulanKey;
+        const targetBulan = bulEl.value;
+        if (targetBulan < activeKey) {
+          const ok = typeof window.verifikasiPasswordStafBulanLalu === "function"
+            ? await window.verifikasiPasswordStafBulanLalu(rkFormatBulanLabel(targetBulan))
+            : false;
+          if (!ok) {
+            bulEl.value = rkLastValidState.bulan;
+            return;
+          }
+        }
+        rkLastValidState = { tp: tpEl.value, sem: semEl.value, bulan: targetBulan };
+        rekapItemsShown = 10;
+        if (typeof window.loadRekapJurnalViaProxy === "function") {
+          await window.loadRekapJurnalViaProxy(targetBulan, true);
+        }
+      });
+    })();
+
     function filterRekap() {
       const fm = document.getElementById("filterMapel").value, fk = document.getElementById("filterKelas").value, fg = document.getElementById("filterGuru").value;
-      rekapFilteredData = rekapAllData.filter(i => (!fm || i.mapel === fm) && (!fk || i.kelas === fk) && (!fg || i.guru === fg));
+      const fb = document.getElementById("rkBulanDisplay")?.value || "";
+      rekapFilteredData = rekapAllData.filter(i => {
+        const itemBulan = i.bulan || (i.tanggal ? String(i.tanggal).substring(0, 7) : "");
+        return (!fb || !itemBulan || itemBulan === fb) && (!fm || i.mapel === fm) && (!fk || i.kelas === fk) && (!fg || i.guru === fg);
+      });
       renderRekapList();
     }
 
@@ -13891,6 +14041,70 @@
       }
     };
 
+    window.verifikasiPasswordStafBulanLalu = async function(labelBulan) {
+      const collectAllowedFromCache = (allowed) => {
+        if (!globalPasswordStaf) return;
+        for (const k in globalPasswordStaf) {
+          const v = String(globalPasswordStaf[k] || '').trim();
+          if (v) allowed.add(v);
+        }
+      };
+      const collectAllowedFromObj = (obj, allowed) => {
+        Object.keys(obj || {}).forEach(k => {
+          const v = obj[k];
+          if (typeof v === 'object' && v !== null && v.password !== undefined && String(v.password).trim() !== '') {
+            allowed.add(String(v.password).trim());
+          } else if (typeof v === 'string' && v.trim() !== '') {
+            allowed.add(v.trim());
+          } else if (typeof v === 'number') {
+            allowed.add(String(v).trim());
+          }
+        });
+      };
+      const { value: passOk } = await Swal.fire({
+        title: 'OTORISASI STAF',
+        icon: 'lock',
+        input: 'password',
+        inputPlaceholder: 'Masukkan password staf...',
+        inputAttributes: { autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' },
+        showCancelButton: true,
+        confirmButtonText: 'Buka Data',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#0f766e',
+        showLoaderOnConfirm: true,
+        preConfirm: async (pwd) => {
+          const inputClean = String(pwd || '').trim();
+          if (!inputClean) {
+            Swal.showValidationMessage('Password staf wajib diisi.');
+            return false;
+          }
+          try {
+            const allowed = new Set();
+            collectAllowedFromCache(allowed);
+            if (allowed.size === 0 || !allowed.has(inputClean)) {
+              const snap = await apiGet("biodata", "password_staf");
+              const obj = (snap && typeof snap.exists === 'function' && snap.exists()) ? (snap.val() || {}) : {};
+              collectAllowedFromObj(obj, allowed);
+            }
+            if (allowed.size === 0) {
+              Swal.showValidationMessage('Data password staf belum tersedia di Firebase.');
+              return false;
+            }
+            if (!allowed.has(inputClean)) {
+              Swal.showValidationMessage('Password salah! Gunakan Password Guru');
+              return false;
+            }
+            return true;
+          } catch (e) {
+            Swal.showValidationMessage('Gagal verifikasi password: ' + (e && e.message ? e.message : e));
+            return false;
+          }
+        },
+        allowOutsideClick: () => !Swal.isLoading()
+      });
+      return !!passOk;
+    };
+
     window.mintaPasswordSoal = async function() {
       const passOk = await _verifikasiPasswordDownload('kepsek_operator', 'KHUSUS KEPSEK & OPERATOR', 'Buka Link');
       if (passOk) window.bukaExportSoalModal();
@@ -14439,21 +14653,22 @@
       bsUpdateFilterDropdowns();
       bsPopulateSettingDropdowns();
 
-      async function loadRekapJurnalViaProxy() {
+      window._jurnalKbmMonthCache = window._jurnalKbmMonthCache || {};
+      async function loadRekapJurnalViaProxy(targetBulanKey, showSpinner) {
+        const bulanKey = targetBulanKey || document.getElementById("rkBulanDisplay")?.value || rkCurrentPeriode().bulanKey;
+        const cacheKey = `izy_rekap_jurnal_cache_${bulanKey}`;
+        const lstEl = document.getElementById("rppList");
+        if (showSpinner && lstEl) {
+          lstEl.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs font-bold uppercase tracking-wider"><i class="fa-solid fa-spinner fa-spin text-xl mb-2 text-teal-600"></i><br>Memuat Data ${rkFormatBulanLabel(bulanKey)}...</div>`;
+        }
         try {
-          const res = await apiProxy("jurnal", "get", "jurnal_kbm");
+          const res = await apiProxy("jurnal", "get", `jurnal_kbm/${bulanKey}`);
           if (!res || res.status !== "sukses") throw new Error((res && res.pesan) || "Gagal memuat data jurnal");
-          const tempArr = flattenJurnalKbm(res.data);
-          if (tempArr.length > 0) {
-            rekapAllData = tempArr;
-            rekapAllData.sort((a, b) => parseJurnalTimestamp(b.timestamp) - parseJurnalTimestamp(a.timestamp));
-            try { localStorage.setItem('izy_rekap_jurnal_cache', JSON.stringify(rekapAllData)); } catch (e) {}
-          } else if (rekapAllData.length === 0) {
-            try {
-              const cached = JSON.parse(localStorage.getItem('izy_rekap_jurnal_cache') || '[]');
-              if (Array.isArray(cached) && cached.length > 0) rekapAllData = cached;
-            } catch (e) {}
-          }
+          const tempArr = flattenJurnalKbm(res.data, bulanKey);
+          tempArr.sort((a, b) => parseJurnalTimestamp(b.timestamp) - parseJurnalTimestamp(a.timestamp));
+          rekapAllData = tempArr;
+          window._jurnalKbmMonthCache[bulanKey] = rekapAllData;
+          try { localStorage.setItem(cacheKey, JSON.stringify(rekapAllData)); } catch (e) {}
           window.rekapAllData = rekapAllData;
           const kls = [...new Set(rekapAllData.map(i => i.kelas))].filter(Boolean).sort();
           const fkEl = document.getElementById("filterKelas");
@@ -14461,25 +14676,23 @@
             const curK = fkEl.value;
             fkEl.innerHTML = '<option value="">Semua Kelas</option>';
             kls.forEach(k => fkEl.appendChild(new Option(k, k)));
-            if (curK) fkEl.value = curK;
+            if (curK && kls.includes(curK)) fkEl.value = curK;
           }
           if (typeof filterRekap === "function") filterRekap();
           if (typeof hitungPertemuanKbm === "function") hitungPertemuanKbm();
           if (typeof updateKbmJudulDatalist === "function") updateKbmJudulDatalist();
-          if (typeof window.syncCekJurnalData === "function") window.syncCekJurnalData(rekapAllData);
+          if (typeof window.syncCekJurnalData === "function") window.syncCekJurnalData(rekapAllData, bulanKey);
         } catch (e) {
           console.error("loadRekapJurnalViaProxy (dbJurnal) error:", e);
-          if (rekapAllData.length === 0) {
-            try {
-              const cached = JSON.parse(localStorage.getItem('izy_rekap_jurnal_cache') || '[]');
-              if (Array.isArray(cached) && cached.length > 0) {
-                rekapAllData = cached;
-                window.rekapAllData = rekapAllData;
-                if (typeof filterRekap === "function") filterRekap();
-              }
-            } catch (err) {}
-          }
-          if (typeof window.syncCekJurnalData === "function") window.syncCekJurnalData(rekapAllData);
+          try {
+            const cached = JSON.parse(localStorage.getItem(cacheKey) || '[]');
+            if (Array.isArray(cached)) {
+              rekapAllData = cached;
+              window.rekapAllData = rekapAllData;
+              if (typeof filterRekap === "function") filterRekap();
+            }
+          } catch (err) {}
+          if (typeof window.syncCekJurnalData === "function") window.syncCekJurnalData(rekapAllData, bulanKey);
         }
       }
       window.loadRekapJurnalViaProxy = loadRekapJurnalViaProxy;
@@ -20352,7 +20565,11 @@ let inboxSesiAktifNamaID = "";
     checkReady();
   };
 
-  window.syncCekJurnalData = function(rawJurnal) {
+  let loadedBulanKey = null;
+  window.syncCekJurnalData = function(rawJurnal, bulanKey) {
+    if (bulanKey && bulanSelect && bulanSelect.value && bulanKey !== bulanSelect.value) {
+      return;
+    }
     const list = Array.isArray(rawJurnal) ? rawJurnal : (rawJurnal && typeof rawJurnal === 'object' ? Object.values(rawJurnal) : []);
     jurnalArray = [];
     if (list && list.length > 0) {
@@ -20367,6 +20584,7 @@ let inboxSesiAktifNamaID = "";
         });
       });
     }
+    loadedBulanKey = bulanKey || (bulanSelect && bulanSelect.value) || cjCurrentMonthKey();
     isJurnalLoaded = true;
     checkReady();
   };
@@ -20513,7 +20731,7 @@ let inboxSesiAktifNamaID = "";
   }
 
   // ===== Filter Tahun Ajaran / Semester / Bulan pada Cek Jurnal =====
-  const CJ_BULAN_PANJANG = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  const CJ_BULAN_SINGKAT = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
   function cjBulanList(tp, sem) {
     const startYear = parseInt(String(tp).split("/")[0], 10) || 2026;
     let list = [];
@@ -20528,14 +20746,27 @@ let inboxSesiAktifNamaID = "";
     const n = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
     return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0");
   }
+  function cjFormatBulanLabel(bulanKey) {
+    const parts = String(bulanKey || "").split("-");
+    if (parts.length !== 2) return bulanKey;
+    const mm = parseInt(parts[1], 10);
+    return (CJ_BULAN_SINGKAT[mm - 1] || parts[1]) + " " + parts[0];
+  }
+  function cjInitActivePeriode() {
+    const n = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
+    const y = n.getFullYear(), mo = n.getMonth() + 1;
+    const tpVal = mo >= 7 ? `${y}/${y + 1}` : `${y - 1}/${y}`;
+    const semVal = mo >= 7 ? "Ganjil" : "Genap";
+    if (tpSelect && Array.from(tpSelect.options).some(o => o.value === tpVal)) tpSelect.value = tpVal;
+    if (semSelect) semSelect.value = semVal;
+  }
   function cjRebuildBulanOptions(preserveValue) {
     if (!bulanSelect || !tpSelect || !semSelect) return;
     const months = cjBulanList(tpSelect.value || "2026/2027", semSelect.value || "Ganjil");
     const prev = preserveValue ? bulanSelect.value : "";
     const current = cjCurrentMonthKey();
     bulanSelect.innerHTML = months.map(k => {
-      const mm = parseInt(k.split("-")[1], 10);
-      return '<option value="' + k + '">' + CJ_BULAN_PANJANG[mm - 1] + " " + k.split("-")[0] + "</option>";
+      return '<option value="' + k + '">' + cjFormatBulanLabel(k) + "</option>";
     }).join("");
     if (prev && months.includes(prev)) { bulanSelect.value = prev; }
     else if (months.includes(current)) { bulanSelect.value = current; }
@@ -20568,14 +20799,15 @@ let inboxSesiAktifNamaID = "";
     }, 1000);
   }
 
-  window.muatCekJurnal = async function() {
+  window.muatCekJurnal = async function(targetBulanKey) {
+    const bulanKey = targetBulanKey || (bulanSelect && bulanSelect.value) || cjCurrentMonthKey();
     if (window.globalJadwalKBM && window.globalJadwalKBM.length > 0 && !isJadwalLoaded) {
       window.syncCekJurnalJadwal(window.globalJadwalKBM);
     }
-    if (window.rekapAllData && window.rekapAllData.length > 0 && !isJurnalLoaded) {
-      window.syncCekJurnalData(window.rekapAllData);
+    if (window._jurnalKbmMonthCache && Array.isArray(window._jurnalKbmMonthCache[bulanKey])) {
+      window.syncCekJurnalData(window._jurnalKbmMonthCache[bulanKey], bulanKey);
     }
-    if (isJadwalLoaded && isJurnalLoaded) {
+    if (isJadwalLoaded && isJurnalLoaded && loadedBulanKey === bulanKey) {
       checkReady();
       return;
     }
@@ -20603,25 +20835,30 @@ let inboxSesiAktifNamaID = "";
           } catch (err) {}
         }
       }
-      if (!isJurnalLoaded) {
+      if (!isJurnalLoaded || loadedBulanKey !== bulanKey) {
+        if (loading) loading.style.display = "block";
+        if (tableContainer) tableContainer.style.display = "none";
         try {
           const rJurnal = await fetch(proxyUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ db: "jurnal", action: "get", path: "jurnal_kbm" })
+            body: JSON.stringify({ db: "jurnal", action: "get", path: `jurnal_kbm/${bulanKey}` })
           }).then(r => r.json());
           if (rJurnal && rJurnal.status === "sukses" && rJurnal.data !== undefined) {
             const flatFn = window.flattenJurnalKbm;
-            const dataJurnal = typeof flatFn === "function" ? flatFn(rJurnal.data) : [];
-            window.syncCekJurnalData(dataJurnal);
+            const dataJurnal = typeof flatFn === "function" ? flatFn(rJurnal.data, bulanKey) : [];
+            window._jurnalKbmMonthCache = window._jurnalKbmMonthCache || {};
+            window._jurnalKbmMonthCache[bulanKey] = dataJurnal;
+            try { localStorage.setItem(`izy_rekap_jurnal_cache_${bulanKey}`, JSON.stringify(dataJurnal)); } catch (err) {}
+            window.syncCekJurnalData(dataJurnal, bulanKey);
           } else {
-            const cachedR = JSON.parse(localStorage.getItem('izy_rekap_jurnal_cache') || '[]');
-            window.syncCekJurnalData(cachedR);
+            const cachedR = JSON.parse(localStorage.getItem(`izy_rekap_jurnal_cache_${bulanKey}`) || '[]');
+            window.syncCekJurnalData(cachedR, bulanKey);
           }
         } catch (e) {
           let cachedR = [];
-          try { cachedR = JSON.parse(localStorage.getItem('izy_rekap_jurnal_cache') || '[]'); } catch (err) {}
-          window.syncCekJurnalData(cachedR);
+          try { cachedR = JSON.parse(localStorage.getItem(`izy_rekap_jurnal_cache_${bulanKey}`) || '[]'); } catch (err) {}
+          window.syncCekJurnalData(cachedR, bulanKey);
         }
       }
     } finally {
@@ -20629,13 +20866,57 @@ let inboxSesiAktifNamaID = "";
     }
   };
 
+  let cjLastValidState = null;
+  async function handleCjTpOrSemChange() {
+    const activeKey = cjCurrentMonthKey();
+    const newTp = tpSelect.value;
+    const newSem = semSelect.value;
+    const months = cjBulanList(newTp, newSem);
+    const candidateBulan = months.includes(activeKey) ? activeKey : (months[0] || activeKey);
+    if (candidateBulan < activeKey) {
+      const ok = typeof window.verifikasiPasswordStafBulanLalu === "function"
+        ? await window.verifikasiPasswordStafBulanLalu(cjFormatBulanLabel(candidateBulan))
+        : false;
+      if (!ok) {
+        tpSelect.value = cjLastValidState.tp;
+        semSelect.value = cjLastValidState.sem;
+        cjRebuildBulanOptions(false);
+        bulanSelect.value = cjLastValidState.bulan;
+        return;
+      }
+    }
+    cjRebuildBulanOptions(false);
+    cjLastValidState = { tp: newTp, sem: newSem, bulan: bulanSelect.value };
+    await window.muatCekJurnal(bulanSelect.value);
+  }
+
   if (guruSelect) guruSelect.addEventListener("change", handleRenderChoice);
-  if (bulanSelect) bulanSelect.addEventListener("change", () => { if (guruSelect && guruSelect.value) { renderTable(); } else { renderRingkasanHarian(); } });
-  if (tpSelect) tpSelect.addEventListener("change", () => { cjRebuildBulanOptions(false); if (guruSelect && guruSelect.value) { renderTable(); } else { renderRingkasanHarian(); } });
-  if (semSelect) semSelect.addEventListener("change", () => { cjRebuildBulanOptions(false); if (guruSelect && guruSelect.value) { renderTable(); } else { renderRingkasanHarian(); } });
+  if (bulanSelect) bulanSelect.addEventListener("change", async () => {
+    const activeKey = cjCurrentMonthKey();
+    const targetBulan = bulanSelect.value;
+    if (targetBulan < activeKey) {
+      const ok = typeof window.verifikasiPasswordStafBulanLalu === "function"
+        ? await window.verifikasiPasswordStafBulanLalu(cjFormatBulanLabel(targetBulan))
+        : false;
+      if (!ok) {
+        bulanSelect.value = cjLastValidState.bulan;
+        return;
+      }
+    }
+    cjLastValidState = { tp: tpSelect.value, sem: semSelect.value, bulan: targetBulan };
+    await window.muatCekJurnal(targetBulan);
+  });
+  if (tpSelect) tpSelect.addEventListener("change", handleCjTpOrSemChange);
+  if (semSelect) semSelect.addEventListener("change", handleCjTpOrSemChange);
 
   // Jalankan inisialisasi awal
+  cjInitActivePeriode();
   cjRebuildBulanOptions(false);
+  cjLastValidState = {
+    tp: tpSelect ? tpSelect.value : "2026/2027",
+    sem: semSelect ? semSelect.value : "Ganjil",
+    bulan: bulanSelect ? bulanSelect.value : cjCurrentMonthKey()
+  };
   setTimeout(() => { window.muatCekJurnal(); }, 400);
 })();
 </script>
