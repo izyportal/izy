@@ -7811,12 +7811,70 @@
     import { getDatabase, ref, push, set, get, onValue, query, orderByChild, limitToLast, off, remove, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
     // ============================================================
-    // WORKER PROXY (dbBiodata) & CLOUDFLARE D1 WORKER (Jurnal KBM)
+    // WORKER PROXY (dbBiodata & dbJurnal -> Firebase RTDB)
     // ============================================================
     const WORKER_PROXY_URL = "https://proxy-biodata-jurnal.nurwalad88.workers.dev/";
     window.WORKER_PROXY_URL = WORKER_PROXY_URL;
-    const WORKER_JURNAL_URL = "https://jurnal-kbm-guru.nurwalad88.workers.dev";
-    window.WORKER_JURNAL_URL = WORKER_JURNAL_URL;
+
+    function parseJurnalTimestamp(ts) {
+      if (!ts) return 0;
+      if (typeof ts === "number" && !Number.isNaN(ts)) return ts;
+      const s = String(ts).trim();
+      if (/^\d+$/.test(s)) return Number(s);
+      const wibMatch = s.match(/^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}:\d{2})\s*WIB$/i);
+      if (wibMatch) {
+        const parsed = Date.parse(`${wibMatch[1]}T${wibMatch[2]}+07:00`);
+        return Number.isNaN(parsed) ? 0 : parsed;
+      }
+      const parsed = Date.parse(s);
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+    window.parseJurnalTimestamp = parseJurnalTimestamp;
+
+    function formatTimestampWIB(dateInput) {
+      const d = dateInput ? new Date(dateInput) : new Date();
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Jakarta",
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit",
+        hour12: false
+      }).formatToParts(d);
+      const get = (t) => (parts.find(p => p.type === t) || {}).value || "00";
+      const hh = get("hour") === "24" ? "00" : get("hour");
+      return `${get("year")}-${get("month")}-${get("day")} ${hh}:${get("minute")}:${get("second")} WIB`;
+    }
+    window.formatTimestampWIB = formatTimestampWIB;
+
+    function flattenJurnalKbm(rawData, defaultBulan) {
+      const result = [];
+      if (!rawData) return result;
+      if (Array.isArray(rawData)) {
+        rawData.forEach(item => {
+          if (!item || typeof item !== "object") return;
+          const b = item.bulan || defaultBulan || (item.tanggal ? String(item.tanggal).substring(0, 7) : "");
+          const k = item.key || item.id || "";
+          result.push({ ...item, id: item.id || k, key: k, bulan: b });
+        });
+        return result;
+      }
+      if (typeof rawData !== "object") return result;
+      Object.entries(rawData).forEach(([k1, v1]) => {
+        if (!v1 || typeof v1 !== "object") return;
+        // Jika level pertama adalah bulan (YYYY-MM) berisi map entry jurnal
+        if (/^\d{4}-\d{2}$/.test(k1) && !v1.guru && !v1.tanggal) {
+          Object.entries(v1).forEach(([k2, v2]) => {
+            if (!v2 || typeof v2 !== "object") return;
+            const b = v2.bulan || k1 || (v2.tanggal ? String(v2.tanggal).substring(0, 7) : "");
+            result.push({ ...v2, id: v2.id || k2, key: k2, bulan: b });
+          });
+        } else {
+          const b = v1.bulan || defaultBulan || (v1.tanggal ? String(v1.tanggal).substring(0, 7) : "");
+          result.push({ ...v1, id: v1.id || k1, key: k1, bulan: b });
+        }
+      });
+      return result;
+    }
+    window.flattenJurnalKbm = flattenJurnalKbm;
     async function apiProxy(db, action, path, data, query, auth) {
       try {
         const res = await fetch(WORKER_PROXY_URL, {
@@ -7848,7 +7906,7 @@
       projectId: "data-setoran-hafalan-quran"
     }, "appSetoran"));
 
-    // (dbJurnal diakses via Cloudflare Worker + D1 — lihat WORKER_JURNAL_URL di atas)
+    // (dbJurnal diakses via WORKER_PROXY_URL dengan db: "jurnal" -> data003-4f4f9 Firebase RTDB)
     const dbKBM = getDatabase(initializeApp({
       authDomain: "nilai-absensi-kbm-01.firebaseapp.com",
       databaseURL: "https://nilai-absensi-kbm-01-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -9732,11 +9790,9 @@
     async function fetchJurnalTerbaruUntukCek(tanggal) {
       const bulanStr = tanggal ? String(tanggal).substring(0, 7) : new Date().toISOString().substring(0, 7);
       try {
-        const res = await fetch(`${WORKER_JURNAL_URL}?bulan=${encodeURIComponent(bulanStr)}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (Array.isArray(data)) {
-          const validServer = data.filter(Boolean);
+        const res = await apiProxy("jurnal", "get", `jurnal_kbm/${bulanStr}`);
+        if (res && res.status === "sukses") {
+          const validServer = flattenJurnalKbm(res.data, bulanStr);
           return [...validServer, ...rekapAllData];
         }
       } catch (err) {
@@ -11279,7 +11335,9 @@
         const d = document.createElement("div"); d.className = "rpp-row";
         const isP = (i.pertemuan === "-" || i.pertemuan === "Pengganti" || !i.pertemuan);
         let hCls = "row-header";
-        if (i.timestamp && (new Date(i.timestamp).getHours() >= 23 || new Date(i.timestamp).getHours() < 8)) hCls += " header-terlambat";
+        const tsMs = parseJurnalTimestamp(i.timestamp);
+        const tsDate = tsMs ? new Date(tsMs) : null;
+        if (tsDate && (tsDate.getHours() >= 23 || tsDate.getHours() < 8)) hCls += " header-terlambat";
         else if (isP) hCls += " header-pengganti";
         
         let subDt = i.tanggal ? getHariIndo(i.tanggal) + ", " + new Date(i.tanggal).toLocaleDateString("id-ID",{day:"numeric",month:"short"}) : "-";
@@ -11290,7 +11348,7 @@
               <span class="bg-white/25 border border-white/20 text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider">${isP ? 'GANTI' : 'KE-'+i.pertemuan}</span>
               <span class="font-bold text-xs truncate uppercase tracking-wide">${i.mapel} (${i.kelas})</span>
             </div>
-            <div class="info-sub text-[10px] font-medium opacity-90">${subDt} • ${i.timestamp ? new Date(i.timestamp).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}) : ""} • ${i.guru}</div>
+            <div class="info-sub text-[10px] font-medium opacity-90">${subDt} • ${tsDate ? tsDate.toLocaleTimeString("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit"}) : ""} • ${i.guru}</div>
           </div>
           <div class="row-detail">
             <div class="p-3.5 text-xs space-y-2">
@@ -11329,8 +11387,10 @@
           const p = prompt(`Masukkan password untuk ${it.guru}:`);
           if (p !== null && verifyStafPassword(it.guru, p)) {
             try {
-              const res = await fetch(`${WORKER_JURNAL_URL}?id=${encodeURIComponent(key)}`, { method: "DELETE" });
-              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              const bulanItem = it.bulan || (it.tanggal ? String(it.tanggal).substring(0, 7) : "");
+              if (!bulanItem) throw new Error("Bulan data jurnal tidak ditemukan.");
+              const resDel = await apiRemove("jurnal", `jurnal_kbm/${bulanItem}/${key}`, { guru: it.guru, password: p });
+              if (!resDel || resDel.status !== "sukses") throw new Error((resDel && (resDel.pesan || resDel.error)) || "Server menolak penghapusan.");
               rekapAllData = rekapAllData.filter(d => d.key !== key);
               window.rekapAllData = rekapAllData;
               try { localStorage.setItem('izy_rekap_jurnal_cache', JSON.stringify(rekapAllData)); } catch (err) {}
@@ -11340,7 +11400,7 @@
               if (typeof window.syncCekJurnalData === "function") window.syncCekJurnalData(rekapAllData);
               Swal.fire('Terhapus', 'Catatan jurnal berhasil dihapus!', 'success');
             } catch (err) {
-              Swal.fire('Gagal', 'Gagal menghapus data dari Cloudflare: ' + err.message, 'error');
+              Swal.fire('Gagal', 'Gagal menghapus data jurnal: ' + err.message, 'error');
             }
           } else if (p !== null) {
             Swal.fire('Gagal', 'Password salah!', 'error');
@@ -11380,14 +11440,13 @@
           const bulanItem = (existingItem && existingItem.bulan)
             || (updatedPayload.tanggal ? String(updatedPayload.tanggal).substring(0, 7) : new Date().toISOString().substring(0, 7));
 
-          const res = await fetch(WORKER_JURNAL_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: k, bulan: bulanItem, payload: updatedPayload })
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const h = await res.json();
-          if (h && h.status !== "sukses") throw new Error(h.error || h.pesan || "Server menolak pembaruan.");
+          const patchFields = {
+            guru: updatedPayload.guru,
+            judul: updatedPayload.judul,
+            ringkasan: updatedPayload.ringkasan
+          };
+          const h = await apiUpdate("jurnal", `jurnal_kbm/${bulanItem}/${k}`, patchFields, { guru: guruAuth, password: p });
+          if (!h || h.status !== "sukses") throw new Error((h && (h.error || h.pesan)) || "Server menolak pembaruan.");
 
           const idx = rekapAllData.findIndex(d => d.key === k);
           if (idx !== -1) {
@@ -12021,30 +12080,45 @@
               return;
             }
 
-            const nowTs = Date.now();
-            const idUnik = `jurnal_${nowTs}_${Math.random().toString(36).substring(2, 8)}`;
             const bulanStr = pendingKbmPayload.tanggal
               ? String(pendingKbmPayload.tanggal).substring(0, 7)
               : new Date().toISOString().substring(0, 7);
-            pendingKbmPayload.timestamp = nowTs;
+            const [yrStr, moStr] = bulanStr.split("-");
+            const yrNum = parseInt(yrStr, 10) || new Date().getFullYear();
+            const moNum = parseInt(moStr, 10) || (new Date().getMonth() + 1);
+            const tpStr = moNum >= 7 ? `TP.${yrNum}/${yrNum + 1}` : `TP.${yrNum - 1}/${yrNum}`;
+            const semStr = moNum >= 7 ? "Ganjil" : "Genap";
 
-            const resPush = await fetch(WORKER_JURNAL_URL, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ id: idUnik, bulan: bulanStr, payload: pendingKbmPayload })
+            const dataToSave = {
+              ...pendingKbmPayload,
+              bulan: bulanStr,
+              tahunPelajaran: tpStr,
+              semester: semStr,
+              timestamp: formatTimestampWIB()
+            };
+
+            const hasilPush = await apiPush("jurnal", `jurnal_kbm/${bulanStr}`, dataToSave, {
+              guru: pendingKbmPayload.guru,
+              password: p
             });
-            if (!resPush.ok) throw new Error(`HTTP ${resPush.status}`);
-            const hasilPush = await resPush.json();
-            if (hasilPush.status !== "sukses") throw new Error(hasilPush.error || hasilPush.pesan || "Server menolak penyimpanan.");
+            if (!hasilPush || hasilPush.status !== "sukses" || !hasilPush.name) {
+              throw new Error((hasilPush && (hasilPush.error || hasilPush.pesan)) || "Server menolak penyimpanan.");
+            }
+            const idBaru = hasilPush.name;
+            dataToSave.id = idBaru;
+            await apiUpdate("jurnal", `jurnal_kbm/${bulanStr}/${idBaru}`, { id: idBaru }, {
+              guru: pendingKbmPayload.guru,
+              password: p
+            });
 
-            rekapAllData.unshift({ ...pendingKbmPayload, id: idUnik, key: idUnik, bulan: bulanStr });
+            rekapAllData.unshift({ ...dataToSave, id: idBaru, key: idBaru, bulan: bulanStr });
             window.rekapAllData = rekapAllData;
             try { localStorage.setItem('izy_rekap_jurnal_cache', JSON.stringify(rekapAllData)); } catch (err) {}
             if (typeof filterRekap === "function") filterRekap();
             if (typeof updateKbmJudulDatalist === "function") updateKbmJudulDatalist();
             if (typeof window.syncCekJurnalData === "function") window.syncCekJurnalData(rekapAllData);
 
-            Swal.fire('Alhamdulillah', `Jurnal materi <b>${pendingKbmPayload.judul}</b> berhasil disimpan ke Cloudflare D1!`, 'success');
+            Swal.fire('Alhamdulillah', `Jurnal materi <b>${pendingKbmPayload.judul}</b> berhasil disimpan!`, 'success');
             document.getElementById('kbmJudul').value = "";
             document.getElementById('kbmRingkasan').value = "";
             hitungPertemuanKbm();
@@ -14330,15 +14404,12 @@
 
       async function loadRekapJurnalViaProxy() {
         try {
-          const res = await fetch(`${WORKER_JURNAL_URL}?bulan=all`);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          const tempArr = Array.isArray(data)
-            ? data.filter(Boolean).map(item => ({ ...item, key: item.id || item.key }))
-            : [];
+          const res = await apiProxy("jurnal", "get", "jurnal_kbm");
+          if (!res || res.status !== "sukses") throw new Error((res && res.pesan) || "Gagal memuat data jurnal");
+          const tempArr = flattenJurnalKbm(res.data);
           if (tempArr.length > 0) {
             rekapAllData = tempArr;
-            rekapAllData.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            rekapAllData.sort((a, b) => parseJurnalTimestamp(b.timestamp) - parseJurnalTimestamp(a.timestamp));
             try { localStorage.setItem('izy_rekap_jurnal_cache', JSON.stringify(rekapAllData)); } catch (e) {}
           } else if (rekapAllData.length === 0) {
             try {
@@ -14360,7 +14431,7 @@
           if (typeof updateKbmJudulDatalist === "function") updateKbmJudulDatalist();
           if (typeof window.syncCekJurnalData === "function") window.syncCekJurnalData(rekapAllData);
         } catch (e) {
-          console.error("loadRekapJurnalViaProxy (Cloudflare D1) error:", e);
+          console.error("loadRekapJurnalViaProxy (dbJurnal) error:", e);
           if (rekapAllData.length === 0) {
             try {
               const cached = JSON.parse(localStorage.getItem('izy_rekap_jurnal_cache') || '[]');
@@ -20464,11 +20535,14 @@ let inboxSesiAktifNamaID = "";
       }
       if (!isJurnalLoaded) {
         try {
-          const jurnalWorkerUrl = window.WORKER_JURNAL_URL || "https://jurnal-kbm-guru.nurwalad88.workers.dev";
-          const resJurnal = await fetch(`${jurnalWorkerUrl}?bulan=all`);
-          if (!resJurnal.ok) throw new Error(`HTTP ${resJurnal.status}`);
-          const dataJurnal = await resJurnal.json();
-          if (Array.isArray(dataJurnal)) {
+          const rJurnal = await fetch(proxyUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ db: "jurnal", action: "get", path: "jurnal_kbm" })
+          }).then(r => r.json());
+          if (rJurnal && rJurnal.status === "sukses" && rJurnal.data !== undefined) {
+            const flatFn = window.flattenJurnalKbm;
+            const dataJurnal = typeof flatFn === "function" ? flatFn(rJurnal.data) : [];
             window.syncCekJurnalData(dataJurnal);
           } else {
             const cachedR = JSON.parse(localStorage.getItem('izy_rekap_jurnal_cache') || '[]');
