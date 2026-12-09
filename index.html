@@ -1644,7 +1644,7 @@
             </span>
           </div>
         </button>
-        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE : 09.12.2026</p>
+        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE : 10.12.2026</p>
       </div>
     </aside>
 
@@ -2823,9 +2823,9 @@
                   <h2 class="text-xs font-black tracking-widest uppercase">Input Nilai Lintas Minat</h2>
                   <p class="text-[9px] text-teal-100 font-medium">Input nilai Bahasa Arab (Lintas Minat) untuk Rapor Umum Kelas 10 - 12</p>
                 </div>
-                <span class="mt-1 md:mt-0 inline-flex items-center gap-1.5 bg-white/15 border border-white/30 text-[10px] font-bold py-1 px-3 rounded-full">
-                  <i class="fa-solid fa-language"></i> Bahasa Arab (Lintas Minat)
-                </span>
+                <button type="button" onclick="lmBukaRekapModal()" class="mt-1 md:mt-0 inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/30 text-[10px] font-bold py-1 px-3 rounded-full transition cursor-pointer">
+                  <i class="fa-solid fa-table-list"></i> Rekap Nilai Lintas Minat
+                </button>
               </div>
 
               <div class="p-4 flex flex-col flex-1 overflow-hidden space-y-3">
@@ -2853,16 +2853,19 @@
                     </div>
                     <div>
                       <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Jenis Kelamin</label>
-                      <select id="lmFilterJK" onchange="lmLoadDaftarSantri()" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
+                      <select id="lmFilterJK" onchange="lmSyncGuruByJK(); lmLoadDaftarSantri()" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
                         <option value="" disabled selected>Pilih JK</option>
                         <option value="L">Putra (L)</option>
                         <option value="P">Putri (P)</option>
                         <option value="Bergabung">Bergabung (L &amp; P)</option>
                       </select>
                     </div>
-                    <div class="bg-teal-50 border border-teal-200 rounded-md px-3 py-1.5 text-[10px] text-teal-800 font-semibold">
-                      <div>Guru Putra: <b>Ust. Ahmad Afi Abdul Aziz</b></div>
-                      <div>Guru Putri: <b>Usth. Laila Rahma Agustina Siregar, S.Pd.I</b></div>
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Guru Pengampu</label>
+                      <select id="lmGuruPengampu" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
+                        <option value="Ust. Ahmad Afi Abdul Aziz">Putra: Ust. Ahmad Afi Abdul Aziz</option>
+                        <option value="Usth. Laila Rahma Agustina Siregar, S.Pd.I">Putri: Usth. Laila Rahma Agustina Siregar, S.Pd.I</option>
+                      </select>
                     </div>
                   </div>
                 </div>
@@ -2906,9 +2909,9 @@
                   <h2 class="text-xs font-black tracking-widest uppercase">Input Nilai Lisan Semester</h2>
                   <p class="text-[9px] text-teal-100 font-medium">Input nilai Ujian Lisan (Bahasa Arab, Bahasa Inggris, Fiqih) untuk Rapor Pondok (RAPOR 2)</p>
                 </div>
-                <span class="mt-1 md:mt-0 inline-flex items-center gap-1.5 bg-white/15 border border-white/30 text-[10px] font-bold py-1 px-3 rounded-full">
-                  <i class="fa-solid fa-microphone-lines"></i> Panitia Ujian Lisan
-                </span>
+                <button type="button" onclick="nlBukaRekapModal()" class="mt-1 md:mt-0 inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/30 text-[10px] font-bold py-1 px-3 rounded-full transition cursor-pointer">
+                  <i class="fa-solid fa-table-list"></i> Rekap Nilai Lisan
+                </button>
               </div>
 
               <div class="p-4 flex flex-col flex-1 overflow-hidden space-y-3">
@@ -10073,12 +10076,263 @@
     // ==========================================
     // 3B. LOGIKA INPUT NILAI LINTAS MINAT (KELAS 10-12)
     // ==========================================
+    window.lmSyncGuruByJK = function() {
+      const jk = document.getElementById('lmFilterJK')?.value || '';
+      const sel = document.getElementById('lmGuruPengampu');
+      if (!sel) return;
+      if (jk === 'P') sel.value = 'Usth. Laila Rahma Agustina Siregar, S.Pd.I';
+      else if (jk === 'L') sel.value = 'Ust. Ahmad Afi Abdul Aziz';
+    };
+
+    window.lmBukaRekapModal = async function() {
+      Swal.fire({ title: 'Memuat Rekap Nilai Lintas Minat...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const snap = await get(ref(dbKBM, 'akademik/LINTAS_MINAT'));
+        const raw = snap.exists() ? (snap.val() || {}) : {};
+        const rows = [];
+        Object.keys(raw).forEach(klsKey => {
+          const klsNode = raw[klsKey] || {};
+          Object.keys(klsNode).forEach(sKey => {
+            const d = klsNode[sKey];
+            if (d && d.nama) {
+              rows.push({
+                nama: String(d.nama).trim(),
+                kelas: String(d.kelas || klsKey).replace('Kelas ', '').trim(),
+                gender: String(d.gender || '-').trim(),
+                semester: String(d.semester || '-').trim(),
+                nilai: d.nilai !== undefined && d.nilai !== null ? d.nilai : '-',
+                guru: String(d.guru || '-').trim()
+              });
+            }
+          });
+        });
+        rows.sort((a, b) => a.kelas.localeCompare(b.kelas, 'id', { numeric: true }) || a.nama.localeCompare(b.nama, 'id'));
+        window._lmRekapRows = rows;
+
+        await Swal.fire({
+          title: 'REKAP NILAI LINTAS MINAT',
+          width: '860px',
+          confirmButtonText: 'Tutup',
+          confirmButtonColor: '#0f766e',
+          html: `
+            <div style="text-align:left; font-size:12px;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <input id="lmRekapSearch" type="text" placeholder="Cari nama santri..." oninput="lmRenderRekapTabel()" style="flex:1; min-width:160px; padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;">
+                <select id="lmRekapKelas" onchange="lmRenderRekapTabel()" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; font-weight:600;">
+                  <option value="">Semua Kelas</option>
+                  <option value="10">Kelas 10</option>
+                  <option value="11">Kelas 11</option>
+                  <option value="12">Kelas 12</option>
+                </select>
+                <span id="lmRekapCount" style="padding:6px 10px; background:#f0fdfa; color:#0f766e; border:1px solid #99f6e4; border-radius:6px; font-weight:700;">0 Data</span>
+              </div>
+              <div style="max-height:360px; overflow:auto; border:1px solid #e2e8f0; border-radius:8px;">
+                <table style="width:100%; border-collapse:collapse; font-size:11px;">
+                  <thead style="position:sticky; top:0; background:#0f766e; color:#fff;">
+                    <tr>
+                      <th style="padding:7px 8px; text-align:center;">NO</th>
+                      <th style="padding:7px 8px; text-align:left;">NAMA SANTRI</th>
+                      <th style="padding:7px 8px; text-align:center;">KLS</th>
+                      <th style="padding:7px 8px; text-align:center;">JK</th>
+                      <th style="padding:7px 8px; text-align:center;">SEM</th>
+                      <th style="padding:7px 8px; text-align:center;">NILAI</th>
+                      <th style="padding:7px 8px; text-align:left;">GURU</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lmRekapTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          `,
+          didOpen: () => window.lmRenderRekapTabel()
+        });
+      } catch (err) {
+        Swal.fire('Gagal', 'Tidak dapat memuat rekap Lintas Minat: ' + err.message, 'error');
+      }
+    };
+
+    window.lmRenderRekapTabel = function() {
+      const q = (document.getElementById('lmRekapSearch')?.value || '').toLowerCase();
+      const kls = document.getElementById('lmRekapKelas')?.value || '';
+      const tbody = document.getElementById('lmRekapTbody');
+      const cnt = document.getElementById('lmRekapCount');
+      if (!tbody) return;
+      const filtered = (window._lmRekapRows || []).filter(r =>
+        (!kls || r.kelas === kls) && (!q || r.nama.toLowerCase().includes(q))
+      );
+      if (cnt) cnt.textContent = filtered.length + ' Santri';
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px; color:#94a3b8;">Belum ada data nilai Lintas Minat.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map((r, i) => `
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; text-align:center; color:#64748b;">${i + 1}</td>
+          <td style="padding:6px 8px; font-weight:700; color:#1e293b;">${escapeHtml(r.nama)}</td>
+          <td style="padding:6px 8px; text-align:center;">${escapeHtml(r.kelas)}</td>
+          <td style="padding:6px 8px; text-align:center;">${escapeHtml(r.gender)}</td>
+          <td style="padding:6px 8px; text-align:center;">${escapeHtml(r.semester)}</td>
+          <td style="padding:6px 8px; text-align:center; font-weight:800; color:#0f766e;">${escapeHtml(String(r.nilai))}</td>
+          <td style="padding:6px 8px; color:#475569;">${escapeHtml(r.guru)}</td>
+        </tr>
+      `).join('');
+    };
+
+    window.nlBukaRekapModal = async function() {
+      Swal.fire({ title: 'Memuat Rekap Nilai Lisan...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const snap = await get(ref(dbKBM, 'akademik/NILAI_LISAN'));
+        const raw = snap.exists() ? (snap.val() || {}) : {};
+        const map = {};
+        Object.keys(raw).forEach(klsKey => {
+          const klsNode = raw[klsKey] || {};
+          Object.keys(klsNode).forEach(mplKey => {
+            const mplNode = klsNode[mplKey] || {};
+            Object.keys(mplNode).forEach(sKey => {
+              const d = mplNode[sKey];
+              if (!d || !d.nama) return;
+              const klsClean = String(d.kelas || klsKey).replace('Kelas ', '').trim();
+              const id = klsClean + '|' + String(d.nama).trim().toUpperCase();
+              if (!map[id]) {
+                map[id] = {
+                  nama: String(d.nama).trim(),
+                  kelas: klsClean,
+                  gender: String(d.gender || '-').trim(),
+                  arab: null,
+                  inggris: null,
+                  fiqih: null
+                };
+              }
+              const val = parseFloat(d.nilai);
+              const mplLower = String(d.mapel || mplKey).toLowerCase();
+              if (!isNaN(val)) {
+                if (mplLower.includes('arab')) map[id].arab = Math.round(val);
+                else if (mplLower.includes('inggris')) map[id].inggris = Math.round(val);
+                else if (mplLower.includes('fiqih') || mplLower.includes('fikih')) map[id].fiqih = Math.round(val);
+              }
+            });
+          });
+        });
+
+        const rows = Object.values(map).map(r => {
+          const vals = [r.arab, r.inggris, r.fiqih].filter(v => v !== null);
+          r.avg = vals.length > 0 ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : '-';
+          return r;
+        });
+        rows.sort((a, b) => a.kelas.localeCompare(b.kelas, 'id', { numeric: true }) || a.nama.localeCompare(b.nama, 'id'));
+        window._nlRekapRows = rows;
+
+        await Swal.fire({
+          title: 'REKAP NILAI LISAN SEMESTER',
+          width: '900px',
+          confirmButtonText: 'Tutup',
+          confirmButtonColor: '#0f766e',
+          html: `
+            <div style="text-align:left; font-size:12px;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; align-items:center;">
+                <input id="nlRekapSearch" type="text" placeholder="Cari nama santri..." oninput="nlRenderRekapTabel()" style="flex:1; min-width:150px; padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;">
+                <select id="nlRekapKelas" onchange="nlRenderRekapTabel()" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; font-weight:600;">
+                  <option value="">Semua Kelas</option>
+                  <option value="7">Kelas 7</option>
+                  <option value="8">Kelas 8</option>
+                  <option value="9">Kelas 9</option>
+                  <option value="10">Kelas 10</option>
+                  <option value="11">Kelas 11</option>
+                  <option value="12">Kelas 12</option>
+                </select>
+                <select id="nlRekapJK" onchange="nlRenderRekapTabel()" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; font-weight:600;">
+                  <option value="">Putra &amp; Putri</option>
+                  <option value="L">Putra (L)</option>
+                  <option value="P">Putri (P)</option>
+                </select>
+                <span id="nlRekapCount" style="padding:6px 10px; background:#f0fdfa; color:#0f766e; border:1px solid #99f6e4; border-radius:6px; font-weight:700;">0 Santri</span>
+                <button type="button" onclick="nlExportRekapExcel()" style="padding:6px 12px; background:#d97706; color:#fff; border:none; border-radius:6px; font-weight:700; font-size:11px; cursor:pointer;"><i class="fa-solid fa-file-excel"></i> Excel</button>
+              </div>
+              <div style="max-height:370px; overflow:auto; border:1px solid #e2e8f0; border-radius:8px;">
+                <table style="width:100%; border-collapse:collapse; font-size:11px;">
+                  <thead style="position:sticky; top:0; background:#0f766e; color:#fff;">
+                    <tr>
+                      <th style="padding:7px 8px; text-align:center;">NO</th>
+                      <th style="padding:7px 8px; text-align:left;">NAMA SANTRI</th>
+                      <th style="padding:7px 8px; text-align:center;">KLS</th>
+                      <th style="padding:7px 8px; text-align:center;">JK</th>
+                      <th style="padding:7px 8px; text-align:center;">B. ARAB</th>
+                      <th style="padding:7px 8px; text-align:center;">B. INGGRIS</th>
+                      <th style="padding:7px 8px; text-align:center;">FIQIH</th>
+                      <th style="padding:7px 8px; text-align:center;">RATA-RATA</th>
+                    </tr>
+                  </thead>
+                  <tbody id="nlRekapTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          `,
+          didOpen: () => window.nlRenderRekapTabel()
+        });
+      } catch (err) {
+        Swal.fire('Gagal', 'Tidak dapat memuat rekap Nilai Lisan: ' + err.message, 'error');
+      }
+    };
+
+    window.nlGetFilteredRekap = function() {
+      const q = (document.getElementById('nlRekapSearch')?.value || '').toLowerCase();
+      const kls = document.getElementById('nlRekapKelas')?.value || '';
+      const jk = document.getElementById('nlRekapJK')?.value || '';
+      return (window._nlRekapRows || []).filter(r =>
+        (!kls || r.kelas === kls) && (!jk || r.gender === jk) && (!q || r.nama.toLowerCase().includes(q))
+      );
+    };
+
+    window.nlRenderRekapTabel = function() {
+      const tbody = document.getElementById('nlRekapTbody');
+      const cnt = document.getElementById('nlRekapCount');
+      if (!tbody) return;
+      const filtered = window.nlGetFilteredRekap();
+      if (cnt) cnt.textContent = filtered.length + ' Santri';
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:18px; color:#94a3b8;">Belum ada data nilai lisan.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map((r, i) => `
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; text-align:center; color:#64748b;">${i + 1}</td>
+          <td style="padding:6px 8px; font-weight:700; color:#1e293b;">${escapeHtml(r.nama)}</td>
+          <td style="padding:6px 8px; text-align:center;">${escapeHtml(r.kelas)}</td>
+          <td style="padding:6px 8px; text-align:center;">${escapeHtml(r.gender)}</td>
+          <td style="padding:6px 8px; text-align:center; font-weight:700;">${r.arab !== null ? r.arab : '-'}</td>
+          <td style="padding:6px 8px; text-align:center; font-weight:700;">${r.inggris !== null ? r.inggris : '-'}</td>
+          <td style="padding:6px 8px; text-align:center; font-weight:700;">${r.fiqih !== null ? r.fiqih : '-'}</td>
+          <td style="padding:6px 8px; text-align:center; font-weight:800; color:#0f766e;">${r.avg}</td>
+        </tr>
+      `).join('');
+    };
+
+    window.nlExportRekapExcel = function() {
+      const rows = window.nlGetFilteredRekap();
+      if (!rows.length || typeof XLSX === 'undefined') return;
+      const data = rows.map((r, i) => ({
+        "No": i + 1,
+        "Nama Santri": r.nama,
+        "Kelas": r.kelas,
+        "JK": r.gender,
+        "Bahasa Arab": r.arab !== null ? r.arab : '-',
+        "Bahasa Inggris": r.inggris !== null ? r.inggris : '-',
+        "Fiqih": r.fiqih !== null ? r.fiqih : '-',
+        "Rata-Rata": r.avg
+      }));
+      const ws = XLSX.utils.json_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Rekap Nilai Lisan");
+      XLSX.writeFile(wb, "Rekap_Nilai_Lisan_Semester.xlsx");
+    };
+
     let lmSavedCache = {};
 
     async function lmMintaPasswordGuru(jkHint = 'L', judulModal = 'Otorisasi Guru Lintas Minat', subInfo = '') {
       const guruPutra = 'Ust. Ahmad Afi Abdul Aziz';
       const guruPutri = 'Usth. Laila Rahma Agustina Siregar, S.Pd.I';
-      const defaultGuru = (String(jkHint).toUpperCase().startsWith('P')) ? guruPutri : guruPutra;
+      const selLmGuru = document.getElementById('lmGuruPengampu')?.value;
+      const defaultGuru = selLmGuru || ((String(jkHint).toUpperCase().startsWith('P')) ? guruPutri : guruPutra);
       const stripGelar = (nm) => String(nm || '')
         .split(',')[0]
         .replace(/^(ust\.?|usth\.?|ustadz|ustadzah)\s+/i, '')
@@ -17186,13 +17440,36 @@ let inboxSesiAktifNamaID = "";
         }
 
         const tahfizhMap = {};
-        if (tahfizhRaw && typeof tahfizhRaw === 'object') {
-          Object.values(tahfizhRaw).forEach(d => {
-            if (d && d.nama_santri) {
-              const normName = crBersihkanTeks(d.nama_santri).toUpperCase();
-              tahfizhMap[normName] = parseInt(d.nilai, 10) || 0;
+        const tahfizhMetaMap = {};
+        const crSemFilter = String(document.getElementById('crSem')?.value || '').trim().toLowerCase();
+        function crScanTahfizh(node) {
+          if (!node || typeof node !== 'object') return;
+          const rawNama = node.namaSantri ?? node.nama_santri ?? node.nama ?? node.santri;
+          const punyaNilai = Object.prototype.hasOwnProperty.call(node, 'nilai') ||
+            Object.prototype.hasOwnProperty.call(node, 'skor') ||
+            Object.prototype.hasOwnProperty.call(node, 'nilaiAsli') ||
+            Object.prototype.hasOwnProperty.call(node, 'nilai_asli');
+          if (rawNama !== undefined && punyaNilai) {
+            const rawVal = node.nilai ?? node.skor ?? node.nilaiAsli ?? node.nilai_asli;
+            const numVal = parseFloat(rawVal);
+            const cleanNama = crBersihkanTeks(rawNama).toUpperCase();
+            if (cleanNama && !isNaN(numVal)) {
+              const recSem = String(node.semester || '').trim().toLowerCase();
+              const recKat = String(node.kategori || '').trim().toUpperCase();
+              const semMatch = !crSemFilter || !recSem || recSem === crSemFilter;
+              const prev = tahfizhMetaMap[cleanNama];
+              const isBetter = !prev || (semMatch && !prev.semMatch) || (semMatch === prev.semMatch && recKat === 'PAS');
+              if (isBetter) {
+                tahfizhMap[cleanNama] = Math.round(numVal);
+                tahfizhMetaMap[cleanNama] = { semMatch, recKat };
+              }
             }
-          });
+            return;
+          }
+          Object.values(node).forEach(crScanTahfizh);
+        }
+        if (tahfizhRaw && typeof tahfizhRaw === 'object') {
+          crScanTahfizh(tahfizhRaw);
         }
 
         const adabMinusMap = {};
