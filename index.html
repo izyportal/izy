@@ -2581,7 +2581,17 @@
 
               <form id="kbmForm" class="p-3.5 md:p-4 gap-2 flex-1 flex flex-col min-h-0">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-2 shrink-0">
-                  <div class="md:col-span-2">
+                  <div>
+                    <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Tahun Pelajaran</label>
+                    <input type="text" id="kbmTp" readonly required class="w-full p-2 text-xs border border-slate-200 rounded-md bg-slate-100 text-slate-600 font-bold cursor-not-allowed outline-none select-none" />
+                  </div>
+
+                  <div>
+                    <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Semester</label>
+                    <input type="text" id="kbmSemester" readonly required class="w-full p-2 text-xs border border-slate-200 rounded-md bg-slate-100 text-slate-600 font-bold cursor-not-allowed outline-none select-none" />
+                  </div>
+
+                  <div>
                     <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Nama Guru</label>
                     <select id="kbmGuru" required class="w-full p-2 text-xs border border-slate-300 rounded-md focus:ring-1 focus:ring-teal-600 bg-white outline-none font-bold shadow-sm">
                       <option value="">Memuat Data...</option>
@@ -2629,15 +2639,6 @@
                   <div id="wrapperPertemuan">
                     <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Pertemuan</label>
                     <input type="text" id="kbmPertemuan" readonly required placeholder="Otomatis" class="w-full p-2 text-xs border border-slate-200 rounded-md bg-slate-100 text-slate-600 font-black cursor-not-allowed outline-none text-center" />
-                  </div>
-
-                  <div id="wrapperStatusJurnal">
-                    <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Kehadiran Guru Asli</label>
-                    <select id="kbmStatusJurnal" required class="w-full p-2 text-xs border border-slate-300 rounded-md focus:ring-1 focus:ring-teal-600 bg-white outline-none font-bold shadow-sm">
-                      <option value="">-- Pilih --</option>
-                      <option value="Offline">Offline (hadir langsung)</option>
-                      <option value="Online">Online (tidak hadir)</option>
-                    </select>
                   </div>
 
                   <div id="kbmJudulWrapper" class="md:col-span-3 relative">
@@ -3257,7 +3258,10 @@
               </div>
 
               <div class="p-4 md:p-5">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4 w-full">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 mb-4 w-full">
+                  <select id="rkTpDisplay" disabled title="Tahun Pelajaran aktif" class="p-2 text-xs border border-teal-200 rounded-md bg-teal-50 text-teal-800 font-bold outline-none cursor-not-allowed shadow-sm"></select>
+                  <select id="rkSemDisplay" disabled title="Semester aktif" class="p-2 text-xs border border-teal-200 rounded-md bg-teal-50 text-teal-800 font-bold outline-none cursor-not-allowed shadow-sm"></select>
+                  <select id="rkBulanDisplay" disabled title="Bulan aktif" class="p-2 text-xs border border-teal-200 rounded-md bg-teal-50 text-teal-800 font-bold outline-none cursor-not-allowed shadow-sm"></select>
                   <select id="filterMapel" class="p-2 text-xs border border-slate-300 rounded-md bg-slate-50 text-slate-700 font-bold outline-none focus:ring-1 focus:ring-teal-600 shadow-sm">
                     <option value="">Semua Mapel</option>
                   </select>
@@ -3676,8 +3680,10 @@
                   #panelCekJurnal .cj-title { text-align:center; color:#00695c; font-size:15px; font-weight:800; text-transform:uppercase; border-bottom:2px solid #b2dfdb; padding-bottom:10px; margin:0 0 12px; }
                   #panelCekJurnal .cj-time-box { background:#fff3cd; color:#856404; padding:10px; border:1px solid #ffeeba; border-radius:6px; margin-bottom:12px; text-align:center; font-weight:600; font-size:12px; }
                   #panelCekJurnal .cj-time-box.closed { background:#f8d7da; color:#721c24; border-color:#f5c6cb; }
-                  #panelCekJurnal .cj-filters { display:flex; gap:8px; margin-bottom:12px; }
-                  #panelCekJurnal .cj-filters select { flex:1; padding:9px 6px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; outline:none; color:#334155; background:#f8fafc; }
+                  #panelCekJurnal .cj-filters { display:flex; gap:8px; margin-bottom:10px; }
+                  #panelCekJurnal .cj-filters select { flex:1; padding:9px 6px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; outline:none; color:#334155; background:#f8fafc; font-weight:600; }
+                  #panelCekJurnal .cj-filters-row2 { display:flex; gap:8px; margin-bottom:10px; }
+                  #panelCekJurnal .cj-filters-row2 select { flex:1; padding:9px 6px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; outline:none; color:#334155; background:#f8fafc; font-weight:600; }
                   #panelCekJurnal .cj-table { width:100%; border-collapse:collapse; table-layout:fixed; }
                   #panelCekJurnal .cj-table th, #panelCekJurnal .cj-table td { padding:9px 5px; text-align:left; border-bottom:1px solid #f1f5f9; word-wrap:break-word; font-size:12px; color:#334155; }
                   #panelCekJurnal .cj-table th { background:#00897b; color:#fff; font-size:10px; text-transform:uppercase; }
@@ -3690,14 +3696,17 @@
                 </style>
                 <div id="cj_timeWarningBox" class="cj-time-box"><span id="cj_timeWarningText">Menghitung sisa waktu...</span></div>
                 <div class="cj-filters">
-                  <select id="cj_bulanSelect">
-                    <option value="2026-07">Juli 2026</option>
-                    <option value="2026-08">Agustus 2026</option>
-                    <option value="2026-09">September 2026</option>
-                    <option value="2026-10">Oktober 2026</option>
-                    <option value="2026-11" selected>November 2026</option>
-                    <option value="2026-12">Desember 2026</option>
+                  <select id="cj_tpSelect">
+                    <option value="2026/2027">TP.2026/2027</option>
+                    <option value="2027/2028">TP.2027/2028</option>
                   </select>
+                  <select id="cj_semesterSelect">
+                    <option value="Ganjil">Ganjil</option>
+                    <option value="Genap">Genap</option>
+                  </select>
+                  <select id="cj_bulanSelect"></select>
+                </div>
+                <div class="cj-filters-row2">
                   <select id="cj_guruSelect"><option value="">-- Tunggu Sebentar...</option></select>
                 </div>
                 <div id="cj_loading" class="cj-loading">Memuat data dari database...</div>
@@ -9595,13 +9604,10 @@
     document.getElementById('kbmSebagaiGuru').addEventListener('change', function() {
       const isGanti = (this.value === 'Guru Pengganti');
       document.getElementById('wrapperPertemuan').style.display = isGanti ? 'none' : 'block';
-      document.getElementById('wrapperStatusJurnal').style.display = isGanti ? 'none' : 'block';
       if (isGanti) {
         document.getElementById('kbmPertemuan').removeAttribute('required');
-        document.getElementById('kbmStatusJurnal').removeAttribute('required');
       } else {
         document.getElementById('kbmPertemuan').setAttribute('required', 'true');
-        document.getElementById('kbmStatusJurnal').setAttribute('required', 'true');
       }
       updateJamMasukKbm();
     });
@@ -9854,8 +9860,10 @@
 
       pendingKbmPayload = {
         tanggal: tgl, guru: g, sebagaiGuru: sg, mapel: m, kelas: k, jamMasuk: jam,
+        tahunPelajaran: document.getElementById('kbmTp').value || "",
+        semester: document.getElementById('kbmSemester').value || "",
         pertemuan: isG ? "-" : document.getElementById('kbmPertemuan').value,
-        statusJurnal: isG ? "-" : document.getElementById('kbmStatusJurnal').value,
+        statusJurnal: "-",
         judul: document.getElementById('kbmJudul').value.trim(), ringkasan: document.getElementById('kbmRingkasan').value.trim(),
         timestamp: Date.now()
       };
@@ -11312,6 +11320,16 @@
     document.getElementById("kbmTanggal").value = todayStr;
     document.getElementById("rekapAbsenKbmTgl").value = todayStr;
 
+    // Isi tampilan Tahun Pelajaran & Semester pada form jurnal (berdasarkan tanggal aktif WIB)
+    (function updateKbmPeriodeDisplay() {
+      const tpEl = document.getElementById('kbmTp');
+      const semEl = document.getElementById('kbmSemester');
+      if (!tpEl || !semEl) return;
+      const y = n.getFullYear(), mo = n.getMonth() + 1;
+      if (mo >= 7) { tpEl.value = `TP.${y}/${y + 1}`; semEl.value = "Ganjil"; }
+      else { tpEl.value = `TP.${y - 1}/${y}`; semEl.value = "Genap"; }
+    })();
+
     // Inisialisasi kunci waktu input jurnal KBM (08:00 - 22:59 WIB, Senin-Sabtu)
     if (typeof updateTimerKbm === 'function') {
       updateTimerKbm();
@@ -11365,6 +11383,25 @@
       });
       (rekapItemsShown < rekapFilteredData.length) ? btn.classList.remove("hidden") : btn.classList.add("hidden");
     }
+
+    // ===== Tampilan periode aktif (Tahun Pelajaran / Semester / Bulan) pada Rekap Jurnal KBM =====
+    const RK_BULAN_NAMA = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+    function rkCurrentPeriode() {
+      const n = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
+      const y = n.getFullYear(), mo = n.getMonth() + 1;
+      if (mo >= 7) return { tp: `TP.${y}/${y + 1}`, semester: "Ganjil", bulan: `${RK_BULAN_NAMA[mo - 1]} ${y}` };
+      return { tp: `TP.${y - 1}/${y}`, semester: "Genap", bulan: `${RK_BULAN_NAMA[mo - 1]} ${y}` };
+    }
+    function renderRekapPeriodeDisplay() {
+      const p = rkCurrentPeriode();
+      const tpEl = document.getElementById("rkTpDisplay");
+      const semEl = document.getElementById("rkSemDisplay");
+      const bulEl = document.getElementById("rkBulanDisplay");
+      if (tpEl) tpEl.innerHTML = `<option>${p.tp}</option>`;
+      if (semEl) semEl.innerHTML = `<option>${p.semester}</option>`;
+      if (bulEl) bulEl.innerHTML = `<option>${p.bulan}</option>`;
+    }
+    renderRekapPeriodeDisplay();
 
     function filterRekap() {
       const fm = document.getElementById("filterMapel").value, fk = document.getElementById("filterKelas").value, fg = document.getElementById("filterGuru").value;
@@ -14438,6 +14475,7 @@
               if (Array.isArray(cached) && cached.length > 0) {
                 rekapAllData = cached;
                 window.rekapAllData = rekapAllData;
+                if (typeof filterRekap === "function") filterRekap();
               }
             } catch (err) {}
           }
@@ -20232,6 +20270,8 @@ let inboxSesiAktifNamaID = "";
 
   const guruSelect = document.getElementById("cj_guruSelect");
   const bulanSelect = document.getElementById("cj_bulanSelect");
+  const tpSelect = document.getElementById("cj_tpSelect");
+  const semSelect = document.getElementById("cj_semesterSelect");
   const resultBody = document.getElementById("cj_resultBody");
   const tableHead = document.getElementById("cj_tableHead");
   const loading = document.getElementById("cj_loading");
@@ -20472,6 +20512,36 @@ let inboxSesiAktifNamaID = "";
     }
   }
 
+  // ===== Filter Tahun Ajaran / Semester / Bulan pada Cek Jurnal =====
+  const CJ_BULAN_PANJANG = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  function cjBulanList(tp, sem) {
+    const startYear = parseInt(String(tp).split("/")[0], 10) || 2026;
+    let list = [];
+    if (sem === "Genap") {
+      for (let m = 1; m <= 6; m++) list.push((startYear + 1) + "-" + String(m).padStart(2, "0"));
+    } else {
+      for (let m = 7; m <= 12; m++) list.push(startYear + "-" + String(m).padStart(2, "0"));
+    }
+    return list;
+  }
+  function cjCurrentMonthKey() {
+    const n = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
+    return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0");
+  }
+  function cjRebuildBulanOptions(preserveValue) {
+    if (!bulanSelect || !tpSelect || !semSelect) return;
+    const months = cjBulanList(tpSelect.value || "2026/2027", semSelect.value || "Ganjil");
+    const prev = preserveValue ? bulanSelect.value : "";
+    const current = cjCurrentMonthKey();
+    bulanSelect.innerHTML = months.map(k => {
+      const mm = parseInt(k.split("-")[1], 10);
+      return '<option value="' + k + '">' + CJ_BULAN_PANJANG[mm - 1] + " " + k.split("-")[0] + "</option>";
+    }).join("");
+    if (prev && months.includes(prev)) { bulanSelect.value = prev; }
+    else if (months.includes(current)) { bulanSelect.value = current; }
+    else if (months.length > 0) { bulanSelect.value = months[0]; }
+  }
+
   function startCountdown() {
     const timeWarningBox = document.getElementById("cj_timeWarningBox");
     const timeWarningText = document.getElementById("cj_timeWarningText");
@@ -20561,8 +20631,11 @@ let inboxSesiAktifNamaID = "";
 
   if (guruSelect) guruSelect.addEventListener("change", handleRenderChoice);
   if (bulanSelect) bulanSelect.addEventListener("change", () => { if (guruSelect && guruSelect.value) { renderTable(); } else { renderRingkasanHarian(); } });
+  if (tpSelect) tpSelect.addEventListener("change", () => { cjRebuildBulanOptions(false); if (guruSelect && guruSelect.value) { renderTable(); } else { renderRingkasanHarian(); } });
+  if (semSelect) semSelect.addEventListener("change", () => { cjRebuildBulanOptions(false); if (guruSelect && guruSelect.value) { renderTable(); } else { renderRingkasanHarian(); } });
 
   // Jalankan inisialisasi awal
+  cjRebuildBulanOptions(false);
   setTimeout(() => { window.muatCekJurnal(); }, 400);
 })();
 </script>
