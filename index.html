@@ -8,14 +8,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="IZY PORTAL" />
-  <title>IZY PORTAL</title>
+  <title>IZY PORTAL - PPS. IBNUL JAUZY</title>
   <link rel="icon" type="image/png" href="https://i.postimg.cc/3NyRWS31/Logo-hijau-png.png" />
   <link rel="apple-touch-icon" href="https://i.postimg.cc/3NyRWS31/Logo-hijau-png.png" />
   <script>
     (function () {
       try {
         var manifest = {
-          name: "IZY PORTAL - 70025797",
+          name: "IZY PORTAL - PPS. IBNUL JAUZY",
           short_name: "IZY PORTAL",
           start_url: window.location.href,
           display: "standalone",
@@ -80,6 +80,49 @@
       if (!str) return '-';
       var m = String(str).match(/\d{1,2}[\.:]\d{2}([\.:]\d{2})?/);
       return m ? m[0] : '-';
+    }
+    function parseWaktuUjianMs(str) {
+      if (!str) return null;
+      var s = String(str).trim();
+      var m = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})[\s,]+(\d{1,2})[\.:](\d{2})(?:[\.:](\d{2}))?/);
+      if (m) {
+        var yr = parseInt(m[3], 10);
+        if (yr < 100) yr += 2000;
+        var dt = new Date(yr, parseInt(m[2], 10) - 1, parseInt(m[1], 10), parseInt(m[4], 10), parseInt(m[5], 10), m[6] ? parseInt(m[6], 10) : 0);
+        if (!isNaN(dt.getTime())) return dt.getTime();
+      }
+      var parsed = Date.parse(s);
+      if (!isNaN(parsed)) return parsed;
+      return null;
+    }
+    function hitungDurasiUjian(r) {
+      var startStr = r.waktu_mulai || '';
+      var endStr = r.waktu_selesai || r.update_terakhir || r.waktu || '';
+      var t1 = parseWaktuUjianMs(startStr);
+      var t2 = parseWaktuUjianMs(endStr);
+      var diffMs = null;
+      if (t1 !== null && t2 !== null && t2 >= t1) {
+        diffMs = t2 - t1;
+      } else {
+        var tm1 = ambilWaktu(startStr);
+        var tm2 = ambilWaktu(endStr);
+        if (tm1 !== '-' && tm2 !== '-') {
+          var p1 = tm1.split(/[\.:]/).map(Number);
+          var p2 = tm2.split(/[\.:]/).map(Number);
+          var s1 = (p1[0] || 0) * 3600 + (p1[1] || 0) * 60 + (p1[2] || 0);
+          var s2 = (p2[0] || 0) * 3600 + (p2[1] || 0) * 60 + (p2[2] || 0);
+          if (s2 >= s1) diffMs = (s2 - s1) * 1000;
+        }
+      }
+      if (diffMs === null || diffMs < 0 || diffMs > 24 * 3600 * 1000) return '-';
+      var totalSec = Math.round(diffMs / 1000);
+      if (totalSec < 60) return totalSec + ' Detik';
+      var totalMin = Math.round(diffMs / 60000);
+      var jam = Math.floor(totalMin / 60);
+      var menit = totalMin % 60;
+      if (jam > 0 && menit > 0) return jam + ' Jam ' + menit + ' Menit';
+      if (jam > 0) return jam + ' Jam';
+      return menit + ' Menit';
     }
     function hitungJumlahSoalUjian(r) {
       const selesai = (r.selesai === true) || (r.score !== undefined && r.score !== null);
@@ -161,7 +204,7 @@
         rowsList.forEach(function(r){ const t = r.tanggal || '-'; if (t !== '-' && t !== td && tgls.indexOf(t) === -1) tgls.push(t); });
         tgls.sort();
         const curT = selT.value || '__TODAY__';
-        selT.innerHTML = '<option value="__TODAY__">Hari Ini (' + td + ')</option><option value="">Semua Tanggal (Arsip)</option>'
+        selT.innerHTML = '<option value="__TODAY__">Hari Ini (' + td + ')</option><option value="">Semua Tanggal</option>'
           + tgls.map(function(t){ return '<option value="' + t + '">' + t + '</option>'; }).join('');
         selT.value = curT;
       }
@@ -375,17 +418,46 @@
       const pad = function(n){ return String(n).padStart(2, '0'); };
       const tglFile = pad(now.getDate()) + pad(now.getMonth() + 1) + now.getFullYear();
       const jamFile = pad(now.getHours()) + '.' + pad(now.getMinutes());
-      const namaFile = 'REKAP HASIL UJIAN -SEM.1_TP.2026_2027_' + tglFile + '_' + jamFile + '.xlsx';
+
+      const sanitizePart = function(v){ return String(v || '').trim().replace(/[\\/:*?"<>|]/g, '-'); };
+      let mapelPart = 'SEMUA MAPEL';
+      if (selMapel && selMapel !== 'Semua Mapel') {
+        mapelPart = sanitizePart(selMapel).toUpperCase();
+      } else {
+        const unikMapel = [];
+        rows.forEach(function(r){
+          const m = String(r.mapel || '').trim();
+          if (m && m !== '-' && unikMapel.indexOf(m) === -1) unikMapel.push(m);
+        });
+        if (unikMapel.length === 1) mapelPart = sanitizePart(unikMapel[0]).toUpperCase();
+      }
+
+      let kelasPart = 'SEMUA-KLS';
+      if (selKelas && selKelas !== 'Semua Kelas') {
+        kelasPart = 'KLS-' + sanitizePart(selKelas).toUpperCase();
+      } else {
+        const unikKelas = [];
+        rows.forEach(function(r){
+          const k = String(r.kelas || '').trim();
+          if (k && k !== '-' && unikKelas.indexOf(k) === -1) unikKelas.push(k);
+        });
+        if (unikKelas.length === 1) kelasPart = 'KLS-' + sanitizePart(unikKelas[0]).toUpperCase();
+      }
+
+      const katPart = katJudul.replace(/\//g, '-') + '-1';
+      const namaFile = katPart + '_TP.2026-2027_' + mapelPart + '_' + kelasPart + '_' + tglFile + '_' + jamFile + '.xlsx';
+
+      const sortedRows = rows.slice().sort(function(a, b){
+        return String(a.nama || '').trim().localeCompare(String(b.nama || '').trim(), 'id', { sensitivity: 'base' });
+      });
 
       const headers = [
         'NO.',
         'TANGGAL',
         'WAKTU UJIAN',
+        'DURASI',
         'NAMA SANTRI',
         'KELAS',
-        'MATA PELAJARAN',
-        'GURU MAPEL',
-        'KATEGORI',
         'JUMLAH SOAL',
         'SUDAH DIJAWAB',
         'BELUM DIJAWAB',
@@ -393,7 +465,7 @@
         'STATUS'
       ];
 
-      const dataRows = rows.map(function(r, idx){
+      const dataRows = sortedRows.map(function(r, idx){
         const selesai = (r.selesai === true) || (r.score !== undefined && r.score !== null);
         const dikerjakan = (r.soal_dikerjakan !== undefined) ? r.soal_dikerjakan : (selesai ? (r.totalSoal || '-') : '-');
         const belum = (r.soal_belum !== undefined) ? r.soal_belum : (selesai ? 0 : '-');
@@ -404,11 +476,9 @@
           idx + 1,
           r.tanggal || '-',
           ambilWaktu(r.waktu_mulai || r.waktu),
+          hitungDurasiUjian(r),
           r.nama || '-',
           r.kelas || '-',
-          r.mapel || '-',
-          r.guru || '-',
-          r.kategori || '-',
           jumlahSoal !== '-' && !isNaN(Number(jumlahSoal)) ? Number(jumlahSoal) : jumlahSoal,
           dikerjakan !== '-' && !isNaN(Number(dikerjakan)) ? Number(dikerjakan) : dikerjakan,
           belum !== '-' && !isNaN(Number(belum)) ? Number(belum) : belum,
@@ -417,10 +487,16 @@
         ];
       });
 
+      const bulanIndo = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const bulanSingkat = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const tglTtd = 'LANGKAT, ' + now.getDate() + ' ' + bulanIndo[now.getMonth()] + ' ' + now.getFullYear() + ',';
+      const namaTtd = 'UST. NUR WALAD, S.Pd.I., C.PQI., C.EQL.';
+      const infoDownload = 'Telah di Download: ' + now.getDate() + ' ' + bulanSingkat[now.getMonth()] + ' ' + now.getFullYear() + ' | ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+
       if (window.ExcelJS && window.saveAs) {
         try {
           const wb = new ExcelJS.Workbook();
-          wb.creator = 'IZY PORTAL - Pondok Pesantren Ibnul Jauzy';
+          wb.creator = 'IZY PORTAL - PPS. IBNUL JAUZY';
           wb.created = now;
           const ws = wb.addWorksheet('Hasil Ujian', {
             pageSetup: {
@@ -428,9 +504,9 @@
               orientation: 'landscape',
               fitToPage: true,
               fitToWidth: 1,
-              fitToHeight: 0,
+              fitToHeight: 1,
               horizontalCentered: true,
-              margins: { left: 0.35, right: 0.35, top: 0.45, bottom: 0.45, header: 0.25, footer: 0.25 }
+              margins: { left: 0.35, right: 0.35, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 }
             }
           });
 
@@ -439,14 +515,14 @@
           // Row 1: Judul Utama
           const r1 = ws.addRow([judul1]);
           ws.mergeCells(1, 1, 1, totalCols);
-          r1.height = 24;
+          r1.height = 28;
           r1.getCell(1).font = { name: 'Arial', size: 13, bold: true, color: { argb: 'FF0F766E' } };
           r1.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
 
           // Row 2: Nama Pondok Pesantren
           const r2 = ws.addRow([judul2]);
           ws.mergeCells(2, 1, 2, totalCols);
-          r2.height = 20;
+          r2.height = 22;
           r2.getCell(1).font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FF1E293B' } };
           r2.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
 
@@ -454,17 +530,17 @@
           const infoSub = 'Mapel: ' + selMapel + '   |   Kelas: ' + selKelas + '   |   Tanggal: ' + selTgl + '   |   Guru: ' + selGuru + '   |   Kategori: ' + katJudul;
           const r3 = ws.addRow([infoSub]);
           ws.mergeCells(3, 1, 3, totalCols);
-          r3.height = 18;
+          r3.height = 20;
           r3.getCell(1).font = { name: 'Arial', size: 9, italic: true, bold: true, color: { argb: 'FF475569' } };
           r3.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
 
           // Row 4: Spasi kosong
           const r4 = ws.addRow([]);
-          r4.height = 8;
+          r4.height = 10;
 
           // Row 5: Header Tabel
           const rHeader = ws.addRow(headers);
-          rHeader.height = 26;
+          rHeader.height = 32;
           rHeader.eachCell(function(cell){
             cell.font = { name: 'Arial', size: 9, bold: true, color: { argb: 'FFFFFFFF' } };
             cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F766E' } };
@@ -478,19 +554,19 @@
           });
 
           // Data Rows
-          const centerCols = [1, 2, 3, 5, 8, 9, 10, 11, 12, 13];
+          const centerCols = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11];
           dataRows.forEach(function(rowVals, idx){
             const row = ws.addRow(rowVals);
-            row.height = 20;
+            row.height = 28;
             const isEven = (idx % 2 === 1);
             const rowBg = isEven ? 'FFF0FDFA' : 'FFFFFFFF';
             row.eachCell({ includeEmpty: true }, function(cell, colNumber){
               const isCentered = centerCols.indexOf(colNumber) !== -1;
               let fontColor = 'FF1E293B';
-              let isBold = (colNumber === 4 || colNumber === 12);
-              if (colNumber === 10) { fontColor = 'FF059669'; isBold = true; }
-              else if (colNumber === 11) { fontColor = 'FFE11D48'; isBold = true; }
-              else if (colNumber === 13) {
+              let isBold = (colNumber === 5 || colNumber === 10);
+              if (colNumber === 8) { fontColor = 'FF059669'; isBold = true; }
+              else if (colNumber === 9) { fontColor = 'FFE11D48'; isBold = true; }
+              else if (colNumber === 11) {
                 fontColor = (cell.value === 'Selesai') ? 'FF059669' : 'FFD97706';
                 isBold = true;
               }
@@ -506,8 +582,42 @@
             });
           });
 
-          // Lebar kolom profesional proporsional A4
-          const colWidths = [6, 13, 13, 28, 12, 20, 26, 11, 13, 15, 15, 10, 14];
+          // Tepat di bawah tabel (pojok kiri) + 3 baris jarak ke tanda tangan
+          const ttdStartCol = totalCols - 3; // Kolom H..K (8..11)
+          const rInfoDl = ws.addRow([]);
+          rInfoDl.getCell(1).value = infoDownload;
+          ws.mergeCells(rInfoDl.number, 1, rInfoDl.number, 5);
+          rInfoDl.height = 18;
+          rInfoDl.getCell(1).font = { name: 'Arial', size: 8.5, italic: true, color: { argb: 'FF64748B' } };
+          rInfoDl.getCell(1).alignment = { horizontal: 'left', vertical: 'middle' };
+
+          for (let sp = 0; sp < 2; sp++) {
+            const rSp = ws.addRow([]);
+            rSp.height = 18;
+          }
+
+          const rTtd1 = ws.addRow([]);
+          rTtd1.getCell(ttdStartCol).value = tglTtd;
+          ws.mergeCells(rTtd1.number, ttdStartCol, rTtd1.number, totalCols);
+          rTtd1.height = 20;
+          rTtd1.getCell(ttdStartCol).font = { name: 'Arial', size: 10, bold: false, color: { argb: 'FF1E293B' } };
+          rTtd1.getCell(ttdStartCol).alignment = { horizontal: 'left', vertical: 'middle' };
+
+          // 4 baris kosong di antara LANGKAT dan nama guru
+          for (let spTtd = 0; spTtd < 4; spTtd++) {
+            const rTtdSpace = ws.addRow([]);
+            rTtdSpace.height = 22;
+          }
+
+          const rTtd2 = ws.addRow([]);
+          rTtd2.getCell(ttdStartCol).value = namaTtd;
+          ws.mergeCells(rTtd2.number, ttdStartCol, rTtd2.number, totalCols);
+          rTtd2.height = 22;
+          rTtd2.getCell(ttdStartCol).font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF1E293B' } };
+          rTtd2.getCell(ttdStartCol).alignment = { horizontal: 'left', vertical: 'middle' };
+
+          // Lebar kolom profesional proporsional A4 (1 halaman)
+          const colWidths = [6, 13, 13, 16, 34, 10, 14, 15, 15, 11, 14];
           colWidths.forEach(function(w, i){
             ws.getColumn(i + 1).width = w;
           });
@@ -525,20 +635,37 @@
 
       // Fallback SheetJS (XLSX)
       const nCol = headers.length;
+      const ttdColIdx = nCol - 4;
+      const makeTtdRow = function(txt, leftTxt){
+        const arr = new Array(nCol).fill('');
+        if (leftTxt) arr[0] = leftTxt;
+        if (txt) arr[ttdColIdx] = txt;
+        return arr;
+      };
       const infoSub = 'Mapel: ' + selMapel + ' | Kelas: ' + selKelas + ' | Tanggal: ' + selTgl + ' | Guru: ' + selGuru + ' | Kategori: ' + katJudul;
-      const aoa = [[judul1], [judul2], [infoSub], [], headers].concat(dataRows);
+      const aoa = [[judul1], [judul2], [infoSub], [], headers]
+        .concat(dataRows)
+        .concat([makeTtdRow('', infoDownload), [], [], makeTtdRow(tglTtd), [], [], [], [], makeTtdRow(namaTtd)]);
       const ws = XLSX.utils.aoa_to_sheet(aoa);
+      const infoDlRow = 5 + dataRows.length;
+      const ttdRowBase = infoDlRow + 3;
       ws['!merges'] = [
         { s: { r: 0, c: 0 }, e: { r: 0, c: nCol - 1 } },
         { s: { r: 1, c: 0 }, e: { r: 1, c: nCol - 1 } },
-        { s: { r: 2, c: 0 }, e: { r: 2, c: nCol - 1 } }
+        { s: { r: 2, c: 0 }, e: { r: 2, c: nCol - 1 } },
+        { s: { r: infoDlRow, c: 0 }, e: { r: infoDlRow, c: 4 } },
+        { s: { r: ttdRowBase, c: ttdColIdx }, e: { r: ttdRowBase, c: nCol - 1 } },
+        { s: { r: ttdRowBase + 5, c: ttdColIdx }, e: { r: ttdRowBase + 5, c: nCol - 1 } }
       ];
       ws['!cols'] = [
-        { wch: 5 }, { wch: 13 }, { wch: 13 }, { wch: 28 }, { wch: 12 },
-        { wch: 20 }, { wch: 26 }, { wch: 11 }, { wch: 13 }, { wch: 15 },
-        { wch: 15 }, { wch: 10 }, { wch: 14 }
+        { wch: 6 }, { wch: 13 }, { wch: 13 }, { wch: 16 }, { wch: 34 },
+        { wch: 10 }, { wch: 14 }, { wch: 15 }, { wch: 15 }, { wch: 11 }, { wch: 14 }
       ];
-      ws['!pageSetup'] = { orientation: 'landscape', paperSize: 9, fitToWidth: 1, fitToHeight: 0 };
+      ws['!rows'] = [
+        { hpt: 28 }, { hpt: 22 }, { hpt: 20 }, { hpt: 10 }, { hpt: 32 }
+      ].concat(dataRows.map(function(){ return { hpt: 28 }; }))
+       .concat([{ hpt: 18 }, { hpt: 18 }, { hpt: 18 }, { hpt: 20 }, { hpt: 22 }, { hpt: 22 }, { hpt: 22 }, { hpt: 22 }, { hpt: 22 }]);
+      ws['!pageSetup'] = { orientation: 'landscape', paperSize: 9, fitToWidth: 1, fitToHeight: 1 };
       ws['!printOptions'] = { horizontalCentered: true };
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Hasil Ujian');
@@ -1726,7 +1853,7 @@
             </span>
           </div>
         </button>
-        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE : 10.12.2026</p>
+        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE : 11.12.2026</p>
       </div>
     </aside>
 
@@ -1976,37 +2103,37 @@
           <!-- ========================================== -->
           <section id="panelKontrolUjian" class="w-full hidden animate-[fadeIn_0.3s_ease-in-out]">
             <div class="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden">
-              <div class="bg-gradient-to-r from-sky-700 to-sky-600 px-5 py-3 flex flex-wrap items-center gap-2 text-white shrink-0">
-                <div class="flex flex-wrap items-center gap-2 w-full">
-                  <select id="filterKategoriKontrol" class="text-[10px] font-bold text-sky-900 bg-white/90 border border-white/40 rounded-lg px-2 py-1 outline-none cursor-pointer">
+              <div class="bg-gradient-to-r from-sky-700 to-sky-600 px-4 py-3 text-white shrink-0">
+                <div class="flex flex-wrap md:flex-nowrap items-center gap-1.5 w-full">
+                  <select id="filterKategoriKontrol" class="text-[10px] font-bold text-sky-900 bg-white/90 border border-white/40 rounded-lg px-2 py-1 outline-none cursor-pointer shrink-0">
                     <option value="">Semua</option>
                     <option value="PH">PH</option>
                     <option value="PTS">PTS</option>
                     <option value="PAS">PAS</option>
                   </select>
-                  <div class="relative">
+                  <div class="relative flex-1 min-w-[115px] max-w-[185px]">
                     <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-sky-700 text-[10px] pointer-events-none"></i>
-                    <input type="text" id="searchNamaKontrol" oninput="terapkanFilter()" placeholder="Cari nama santri..." class="text-[10px] font-bold text-sky-900 placeholder-sky-700/60 bg-white/90 border border-white/40 rounded-lg pl-7 pr-2.5 py-1 outline-none focus:bg-white w-36 md:w-44" />
+                    <input type="text" id="searchNamaKontrol" oninput="terapkanFilter()" placeholder="Cari nama santri..." class="text-[10px] font-bold text-sky-900 placeholder-sky-700/60 bg-white/90 border border-white/40 rounded-lg pl-7 pr-2 py-1 outline-none focus:bg-white w-full" />
                   </div>
-                  <select id="filterMapelKontrol" class="text-[10px] font-bold text-sky-900 bg-white/90 border border-white/40 rounded-lg px-2 py-1 outline-none cursor-pointer">
+                  <select id="filterMapelKontrol" class="flex-1 min-w-[95px] max-w-[155px] text-[10px] font-bold text-sky-900 bg-white/90 border border-white/40 rounded-lg px-2 py-1 outline-none cursor-pointer truncate">
                     <option value="">Semua Mapel</option>
                   </select>
-                  <select id="filterTanggalKontrol" class="text-[10px] font-bold text-sky-900 bg-white/90 border border-white/40 rounded-lg px-2 py-1 outline-none cursor-pointer">
+                  <select id="filterTanggalKontrol" class="flex-1 min-w-[115px] max-w-[165px] text-[10px] font-bold text-sky-900 bg-white/90 border border-white/40 rounded-lg px-2 py-1 outline-none cursor-pointer truncate">
                     <option value="__TODAY__">Hari Ini</option>
-                    <option value="">Semua Tanggal (Arsip)</option>
+                    <option value="">Semua Tanggal</option>
                   </select>
-                  <select id="filterKelasKontrol" class="text-[10px] font-bold text-sky-900 bg-white/90 border border-white/40 rounded-lg px-2 py-1 outline-none cursor-pointer">
+                  <select id="filterKelasKontrol" class="w-28 shrink-0 text-[10px] font-bold text-sky-900 bg-white/90 border border-white/40 rounded-lg px-2 py-1 outline-none cursor-pointer truncate">
                     <option value="">Semua Kelas</option>
                   </select>
-                  <select id="filterGuruKontrol" class="text-[10px] font-bold text-sky-900 bg-white/90 border border-white/40 rounded-lg px-2 py-1 outline-none cursor-pointer max-w-[180px] truncate">
+                  <select id="filterGuruKontrol" class="flex-1 min-w-[105px] max-w-[165px] text-[10px] font-bold text-sky-900 bg-white/90 border border-white/40 rounded-lg px-2 py-1 outline-none cursor-pointer truncate">
                     <option value="">Semua Guru</option>
                   </select>
                   <div class="ml-auto flex items-center gap-1.5 shrink-0">
-                    <button type="button" id="btnRefreshKontrolUjian" onclick="refreshKontrolUjianManual()" class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider bg-white/20 hover:bg-white text-white hover:text-sky-900 border border-white/30 px-2.5 py-1 rounded-lg shadow-sm transition cursor-pointer">
+                    <button type="button" id="btnRefreshKontrolUjian" onclick="refreshKontrolUjianManual()" class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider bg-white/20 hover:bg-white text-white hover:text-sky-900 border border-white/30 px-2.5 py-1 rounded-lg shadow-sm transition cursor-pointer whitespace-nowrap">
                       <i class="fa-solid fa-arrows-rotate"></i>
                       <span>REFRESH</span>
                     </button>
-                    <button type="button" onclick="bukaModalDownloadHasilUjian()" class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 hover:bg-amber-500 text-slate-900 px-3 py-1 rounded-lg shadow-sm transition cursor-pointer">
+                    <button type="button" onclick="bukaModalDownloadHasilUjian()" class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 hover:bg-amber-500 text-slate-900 px-3 py-1 rounded-lg shadow-sm transition cursor-pointer whitespace-nowrap">
                       <i class="fa-solid fa-download"></i>
                       <span>DOWNLOAD</span>
                     </button>
