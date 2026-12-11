@@ -15,7 +15,7 @@
     (function () {
       try {
         var manifest = {
-          name: "IZY PORTAL - Ponpes Ibnul Jauzy",
+          name: "IZY PORTAL - 70025797",
           short_name: "IZY PORTAL",
           start_url: window.location.href,
           display: "standalone",
@@ -2130,6 +2130,9 @@
                   <button type="button" onclick="pindahMenu('settingSoal')" class="bg-white/10 hover:bg-white text-white hover:text-teal-900 px-2.5 py-1 rounded text-[9px] uppercase font-bold tracking-wider transition flex items-center gap-1 cursor-pointer">
                     <i class="fa-solid fa-sliders"></i> Setting Ujian Soal
                   </button>
+                  <button type="button" onclick="bukaModalRekapPassPAS()" class="bg-emerald-400 hover:bg-emerald-300 text-teal-950 px-2.5 py-1 rounded text-[9px] uppercase font-black tracking-wider transition shadow flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-key"></i> Rekapan Password PAS
+                  </button>
                 </div>
               </div>
 
@@ -2306,6 +2309,9 @@
                   <button type="button" onclick="pindahMenu('settingSoal')" class="bg-white/10 hover:bg-white text-white hover:text-teal-900 px-2.5 py-1 rounded text-[9px] uppercase font-bold tracking-wider transition flex items-center gap-1 cursor-pointer">
                     <i class="fa-solid fa-sliders"></i> Setting Ujian Soal
                   </button>
+                  <button type="button" onclick="bukaModalRekapPassPAS()" class="bg-emerald-400 hover:bg-emerald-300 text-teal-950 px-2.5 py-1 rounded text-[9px] uppercase font-black tracking-wider transition shadow flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-key"></i> Rekapan Password PAS
+                  </button>
                 </div>
               </div>
 
@@ -2388,6 +2394,9 @@
                   <button type="button" onclick="pindahMenu('settingSoal')" class="bg-white/10 hover:bg-white text-white hover:text-teal-900 px-2.5 py-1 rounded text-[9px] uppercase font-bold tracking-wider transition flex items-center gap-1 cursor-pointer">
                     <i class="fa-solid fa-sliders"></i> Setting Ujian Soal
                   </button>
+                  <button type="button" onclick="bukaModalRekapPassPAS()" class="bg-emerald-400 hover:bg-emerald-300 text-teal-950 px-2.5 py-1 rounded text-[9px] uppercase font-black tracking-wider transition shadow flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-key"></i> Rekapan Password PAS
+                  </button>
                 </div>
               </div>
 
@@ -2438,6 +2447,9 @@
                   </button>
                   <button type="button" onclick="if (!document.getElementById('sub-menuRekap')?.style.maxHeight || document.getElementById('sub-menuRekap').style.maxHeight === '0px') toggleMenu('menuRekap'); pindahMenu('cekBankSoal')" class="bg-white/10 hover:bg-white text-white hover:text-teal-900 px-2.5 py-1 rounded text-[9px] uppercase font-bold tracking-wider transition flex items-center gap-1 cursor-pointer">
                     <i class="fa-solid fa-file-circle-check"></i> Cek Bank Soal
+                  </button>
+                  <button type="button" onclick="bukaModalRekapPassPAS()" class="bg-emerald-400 hover:bg-emerald-300 text-teal-950 px-2.5 py-1 rounded text-[9px] uppercase font-black tracking-wider transition shadow flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-key"></i> Rekapan Password PAS
                   </button>
                 </div>
               </div>
@@ -9438,7 +9450,30 @@
       bsUpdateSettingFormUI();
     }
 
+    function detectGuruGenderForSetting(guruName, mapel, kelas) {
+      const gStr = String(guruName || '').trim();
+      const gLow = gStr.toLowerCase();
+      if (gLow.startsWith('usth') || gLow.startsWith('ustadzah')) return 'Putri';
+      if (gLow.startsWith('ust.') || gLow.startsWith('ustadz')) return 'Putra';
+      if (Array.isArray(globalJadwalKBM)) {
+        const mLow = String(mapel || '').trim().toLowerCase();
+        const kLow = String(kelas || '').trim().toLowerCase();
+        const match = globalJadwalKBM.find(j =>
+          j && String(j.namaGuru || '').trim().toLowerCase() === gLow &&
+          (!mLow || String(j.namaMapel || '').trim().toLowerCase() === mLow) &&
+          (!kLow || String(j.kelas || '').trim().toLowerCase() === kLow)
+        );
+        if (match && match.jenisKelamin) {
+          const jk = String(match.jenisKelamin).trim().toLowerCase();
+          if (jk === 'p' || jk.includes('putri') || jk.includes('akhwat')) return 'Putri';
+          if (jk === 'l' || jk.includes('putra') || jk.includes('ikhwan')) return 'Putra';
+        }
+      }
+      return '';
+    }
+
     function bsUpdateSettingFormUI() {
+      const guru = document.getElementById('bsSettingGuru').value;
       const mapel = document.getElementById('bsSettingMapel').value;
       const kelas = document.getElementById('bsSettingKelas').value;
 
@@ -9450,18 +9485,23 @@
       document.getElementById('bsDurasiPAS').value = '';
 
       if (mapel && kelas && bsAllSettingsData[mapel] && bsAllSettingsData[mapel][kelas]) {
-        const data = bsAllSettingsData[mapel][kelas];
-        if (data.PH) {
-          document.getElementById('bsPassPH').value = data.PH.password || '';
-          document.getElementById('bsDurasiPH').value = data.PH.durasi || '';
+        const node = bsAllSettingsData[mapel][kelas];
+        const gender = detectGuruGenderForSetting(guru, mapel, kelas);
+        const genderData = (gender && node.by_gender && node.by_gender[gender]) ? node.by_gender[gender] : null;
+        const ph = (genderData && genderData.PH) ? genderData.PH : node.PH;
+        const pts = (genderData && genderData.PTS) ? genderData.PTS : node.PTS;
+        const pas = (genderData && genderData.PAS) ? genderData.PAS : node.PAS;
+        if (ph) {
+          document.getElementById('bsPassPH').value = ph.password || '';
+          document.getElementById('bsDurasiPH').value = ph.durasi || '';
         }
-        if (data.PTS) {
-          document.getElementById('bsPassPTS').value = data.PTS.password || '';
-          document.getElementById('bsDurasiPTS').value = data.PTS.durasi || '';
+        if (pts) {
+          document.getElementById('bsPassPTS').value = pts.password || '';
+          document.getElementById('bsDurasiPTS').value = pts.durasi || '';
         }
-        if (data.PAS) {
-          document.getElementById('bsPassPAS').value = data.PAS.password || '';
-          document.getElementById('bsDurasiPAS').value = data.PAS.durasi || '';
+        if (pas) {
+          document.getElementById('bsPassPAS').value = pas.password || '';
+          document.getElementById('bsDurasiPAS').value = pas.durasi || '';
         }
       }
     }
@@ -9472,8 +9512,539 @@
 
     onValue(dbRefSettingSoal, (snapshot) => {
       bsAllSettingsData = snapshot.val() || {};
+      try { localStorage.setItem('izy_setting_password_cache_v1', JSON.stringify(bsAllSettingsData)); } catch (e) {}
       bsUpdateSettingFormUI();
+      if (typeof populateRekapPasKelasDropdown === 'function') populateRekapPasKelasDropdown();
+      const modalRekapEl = document.getElementById('modalRekapPassPAS');
+      if (modalRekapEl && !modalRekapEl.classList.contains('hidden') && typeof window.renderRekapPassPASPreview === 'function') {
+        window.renderRekapPassPASPreview();
+      }
     });
+
+    // =========================================================================
+    // REKAPAN PASSWORD PAS -> OTORISASI KEAMANAN + A4 (PDF, WORD, EXCEL)
+    // =========================================================================
+    function getJenjangFromKelas(kelas) {
+      const num = parseInt(String(kelas || '').trim(), 10);
+      if (num >= 7 && num <= 9) return 'SMP';
+      if (num >= 10 && num <= 12) return 'SMA';
+      return '';
+    }
+
+    function matchFilterKelasPAS(kelas, filterKelas) {
+      if (!filterKelas || filterKelas === 'ALL') return true;
+      if (filterKelas === 'SMP') return getJenjangFromKelas(kelas) === 'SMP';
+      if (filterKelas === 'SMA') return getJenjangFromKelas(kelas) === 'SMA';
+      return String(kelas) === String(filterKelas);
+    }
+
+    function getFilterKelasLabel(filterKelas) {
+      if (!filterKelas || filterKelas === 'ALL') return 'SEMUA KELAS';
+      if (filterKelas === 'SMP') return 'JENJANG SMP (KELAS 7 - 9)';
+      if (filterKelas === 'SMA') return 'JENJANG SMA (KELAS 10 - 12)';
+      return `KELAS ${String(filterKelas).toUpperCase()}`;
+    }
+
+    function getRekapPasFileBaseName(filterKelas) {
+      if (!filterKelas || filterKelas === 'ALL') return 'REKAP PASSWORD_PAS_SEMUA_KELAS';
+      if (filterKelas === 'SMP') return 'REKAP PASSWORD_PAS_SMP';
+      if (filterKelas === 'SMA') return 'REKAP PASSWORD_PAS_SMA';
+      let k = String(filterKelas).trim().toUpperCase();
+      k = k.replace(/\s*PUTRA\b/g, 'L').replace(/\s*PUTRI\b/g, 'P').replace(/\s+/g, ' ').trim();
+      return `REKAP PASSWORD_PAS_KELAS ${k}`;
+    }
+
+    const REKAP_PAS_CACHE_KEY = 'izy_setting_password_cache_v1';
+
+    function loadRekapPasCacheIfEmpty() {
+      if (bsAllSettingsData && Object.keys(bsAllSettingsData).length > 0) return;
+      try {
+        const raw = localStorage.getItem(REKAP_PAS_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') bsAllSettingsData = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function buildRekapPasGuruIndex() {
+      const idxSoal = new Map();
+      const idxJadwal = new Map();
+      const addToMap = (map, key, val) => {
+        if (!map.has(key)) map.set(key, new Set());
+        map.get(key).add(val);
+      };
+
+      if (Array.isArray(bsBankSoalList)) {
+        for (let i = 0; i < bsBankSoalList.length; i++) {
+          const item = bsBankSoalList[i];
+          if (!item || !item.guru) continue;
+          const gName = String(item.guru).trim();
+          const im = String(item.mapel || '').trim().toLowerCase();
+          const ik = String(item.kelas || '').trim().toLowerCase();
+          const gGender = detectGuruGenderForSetting(gName, item.mapel, item.kelas);
+          addToMap(idxSoal, `${im}|${ik}|`, gName);
+          if (gGender) addToMap(idxSoal, `${im}|${ik}|${gGender}`, gName);
+        }
+      }
+
+      if (Array.isArray(globalJadwalKBM)) {
+        for (let i = 0; i < globalJadwalKBM.length; i++) {
+          const j = globalJadwalKBM[i];
+          if (!j || !j.namaGuru) continue;
+          const gName = String(j.namaGuru).trim();
+          const jm = String(j.namaMapel || '').trim().toLowerCase();
+          const jk = String(j.kelas || '').trim().toLowerCase();
+          let jGender = '';
+          if (j.jenisKelamin) {
+            const jkl = String(j.jenisKelamin).trim().toLowerCase();
+            if (jkl === 'l' || jkl.includes('putra') || jkl.includes('ikhwan')) jGender = 'Putra';
+            else if (jkl === 'p' || jkl.includes('putri') || jkl.includes('akhwat')) jGender = 'Putri';
+          }
+          if (!jGender) jGender = detectGuruGenderForSetting(gName, j.namaMapel, j.kelas);
+          addToMap(idxJadwal, `${jm}|${jk}|`, gName);
+          if (jGender) addToMap(idxJadwal, `${jm}|${jk}|${jGender}`, gName);
+        }
+      }
+      return { idxSoal, idxJadwal };
+    }
+
+    function resolveGuruFromIndex(guruIdx, mapel, kelas, targetGender = '') {
+      const mNorm = String(mapel || '').trim().toLowerCase();
+      const kNorm = String(kelas || '').trim().toLowerCase();
+      const sSet = guruIdx.idxSoal.get(`${mNorm}|${kNorm}|${targetGender}`) ||
+                   (!targetGender ? guruIdx.idxSoal.get(`${mNorm}|${kNorm}|`) : null);
+      if (sSet && sSet.size > 0) return Array.from(sSet).join(' / ');
+
+      const jSet = guruIdx.idxJadwal.get(`${mNorm}|${kNorm}|${targetGender}`) ||
+                   (!targetGender ? guruIdx.idxJadwal.get(`${mNorm}|${kNorm}|`) : null);
+      if (jSet && jSet.size > 0) return Array.from(jSet).join(' / ');
+
+      // Fallback prefix match di jadwal jika kelas berbeda format (misal 7 vs 7 Putra)
+      if (Array.isArray(globalJadwalKBM)) {
+        const res = new Set();
+        for (let i = 0; i < globalJadwalKBM.length; i++) {
+          const j = globalJadwalKBM[i];
+          if (!j || !j.namaGuru) continue;
+          const jm = String(j.namaMapel || '').trim().toLowerCase();
+          const jk = String(j.kelas || '').trim().toLowerCase();
+          if (jm === mNorm && (kNorm.startsWith(jk) || jk.startsWith(kNorm))) {
+            const jg = detectGuruGenderForSetting(j.namaGuru, j.namaMapel, j.kelas);
+            if (!targetGender || !jg || jg === targetGender) res.add(String(j.namaGuru).trim());
+          }
+        }
+        if (res.size > 0) return Array.from(res).join(' / ');
+      }
+      return '-';
+    }
+
+    function collectRekapPasRows(filterKelas) {
+      loadRekapPasCacheIfEmpty();
+      const rows = [];
+      const data = bsAllSettingsData || {};
+      const guruIdx = buildRekapPasGuruIndex();
+      const mapelKeys = Object.keys(data).sort((a, b) => a.localeCompare(b, 'id-ID'));
+
+      mapelKeys.forEach(mapel => {
+        const kelasObj = data[mapel];
+        if (!kelasObj || typeof kelasObj !== 'object') return;
+        const kelasKeys = Object.keys(kelasObj).sort((a, b) => String(a).localeCompare(String(b), 'id-ID', { numeric: true }));
+        kelasKeys.forEach(kelas => {
+          if (!matchFilterKelasPAS(kelas, filterKelas)) return;
+          const node = kelasObj[kelas];
+          if (!node) return;
+
+          const byGender = node.by_gender || {};
+          const putraPas = byGender.Putra && byGender.Putra.PAS;
+          const putriPas = byGender.Putri && byGender.Putri.PAS;
+
+          if (putraPas || putriPas) {
+            const pPass = putraPas ? String(putraPas.password || '').trim() : '';
+            const pDur = putraPas ? String(putraPas.durasi || '').trim() : '';
+            const piPass = putriPas ? String(putriPas.password || '').trim() : '';
+            const piDur = putriPas ? String(putriPas.durasi || '').trim() : '';
+
+            // Jika kedua gender ada dan password/durasi berbeda (atau salah satu diisi terpisah), tampilkan terpisah
+            if (putraPas && (pPass || pDur)) {
+              const gName = (putraPas.guru && String(putraPas.guru).trim()) || resolveGuruFromIndex(guruIdx, mapel, kelas, 'Putra');
+              rows.push({
+                mapel: mapel,
+                kelas: `${kelas} Putra`,
+                sortKelas: kelas,
+                guru: gName,
+                password: pPass || '-',
+                durasi: pDur ? (pDur + ' Menit') : '-'
+              });
+            }
+            if (putriPas && (piPass || piDur)) {
+              const gName = (putriPas.guru && String(putriPas.guru).trim()) || resolveGuruFromIndex(guruIdx, mapel, kelas, 'Putri');
+              rows.push({
+                mapel: mapel,
+                kelas: `${kelas} Putri`,
+                sortKelas: kelas,
+                guru: gName,
+                password: piPass || '-',
+                durasi: piDur ? (piDur + ' Menit') : '-'
+              });
+            }
+            return;
+          }
+
+          const pasData = node.PAS;
+          if (!pasData) return;
+          const pass = String(pasData.password || '').trim();
+          const durasi = String(pasData.durasi || '').trim();
+          if (!pass && !durasi) return;
+
+          const guru = resolveGuruFromIndex(guruIdx, mapel, kelas, '');
+          rows.push({
+            mapel: mapel,
+            kelas: kelas,
+            sortKelas: kelas,
+            guru: guru,
+            password: pass || '-',
+            durasi: durasi ? (durasi + ' Menit') : '-'
+          });
+        });
+      });
+
+      rows.sort((a, b) => {
+        const cmpK = String(a.sortKelas).localeCompare(String(b.sortKelas), 'id-ID', { numeric: true });
+        if (cmpK !== 0) return cmpK;
+        const cmpM = a.mapel.localeCompare(b.mapel, 'id-ID');
+        if (cmpM !== 0) return cmpM;
+        return String(a.kelas).localeCompare(String(b.kelas), 'id-ID');
+      });
+      return rows;
+    }
+
+    function populateRekapPasKelasDropdown() {
+      const sel = document.getElementById('rekapPasFilterKelas');
+      if (!sel) return;
+      const prev = sel.value || 'ALL';
+      const kelasSet = new Set();
+      const data = bsAllSettingsData || {};
+      Object.keys(data).forEach(mapel => {
+        const kObj = data[mapel];
+        if (kObj && typeof kObj === 'object') {
+          Object.keys(kObj).forEach(k => {
+            const node = kObj[k];
+            const hasLegacy = node && node.PAS && (node.PAS.password || node.PAS.durasi);
+            const hasByG = node && node.by_gender && (
+              (node.by_gender.Putra && node.by_gender.Putra.PAS && (node.by_gender.Putra.PAS.password || node.by_gender.Putra.PAS.durasi)) ||
+              (node.by_gender.Putri && node.by_gender.Putri.PAS && (node.by_gender.Putri.PAS.password || node.by_gender.Putri.PAS.durasi))
+            );
+            if (hasLegacy || hasByG) {
+              kelasSet.add(String(k));
+            }
+          });
+        }
+      });
+      const sortedKelas = Array.from(kelasSet).sort((a, b) => a.localeCompare(b, 'id-ID', { numeric: true }));
+      sel.innerHTML =
+        '<option value="ALL">-- Semua Kelas --</option>' +
+        '<option value="SMP">Jenjang SMP (Kelas 7 - 9)</option>' +
+        '<option value="SMA">Jenjang SMA (Kelas 10 - 12)</option>' +
+        sortedKelas.map(k => `<option value="${escapeHtml(k)}">Kelas ${escapeHtml(k)}</option>`).join('');
+
+      if (prev === 'ALL' || prev === 'SMP' || prev === 'SMA' || sortedKelas.includes(prev)) {
+        sel.value = prev;
+      } else {
+        sel.value = 'ALL';
+      }
+    }
+
+    function buildRekapPasA4InnerHtml(rows, filterKelas, subInfoRaw) {
+      const kelasLabel = getFilterKelasLabel(filterKelas);
+      const now = new Date();
+      const tglStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+
+      const tableRowsHtml = rows.length === 0
+        ? `<tr><td colspan="6" style="text-align:center; padding:24px; color:#64748b; font-weight:600;">Belum ada data Password PAS untuk filter ini.</td></tr>`
+        : rows.map((r, i) => `
+          <tr style="background-color:${i % 2 === 0 ? '#ffffff' : '#f0fdfa'};">
+            <td style="border:1px solid #99f6e4; padding:7px 6px; text-align:center; font-weight:700; color:#0f766e;">${i + 1}</td>
+            <td style="border:1px solid #99f6e4; padding:7px 9px; font-weight:700; color:#0f172a;">${escapeHtml(r.mapel)}</td>
+            <td style="border:1px solid #99f6e4; padding:7px 8px; text-align:center; font-weight:600; color:#0f766e;">${escapeHtml(r.kelas)}</td>
+            <td style="border:1px solid #99f6e4; padding:7px 9px; color:#334155;">${escapeHtml(r.guru)}</td>
+            <td style="border:1px solid #99f6e4; padding:7px 8px; text-align:center; font-family:'Courier New',monospace; font-weight:900; color:#0f766e; background-color:#ccfbf1;">${escapeHtml(r.password)}</td>
+            <td style="border:1px solid #99f6e4; padding:7px 8px; text-align:center; font-weight:600; color:#1e293b;">${escapeHtml(r.durasi)}</td>
+          </tr>
+        `).join('');
+
+      return `
+        <div style="border:2px solid #0d9488; border-radius:10px; overflow:hidden; background:#ffffff;">
+          <div style="background:linear-gradient(135deg,#0f766e 0%,#14b8a6 60%,#2dd4bf 100%); color:#ffffff; padding:16px 20px; text-align:center; border-bottom:3px solid #fbbf24;">
+            <div style="font-size:18px; font-weight:900; letter-spacing:1.2px; text-transform:uppercase;">KODE OTORISASI KEAMANAN SOAL</div>
+            <div style="font-size:13px; font-weight:800; color:#fef08a; margin-top:3px; letter-spacing:0.6px;">PONDOK PESANTREN IBNUL JAUZY - KEC. BINJAI</div>
+            <div style="display:inline-block; margin-top:8px; padding:4px 14px; border-radius:999px; background:#ccfbf1; color:#0f766e; font-size:11px; font-weight:800; border:1px solid #fbbf24;">
+              ${escapeHtml(subInfoRaw.toUpperCase())} &bull; ${escapeHtml(kelasLabel)}
+            </div>
+          </div>
+
+          <div style="padding:14px 16px;">
+            <table style="width:100%; border-collapse:collapse; font-size:11.5px;">
+              <thead>
+                <tr style="background-color:#0f766e; color:#ffffff; text-transform:uppercase; font-size:10.5px;">
+                  <th style="border:1px solid #0d9488; padding:8px 6px; text-align:center; width:36px;">No</th>
+                  <th style="border:1px solid #0d9488; padding:8px 9px; text-align:left;">Nama Mapel</th>
+                  <th style="border:1px solid #0d9488; padding:8px 8px; text-align:center; width:95px;">Kelas</th>
+                  <th style="border:1px solid #0d9488; padding:8px 9px; text-align:left;">Nama Guru</th>
+                  <th style="border:1px solid #0d9488; padding:8px 8px; text-align:center; width:110px;">Password</th>
+                  <th style="border:1px solid #0d9488; padding:8px 8px; text-align:center; width:82px;">Durasi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tableRowsHtml}
+              </tbody>
+            </table>
+          </div>
+
+          <div style="padding:10px 16px; background:#f0fdfa; border-top:1px solid #99f6e4; display:flex; justify-content:space-between; font-size:10px; color:#0f766e; font-weight:700;">
+            <span>IZY PORTAL &bull; Pondok Pesantren Ibnul Jauzy</span>
+            <span>Dicetak: ${escapeHtml(tglStr)} &bull; Total: ${rows.length} Mapel</span>
+          </div>
+        </div>
+      `;
+    }
+
+    window.renderRekapPassPASPreview = function() {
+      const filterKelas = document.getElementById('rekapPasFilterKelas')?.value || 'ALL';
+      const subInfoRaw = (document.getElementById('rekapPasSubInfo')?.value || 'PENILAIAN AKHIR SEMESTER (PAS)').trim();
+      const rows = collectRekapPasRows(filterKelas);
+
+      const statsEl = document.getElementById('rekapPasStatsText');
+      if (statsEl) statsEl.textContent = `Total: ${rows.length} Data PAS`;
+
+      const sheetEl = document.getElementById('rekapPasA4Sheet');
+      if (sheetEl) {
+        sheetEl.innerHTML = buildRekapPasA4InnerHtml(rows, filterKelas, subInfoRaw);
+      }
+    };
+
+    window.refreshRekapPassPASData = async function() {
+      try {
+        const resp = await fetch('https://qurban-59d3d-default-rtdb.asia-southeast1.firebasedatabase.app/setting_password.json', { cache: 'no-store' });
+        if (resp.ok) {
+          const val = await resp.json();
+          if (val && typeof val === 'object') {
+            bsAllSettingsData = val;
+            try { localStorage.setItem(REKAP_PAS_CACHE_KEY, JSON.stringify(val)); } catch (e) {}
+          }
+        } else {
+          const snap = await get(dbRefSettingSoal);
+          if (snap && snap.exists()) bsAllSettingsData = snap.val() || {};
+        }
+      } catch (e) {
+        try {
+          const snap = await get(dbRefSettingSoal);
+          if (snap && snap.exists()) bsAllSettingsData = snap.val() || {};
+        } catch (err) {}
+      }
+      populateRekapPasKelasDropdown();
+      window.renderRekapPassPASPreview();
+    };
+
+    function isValidAnyGuruPassword(inputPass) {
+      const cleanPwd = String(inputPass || '').trim();
+      if (!cleanPwd) return false;
+      const stafMap = globalPasswordStaf || {};
+      const allPasswords = Object.values(stafMap).map(p => String(p).trim()).filter(Boolean);
+      return allPasswords.includes(cleanPwd);
+    }
+
+    window.bukaModalRekapPassPAS = function() {
+      Swal.fire({
+        title: 'OTORISASI KEAMANAN',
+        input: 'password',
+        inputPlaceholder: 'Password guru',
+        inputAttributes: { autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' },
+        showCancelButton: true,
+        confirmButtonText: 'Masuk',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#0f766e',
+        preConfirm: (pwd) => {
+          if (!pwd || !String(pwd).trim()) {
+            Swal.showValidationMessage('Password guru wajib diisi.');
+            return false;
+          }
+          if (!isValidAnyGuruPassword(pwd)) {
+            Swal.showValidationMessage('Password guru tidak sesuai.');
+            return false;
+          }
+          return true;
+        }
+      }).then((result) => {
+        if (!result.isConfirmed) return;
+        const modal = document.getElementById('modalRekapPassPAS');
+        if (!modal) return;
+        loadRekapPasCacheIfEmpty();
+        populateRekapPasKelasDropdown();
+        modal.classList.remove('hidden');
+        window.renderRekapPassPASPreview();
+        window.refreshRekapPassPASData();
+      });
+    };
+
+    window.tutupModalRekapPassPAS = function() {
+      const modal = document.getElementById('modalRekapPassPAS');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    function executeExportRekapPasPDF(rows, filterKelas, subInfoRaw) {
+      const fileBase = getRekapPasFileBaseName(filterKelas);
+      const bodyHtml = buildRekapPasA4InnerHtml(rows, filterKelas, subInfoRaw);
+      const win = window.open('', '_blank', 'width=900,height=1100');
+      if (!win) {
+        return Swal.fire('Pop-up Diblokir', 'Izinkan pop-up browser untuk mencetak/menyimpan PDF A4.', 'warning');
+      }
+      win.document.write(`<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>${escapeHtml(fileBase)}</title>
+<style>
+  @page { size: A4 portrait; margin: 12mm; }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { margin: 0; padding: 0; background: #ffffff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  table { page-break-inside: auto; }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; page-break-after: auto; }
+</style>
+</head>
+<body>
+${bodyHtml}
+<script>
+  window.onload = function() {
+    setTimeout(function() { window.focus(); window.print(); }, 350);
+  };
+<\/script>
+</body>
+</html>`);
+      win.document.close();
+    }
+
+    function executeExportRekapPasWord(rows, filterKelas, subInfoRaw) {
+      const fileBase = getRekapPasFileBaseName(filterKelas);
+      const kelasTitle = getFilterKelasLabel(filterKelas);
+      const now = new Date();
+      const tglStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+
+      const rowsXml = rows.map((r, i) => `
+        <tr style="background-color:${i % 2 === 0 ? '#ffffff' : '#f0fdfa'};">
+          <td style="border:1px solid #0d9488; padding:6px; text-align:center; font-weight:bold;">${i + 1}</td>
+          <td style="border:1px solid #0d9488; padding:6px 8px; font-weight:bold;">${escapeHtml(r.mapel)}</td>
+          <td style="border:1px solid #0d9488; padding:6px 8px; text-align:center;">${escapeHtml(r.kelas)}</td>
+          <td style="border:1px solid #0d9488; padding:6px 8px;">${escapeHtml(r.guru)}</td>
+          <td style="border:1px solid #0d9488; padding:6px 8px; text-align:center; font-family:'Courier New',monospace; font-weight:bold; background-color:#ccfbf1; color:#0f766e;">${escapeHtml(r.password)}</td>
+          <td style="border:1px solid #0d9488; padding:6px 8px; text-align:center;">${escapeHtml(r.durasi)}</td>
+        </tr>
+      `).join('');
+
+      const wordHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<title>${escapeHtml(fileBase)}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>
+  @page Section1 { size: 210mm 297mm; margin: 15mm 15mm 15mm 15mm; }
+  div.Section1 { page: Section1; font-family: Calibri, Arial, sans-serif; }
+  table { border-collapse: collapse; width: 100%; font-size: 10.5pt; }
+</style>
+</head>
+<body>
+<div class="Section1">
+  <div style="background-color:#0d9488; color:#ffffff; padding:12px; text-align:center; border-bottom:3px solid #f59e0b; margin-bottom:12px;">
+    <div style="font-size:15pt; font-weight:bold;">KODE OTORISASI KEAMANAN SOAL</div>
+    <div style="font-size:11pt; font-weight:bold; color:#fef08a;">PONDOK PESANTREN IBNUL JAUZY - KEC. BINJAI</div>
+    <div style="font-size:9.5pt; margin-top:4px; color:#ccfbf1;">${escapeHtml(subInfoRaw.toUpperCase())} - ${escapeHtml(kelasTitle)}</div>
+  </div>
+  <table>
+    <thead>
+      <tr style="background-color:#0f766e; color:#ffffff;">
+        <th style="border:1px solid #0d9488; padding:7px; text-align:center; width:36px;">No</th>
+        <th style="border:1px solid #0d9488; padding:7px; text-align:left;">Nama Mapel</th>
+        <th style="border:1px solid #0d9488; padding:7px; text-align:center;">Kelas</th>
+        <th style="border:1px solid #0d9488; padding:7px; text-align:left;">Nama Guru</th>
+        <th style="border:1px solid #0d9488; padding:7px; text-align:center;">Password</th>
+        <th style="border:1px solid #0d9488; padding:7px; text-align:center;">Durasi</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rowsXml}
+    </tbody>
+  </table>
+  <p style="font-size:9pt; color:#0f766e; margin-top:10px;">Dicetak dari IZY PORTAL pada ${escapeHtml(tglStr)} | Total: ${rows.length} Mapel</p>
+</div>
+</body>
+</html>`;
+
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${fileBase}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function executeExportRekapPasExcel(rows, filterKelas, subInfoRaw) {
+      if (typeof XLSX === 'undefined') {
+        return Swal.fire('Error', 'Library Excel (XLSX) belum termuat.', 'error');
+      }
+      const fileBase = getRekapPasFileBaseName(filterKelas);
+      const kelasTitle = getFilterKelasLabel(filterKelas);
+
+      const aoa = [
+        ['KODE OTORISASI KEAMANAN SOAL'],
+        ['PONDOK PESANTREN IBNUL JAUZY - KEC. BINJAI'],
+        [`${subInfoRaw.toUpperCase()} - ${kelasTitle}`],
+        [],
+        ['No', 'Nama Mapel', 'Kelas', 'Nama Guru', 'Password', 'Durasi']
+      ];
+      rows.forEach((r, i) => {
+        aoa.push([i + 1, r.mapel, r.kelas, r.guru, r.password, r.durasi]);
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = [
+        { wch: 6 },
+        { wch: 28 },
+        { wch: 15 },
+        { wch: 34 },
+        { wch: 18 },
+        { wch: 14 }
+      ];
+      ws['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } },
+        { s: { r: 2, c: 0 }, e: { r: 2, c: 5 } }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Password PAS');
+      XLSX.writeFile(wb, `${fileBase}.xlsx`);
+    }
+
+    window.downloadRekapPassPASFormat = function(fmt) {
+      const filterKelas = document.getElementById('rekapPasFilterKelas')?.value || 'ALL';
+      const subInfoRaw = (document.getElementById('rekapPasSubInfo')?.value || 'PENILAIAN AKHIR SEMESTER (PAS)').trim();
+      const rows = collectRekapPasRows(filterKelas);
+
+      if (rows.length === 0) {
+        return Swal.fire('Info', 'Belum ada data Password PAS untuk diunduh.', 'info');
+      }
+
+      if (fmt === 'word') {
+        executeExportRekapPasWord(rows, filterKelas, subInfoRaw);
+      } else if (fmt === 'excel') {
+        executeExportRekapPasExcel(rows, filterKelas, subInfoRaw);
+      } else {
+        executeExportRekapPasPDF(rows, filterKelas, subInfoRaw);
+      }
+    };
+
 
     let cbsDataLoaded = false;
 
@@ -9709,19 +10280,23 @@
       const updates = {};
       let hasData = false;
 
+      const guruGender = detectGuruGenderForSetting(guru, mapel, kelas);
       if (passPH || durasiPH) {
         if (!passPH || !durasiPH) return Swal.fire('Perhatian', 'Password dan Durasi PH harus diisi lengkap jika ingin disimpan.', 'warning');
         updates[`setting_password/${mapel}/${kelas}/PH`] = { password: passPH, durasi: durasiPH };
+        if (guruGender) updates[`setting_password/${mapel}/${kelas}/by_gender/${guruGender}/PH`] = { password: passPH, durasi: durasiPH, guru: guru };
         hasData = true;
       }
       if (passPTS || durasiPTS) {
         if (!passPTS || !durasiPTS) return Swal.fire('Perhatian', 'Password dan Durasi PTS harus diisi lengkap jika ingin disimpan.', 'warning');
         updates[`setting_password/${mapel}/${kelas}/PTS`] = { password: passPTS, durasi: durasiPTS };
+        if (guruGender) updates[`setting_password/${mapel}/${kelas}/by_gender/${guruGender}/PTS`] = { password: passPTS, durasi: durasiPTS, guru: guru };
         hasData = true;
       }
       if (passPAS || durasiPAS) {
         if (!passPAS || !durasiPAS) return Swal.fire('Perhatian', 'Password dan Durasi PAS harus diisi lengkap jika ingin disimpan.', 'warning');
         updates[`setting_password/${mapel}/${kelas}/PAS`] = { password: passPAS, durasi: durasiPAS };
+        if (guruGender) updates[`setting_password/${mapel}/${kelas}/by_gender/${guruGender}/PAS`] = { password: passPAS, durasi: durasiPAS, guru: guru };
         hasData = true;
       }
 
@@ -25807,5 +26382,87 @@ Bendahara IZY`;
     </div>
   </div>
   <div id="cr_printAreaRoot"></div>
+
+  <!-- MODAL REKAPAN PASSWORD PAS (A4: PDF, WORD, EXCEL) -->
+  <div id="modalRekapPassPAS" class="fixed inset-0 z-[9999] hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 md:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-teal-200 w-full max-w-6xl max-h-[95vh] flex flex-col overflow-hidden">
+      <!-- Header Modal -->
+      <div class="bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-500 px-5 py-3 flex items-center justify-between text-white shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
+            <i class="fa-solid fa-key text-amber-300"></i>
+          </div>
+          <div>
+            <h3 class="text-xs md:text-sm font-black tracking-wider uppercase">Rekapan Password PAS (Kertas A4)</h3>
+            <p class="text-[10px] text-teal-50 font-medium">Pratinjau &amp; Unduh Kode Otorisasi Keamanan Soal dalam format PDF, Word, atau Excel</p>
+          </div>
+        </div>
+        <button type="button" onclick="tutupModalRekapPassPAS()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-rose-500 text-white flex items-center justify-center transition cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Body Modal -->
+      <div class="p-4 flex-1 overflow-y-auto bg-slate-50 grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0">
+        <!-- Kontrol Kiri -->
+        <div class="lg:col-span-4 flex flex-col gap-3">
+          <div class="bg-white p-3.5 rounded-xl border border-teal-100 shadow-sm space-y-3">
+            <div>
+              <label class="block text-[10px] font-extrabold text-teal-800 uppercase tracking-wider mb-1">
+                <i class="fa-solid fa-filter mr-1"></i> Filter Kelas PAS
+              </label>
+              <select id="rekapPasFilterKelas" onchange="renderRekapPassPASPreview()" class="w-full p-2 text-xs border border-slate-300 rounded-lg bg-white font-bold text-slate-700 outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 cursor-pointer">
+                <option value="ALL">-- Semua Kelas --</option>
+                <option value="SMP">Jenjang SMP (Kelas 7 - 9)</option>
+                <option value="SMA">Jenjang SMA (Kelas 10 - 12)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-extrabold text-teal-800 uppercase tracking-wider mb-1">
+                <i class="fa-solid fa-tag mr-1"></i> Keterangan / Periode (Opsional)
+              </label>
+              <input type="text" id="rekapPasSubInfo" oninput="renderRekapPassPASPreview()" placeholder="Contoh: PENILAIAN AKHIR SEMESTER (PAS)" value="PENILAIAN AKHIR SEMESTER (PAS)" class="w-full p-2 text-xs border border-slate-300 rounded-lg bg-white font-semibold text-slate-700 outline-none focus:border-teal-500">
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+              <span id="rekapPasStatsText" class="text-[11px] font-bold text-teal-700">Memuat data PAS...</span>
+              <button type="button" onclick="refreshRekapPassPASData()" class="text-[10px] font-bold text-teal-700 hover:text-teal-900 cursor-pointer">
+                <i class="fa-solid fa-rotate-right mr-0.5"></i> Refresh
+              </button>
+            </div>
+          </div>
+
+          <!-- Tombol Unduh (PDF, Word, Excel) -->
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-2.5">
+            <div class="text-[10px] font-black text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-download text-teal-600"></i> Pilih Format Download (A4)
+            </div>
+            <button type="button" onclick="downloadRekapPassPASFormat('pdf')" class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs uppercase tracking-wider shadow transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-file-pdf text-sm"></i> Download PDF (A4)
+            </button>
+            <button type="button" onclick="downloadRekapPassPASFormat('word')" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs uppercase tracking-wider shadow transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-file-word text-sm"></i> Download Word (.doc)
+            </button>
+            <button type="button" onclick="downloadRekapPassPASFormat('excel')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider shadow transition active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-file-excel text-sm"></i> Download Excel (.xlsx)
+            </button>
+          </div>
+        </div>
+
+        <!-- Pratinjau Dokumen A4 Kanan -->
+        <div class="lg:col-span-8 flex flex-col bg-slate-800 rounded-xl p-3 md:p-4 border border-slate-700 overflow-hidden">
+          <div class="text-[10px] text-teal-300 font-bold uppercase tracking-widest mb-2 flex items-center justify-between">
+            <span><i class="fa-solid fa-file-lines mr-1"></i> Pratinjau Dokumen Kertas A4</span>
+            <span class="text-slate-300 font-semibold normal-case">210 mm × 297 mm</span>
+          </div>
+          <div id="rekapPasA4PreviewHost" class="flex-1 overflow-y-auto max-h-[68vh] pr-1 flex justify-center">
+            <div id="rekapPasA4Sheet" class="bg-white w-full max-w-[794px] min-h-[540px] rounded-lg shadow-2xl border border-teal-200 p-5 md:p-7 text-slate-800">
+              <!-- Diisi dinamis oleh renderRekapPassPASPreview() -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
