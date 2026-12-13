@@ -8,14 +8,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="IZY PORTAL" />
-  <title>IZY PORTAL - PPS. IBNUL JAUZY</title>
+  <title>IZY PORTAL</title>
   <link rel="icon" type="image/png" href="https://i.postimg.cc/3NyRWS31/Logo-hijau-png.png" />
   <link rel="apple-touch-icon" href="https://i.postimg.cc/3NyRWS31/Logo-hijau-png.png" />
   <script>
     (function () {
       try {
         var manifest = {
-          name: "IZY PORTAL - PPS. IBNUL JAUZY",
+          name: "IZY PORTAL",
           short_name: "IZY PORTAL",
           start_url: window.location.href,
           display: "standalone",
@@ -151,11 +151,21 @@
         const belum = (r.soal_belum !== undefined) ? r.soal_belum : (selesai ? 0 : '-');
         const jumlahSoal = hitungJumlahSoalUjian(r);
         const nilaiOtomatis = (r.score !== undefined && r.score !== null && r.score !== '') ? r.score : '-';
-        return '<tr class="hover:bg-teal-50/60 transition">'
+        const sudahDiimport = (r.imported_kbm === true) || (r._sudahDiKbm === true);
+        const ketTanda = (r.imported_kbm === true)
+          ? ('Sudah diimport ke Nilai ' + (r.imported_tipe || 'PTS/PAS'))
+          : ('Sudah ada di Nilai ' + (String(r.kategori || 'PTS/PAS').toUpperCase()) + ' (input manual/import)');
+        const badgeImport = sudahDiimport
+          ? '<i class="fa-solid fa-circle-check text-emerald-600 text-xs shrink-0" title="' + ketTanda + '"></i>'
+          : '';
+        const rowClass = sudahDiimport
+          ? 'bg-emerald-50/40 hover:bg-emerald-50/80 transition'
+          : 'hover:bg-teal-50/60 transition';
+        return '<tr class="' + rowClass + '">'
           + '<td class="px-3 py-2 text-center text-xs font-bold text-slate-500 border-b border-slate-100">' + (i+1) + '</td>'
           + '<td class="px-3 py-2 text-xs text-slate-700 border-b border-slate-100">' + (r.tanggal || '-') + '</td>'
           + '<td class="px-3 py-2 text-xs text-slate-700 border-b border-slate-100">' + ambilWaktu(r.waktu_mulai || r.waktu) + '</td>'
-          + '<td class="px-3 py-2 text-xs font-semibold text-slate-800 border-b border-slate-100">' + (r.nama || '-') + '<div class="text-[9px] text-slate-400 font-medium">' + (r.mapel || '') + ' • ' + (r.kelas || '') + ' • ' + (r.kategori || '') + '</div></td>'
+          + '<td class="px-3 py-2 text-xs font-semibold text-slate-800 border-b border-slate-100"><div class="flex flex-wrap items-center gap-1"><span>' + (r.nama || '-') + '</span>' + badgeImport + '</div><div class="text-[9px] text-slate-400 font-medium">' + (r.mapel || '') + ' • ' + (r.kelas || '') + ' • ' + (r.kategori || '') + '</div></td>'
           + '<td class="px-3 py-2 text-center text-xs font-bold text-sky-700 border-b border-slate-100">' + jumlahSoal + '</td>'
           + '<td class="px-3 py-2 text-center text-xs font-bold text-emerald-600 border-b border-slate-100">' + dikerjakan + '</td>'
           + '<td class="px-3 py-2 text-center text-xs font-bold text-rose-500 border-b border-slate-100">' + belum + '</td>'
@@ -242,10 +252,25 @@
           : dbKontrol.ref('hasil_ujian').orderByChild('tanggal').equalTo(todayStr);
         const snap = await queryRef.once('value');
         const data = snap.val() || {};
-        _rowsKontrol = Object.values(data).sort(function(a,b){ return (a.waktu_mulai || a.waktu || '') < (b.waktu_mulai || b.waktu || '') ? -1 : 1; });
+        _rowsKontrol = Object.keys(data).map(function(k) {
+          var item = Object.assign({}, data[k]);
+          item._fbKey = k;
+          return item;
+        }).sort(function(a,b){ return (a.waktu_mulai || a.waktu || '') < (b.waktu_mulai || b.waktu || '') ? -1 : 1; });
         if (wantAll) _kontrolAllDatesLoaded = true;
         populateKontrolDropdowns(_rowsKontrol);
         terapkanFilter();
+        if (typeof window.kbmTandaiRowsSudahDiKbm === 'function') {
+          window.kbmTandaiRowsSudahDiKbm(_rowsKontrol).then(function(changed) {
+            if (changed) {
+              terapkanFilter();
+              const modalImp = document.getElementById('modalImportHasilUjian');
+              if (modalImp && !modalImp.classList.contains('hidden')) {
+                updateInfoImportHasilUjian();
+              }
+            }
+          }).catch(function(){});
+        }
       } catch (err) {
         console.error('fetchKontrolUjianOnce error:', err);
       } finally {
@@ -272,6 +297,7 @@
     }
 
     function refreshKontrolUjianManual() {
+      if (typeof window.kbmResetCekManualCache === 'function') window.kbmResetCekManualCache();
       fetchKontrolUjianOnce(_kontrolAllDatesLoaded);
     }
 
@@ -286,6 +312,7 @@
       }
       if (e.target && (e.target.id === 'filterKategoriKontrol' || e.target.id === 'filterMapelKontrol' || e.target.id === 'filterKelasKontrol' || e.target.id === 'filterGuruKontrol')) terapkanFilter();
       if (e.target && (e.target.id === 'dlHasilMapel' || e.target.id === 'dlHasilTanggal' || e.target.id === 'dlHasilKelas' || e.target.id === 'dlHasilGuru' || e.target.id === 'dlHasilKategori')) updateInfoDownloadHasilUjian();
+      if (e.target && (e.target.id === 'impHasilMapel' || e.target.id === 'impHasilTanggal' || e.target.id === 'impHasilKelas' || e.target.id === 'impHasilGuru' || e.target.id === 'impHasilKategori')) updateInfoImportHasilUjian();
     });
     document.addEventListener('input', function(e){ if (e.target && e.target.id === 'searchNamaKontrol') terapkanFilter(); });
 
@@ -331,7 +358,8 @@
       }
       if (elKat) {
         const curKat = document.getElementById('filterKategoriKontrol');
-        elKat.value = (curKat && curKat.value) ? curKat.value : '';
+        const valKat = (curKat && curKat.value) ? curKat.value.toUpperCase() : '';
+        elKat.value = (valKat === 'PTS' || valKat === 'PAS') ? valKat : '';
       }
       updateInfoDownloadHasilUjian();
     }
@@ -360,7 +388,7 @@
           infoEl.textContent = rows.length + ' data hasil ujian siap didownload (Format Excel A4)';
           infoEl.className = 'text-[10px] font-bold text-teal-800 bg-teal-50 border border-teal-200 rounded-lg px-3 py-2 text-center';
         } else {
-          infoEl.textContent = 'Tidak ada data ujian yang cocok dengan filter di atas.';
+          infoEl.textContent = 'Tidak ada data ujian PTS/PAS yang cocok dengan filter di atas (PH diinput manual).';
           infoEl.className = 'text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 text-center';
         }
       }
@@ -514,7 +542,7 @@
       if (window.ExcelJS && window.saveAs) {
         try {
           const wb = new ExcelJS.Workbook();
-          wb.creator = 'IZY PORTAL - PPS. IBNUL JAUZY';
+          wb.creator = 'IZY PORTAL';
           wb.created = now;
           const ws = wb.addWorksheet('Hasil Ujian', {
             pageSetup: {
@@ -690,6 +718,233 @@
       XLSX.writeFile(wb, namaFile);
       tutupModalDownloadHasilUjian();
       Swal.fire({ title: 'Berhasil Didownload', text: 'File Excel ' + namaFile + ' telah berhasil diunduh.', icon: 'success', timer: 2200, showConfirmButton: false });
+    }
+
+    function showToastKontrolUjian(icon, title, timerMs) {
+      if (window.Swal) {
+        window.Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: icon || 'info',
+          title: title,
+          showConfirmButton: false,
+          timer: timerMs || 3200,
+          timerProgressBar: true
+        });
+      }
+    }
+
+    function isiDropdownModalImportHasilUjian() {
+      const mapels = [], tgls = [], klss = [], grus = [];
+      _rowsKontrol.forEach(function(r){
+        const mp = r.mapel || '-';
+        if (mp !== '-' && mapels.indexOf(mp) === -1) mapels.push(mp);
+        const t = r.tanggal || '-';
+        if (t !== '-' && tgls.indexOf(t) === -1) tgls.push(t);
+        const k = r.kelas || '-';
+        if (k !== '-' && klss.indexOf(k) === -1) klss.push(k);
+        const g = r.guru || '-';
+        if (g !== '-' && grus.indexOf(g) === -1) grus.push(g);
+      });
+      mapels.sort(); tgls.sort(); klss.sort(); grus.sort();
+
+      const elM = document.getElementById('impHasilMapel');
+      const elT = document.getElementById('impHasilTanggal');
+      const elK = document.getElementById('impHasilKelas');
+      const elG = document.getElementById('impHasilGuru');
+      const elKat = document.getElementById('impHasilKategori');
+      const elJudul = document.getElementById('impHasilJudulTugas');
+
+      if (elM) {
+        elM.innerHTML = '<option value="">-- Semua Mapel --</option>' + mapels.map(function(x){ return '<option value="' + x + '">' + x + '</option>'; }).join('');
+        const curM = document.getElementById('filterMapelKontrol');
+        if (curM && curM.value) elM.value = curM.value;
+      }
+      if (elT) {
+        elT.innerHTML = '<option value="">-- Semua Tanggal --</option>' + tgls.map(function(x){ return '<option value="' + x + '">' + x + '</option>'; }).join('');
+        const curT = document.getElementById('filterTanggalKontrol');
+        if (curT && curT.value === '__TODAY__') {
+          const td = getTodayTanggalUjian();
+          if (tgls.indexOf(td) !== -1) elT.value = td;
+        } else if (curT && curT.value) {
+          elT.value = curT.value;
+        }
+      }
+      if (elK) {
+        elK.innerHTML = '<option value="">-- Semua Kelas --</option>' + klss.map(function(x){ return '<option value="' + x + '">' + x + '</option>'; }).join('');
+        const curK = document.getElementById('filterKelasKontrol');
+        if (curK && curK.value) elK.value = curK.value;
+      }
+      if (elG) {
+        elG.innerHTML = '<option value="">-- Semua Guru (Sesuai Data Ujian) --</option>' + grus.map(function(x){ return '<option value="' + x + '">' + x + '</option>'; }).join('');
+        const curG = document.getElementById('filterGuruKontrol');
+        if (curG && curG.value) elG.value = curG.value;
+      }
+      if (elKat) {
+        const curKat = document.getElementById('filterKategoriKontrol');
+        elKat.value = (curKat && curKat.value) ? curKat.value : '';
+      }
+      if (elJudul) elJudul.value = '';
+      updateInfoImportHasilUjian();
+    }
+
+    function getFilteredRowsImportHasilUjian() {
+      const mp = (document.getElementById('impHasilMapel') || {}).value || '';
+      const tg = (document.getElementById('impHasilTanggal') || {}).value || '';
+      const kl = (document.getElementById('impHasilKelas') || {}).value || '';
+      const gr = (document.getElementById('impHasilGuru') || {}).value || '';
+      const kt = (document.getElementById('impHasilKategori') || {}).value || '';
+      let rows = _rowsKontrol.filter(function(r){
+        const k = String(r.kategori || '').trim().toUpperCase();
+        return k === 'PTS' || k === 'PAS';
+      });
+      if (mp) rows = rows.filter(function(r){ return (r.mapel || '-') === mp; });
+      if (tg) rows = rows.filter(function(r){ return (r.tanggal || '-') === tg; });
+      if (kl) rows = rows.filter(function(r){ return (r.kelas || '-') === kl; });
+      if (gr) rows = rows.filter(function(r){ return (r.guru || '-') === gr; });
+      if (kt) {
+        const matchKat = rows.filter(function(r){ return String(r.kategori || '').toUpperCase() === kt.toUpperCase(); });
+        if (matchKat.length > 0) rows = matchKat;
+      }
+      return rows;
+    }
+
+    function updateInfoImportHasilUjian() {
+      const infoEl = document.getElementById('impHasilInfo');
+      const btnEl = document.getElementById('btnProsesImportHasilUjian');
+      const rows = getFilteredRowsImportHasilUjian();
+      const validScoreRows = rows.filter(function(r){ return r.score !== undefined && r.score !== null && r.score !== '' && !isNaN(Number(r.score)); });
+      const sudahRows = validScoreRows.filter(function(r){ return r.imported_kbm === true || r._sudahDiKbm === true; });
+      const belumRows = validScoreRows.filter(function(r){ return r.imported_kbm !== true && r._sudahDiKbm !== true; });
+
+      if (infoEl) {
+        if (rows.length === 0) {
+          infoEl.textContent = 'Tidak ada data ujian PTS/PAS yang cocok dengan filter di atas (PH diinput manual).';
+          infoEl.className = 'text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 text-center';
+        } else if (validScoreRows.length === 0) {
+          infoEl.textContent = rows.length + ' data ditemukan, namun belum ada nilai yang selesai.';
+          infoEl.className = 'text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center';
+        } else if (belumRows.length === 0) {
+          infoEl.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> Semua ' + sudahRows.length + ' data nilai untuk filter ini <b>sudah diinput / diimport</b> ke PTS/PAS.';
+          infoEl.className = 'text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center';
+        } else {
+          infoEl.innerHTML = '<b>' + belumRows.length + ' data siap diimport</b> ke Nilai PTS/PAS' + (sudahRows.length > 0 ? ' <span class="text-slate-500">(' + sudahRows.length + ' sudah diinput/diimport dilewati)</span>' : '');
+          infoEl.className = 'text-[10px] font-bold text-teal-800 bg-teal-50 border border-teal-200 rounded-lg px-3 py-2 text-center';
+        }
+      }
+      if (btnEl) btnEl.disabled = (validScoreRows.length === 0);
+    }
+
+    async function bukaModalImportHasilUjian() {
+      const modal = document.getElementById('modalImportHasilUjian');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      if (!_kontrolAllDatesLoaded) {
+        await fetchKontrolUjianOnce(true);
+      } else if (typeof window.kbmTandaiRowsSudahDiKbm === 'function') {
+        await window.kbmTandaiRowsSudahDiKbm(_rowsKontrol);
+        terapkanFilter();
+      }
+      isiDropdownModalImportHasilUjian();
+    }
+
+    function tutupModalImportHasilUjian() {
+      const modal = document.getElementById('modalImportHasilUjian');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function prosesImportHasilUjianKeKbm() {
+      const rows = getFilteredRowsImportHasilUjian();
+      const validScoreRows = rows.filter(function(r){ return r.score !== undefined && r.score !== null && r.score !== '' && !isNaN(Number(r.score)); });
+      if (validScoreRows.length === 0) {
+        showToastKontrolUjian('warning', 'Belum ada nilai ujian yang siap diimport.');
+        return;
+      }
+
+      if (typeof window.kbmResetCekManualCache === 'function') window.kbmResetCekManualCache();
+      if (typeof window.kbmTandaiRowsSudahDiKbm === 'function') {
+        await window.kbmTandaiRowsSudahDiKbm(validScoreRows, (document.getElementById('impHasilKategori') || {}).value || '');
+        terapkanFilter();
+      }
+
+      const belumRows = validScoreRows.filter(function(r){ return r.imported_kbm !== true && r._sudahDiKbm !== true; });
+      const sudahRows = validScoreRows.filter(function(r){ return r.imported_kbm === true || r._sudahDiKbm === true; });
+
+      if (belumRows.length === 0) {
+        updateInfoImportHasilUjian();
+        showToastKontrolUjian('warning', 'Import ditolak! Nilai Anda sudah pernah diinput/diimport sebelumnya (' + sudahRows.length + ' data santri sudah ditandai).', 3800);
+        return;
+      }
+
+      if (typeof window.kbmImportHasilUjianKeAkademik !== 'function') {
+        showToastKontrolUjian('error', 'Modul database KBM belum siap. Silakan muat ulang halaman.');
+        return;
+      }
+
+      const targetKat = (document.getElementById('impHasilKategori') || {}).value || '';
+      const jenisNilai = (document.getElementById('impHasilJenisNilai') || {}).value || 'Tulis';
+      const customJudul = ((document.getElementById('impHasilJudulTugas') || {}).value || '').trim();
+      const customGuru = (document.getElementById('impHasilGuru') || {}).value || '';
+
+      const btn = document.getElementById('btnProsesImportHasilUjian');
+      const oldBtnHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Mengimport...</span>';
+      }
+
+      try {
+        const res = await window.kbmImportHasilUjianKeAkademik(belumRows, {
+          targetKategori: targetKat,
+          jenisNilai: jenisNilai,
+          customJudul: customJudul,
+          customGuru: customGuru
+        });
+
+        const fbUpdates = {};
+        const nowMs = Date.now();
+        (res.markedItems || []).forEach(function(mi) {
+          if (mi.fbKey) {
+            fbUpdates['hasil_ujian/' + mi.fbKey + '/imported_kbm'] = true;
+            fbUpdates['hasil_ujian/' + mi.fbKey + '/imported_tipe'] = mi.tipeTujuan;
+            fbUpdates['hasil_ujian/' + mi.fbKey + '/imported_at'] = nowMs;
+            fbUpdates['hasil_ujian/' + mi.fbKey + '/imported_judul'] = mi.judulFinal;
+          }
+          const localRow = _rowsKontrol.find(function(x){ return x._fbKey === mi.fbKey; });
+          if (localRow) {
+            localRow.imported_kbm = true;
+            localRow.imported_tipe = mi.tipeTujuan;
+            localRow.imported_at = nowMs;
+            localRow.imported_judul = mi.judulFinal;
+          }
+        });
+
+        if (Object.keys(fbUpdates).length > 0) {
+          await dbKontrol.ref().update(fbUpdates);
+        }
+
+        terapkanFilter();
+        updateInfoImportHasilUjian();
+        tutupModalImportHasilUjian();
+
+        const totalSkipped = (res.skippedAlreadyCount || 0) + sudahRows.length;
+        if (res.importedCount > 0) {
+          const msg = totalSkipped > 0
+            ? res.importedCount + ' nilai berhasil diimport ke KBM (' + totalSkipped + ' nilai yang sudah diinput/diimport dilewati).'
+            : 'Berhasil! ' + res.importedCount + ' nilai santri langsung masuk ke Nilai PTS/PAS.';
+          showToastKontrolUjian('success', msg, 3600);
+        } else {
+          showToastKontrolUjian('warning', 'Import ditolak! Nilai santri sudah pernah diinput/diimport sebelumnya.', 3600);
+        }
+      } catch (err) {
+        console.error('prosesImportHasilUjianKeKbm error:', err);
+        showToastKontrolUjian('error', 'Gagal mengimport nilai: ' + (err.message || err), 4000);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = oldBtnHtml;
+        }
+      }
     }
   </script>
 
@@ -1871,7 +2126,7 @@
             </span>
           </div>
         </button>
-        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE : 11.12.2026</p>
+        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE : 13.12.2026</p>
       </div>
     </aside>
 
@@ -2151,6 +2406,10 @@
                       <i class="fa-solid fa-arrows-rotate"></i>
                       <span>REFRESH</span>
                     </button>
+                    <button type="button" onclick="bukaModalImportHasilUjian()" class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1 rounded-lg shadow-sm transition cursor-pointer whitespace-nowrap">
+                      <i class="fa-solid fa-file-import"></i>
+                      <span>IMPORT KE KBM</span>
+                    </button>
                     <button type="button" onclick="bukaModalDownloadHasilUjian()" class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 hover:bg-amber-500 text-slate-900 px-3 py-1 rounded-lg shadow-sm transition cursor-pointer whitespace-nowrap">
                       <i class="fa-solid fa-download"></i>
                       <span>DOWNLOAD</span>
@@ -2181,6 +2440,7 @@
               <div class="px-5 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center gap-5 text-[10px] font-semibold text-slate-600">
                 <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-orange-500"></i> Selesai semua soal</span>
                 <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-slate-400"></i> Belum selesai</span>
+                <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> Sudah diimport ke PTS/PAS</span>
                 <span class="ml-auto text-slate-400">Hemat kuota: auto-refresh 30 detik saat halaman ini dibuka</span>
               </div>
             </div>
@@ -2245,6 +2505,85 @@
                     <button type="button" id="btnProsesDownloadHasilUjian" onclick="downloadHasilUjianExcel()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-lg text-[11px] uppercase tracking-wider shadow transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
                       <i class="fa-solid fa-file-excel"></i>
                       <span>Download Excel</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modal Import / Sinkron Hasil Ujian ke Nilai PH/PTS/PAS -->
+            <div id="modalImportHasilUjian" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-[110] p-4 animate-[fadeIn_0.2s]" onclick="if(event.target===this)tutupModalImportHasilUjian()">
+              <div class="bg-white rounded-xl shadow-2xl max-w-md w-full border border-slate-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-emerald-700 to-teal-600 px-5 py-3 flex items-center justify-between text-white">
+                  <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-file-import text-amber-300 text-base"></i>
+                    <div>
+                      <h3 class="text-xs font-black uppercase tracking-widest">Sinkron / Import Nilai KBM</h3>
+                      <p class="text-[9px] text-emerald-100 font-medium">Kirim Hasil Ujian Online langsung ke Nilai PTS / PAS</p>
+                    </div>
+                  </div>
+                  <button type="button" onclick="tutupModalImportHasilUjian()" class="text-white/80 hover:text-white text-lg leading-none w-6 h-6 flex items-center justify-center rounded hover:bg-white/10 transition cursor-pointer">&times;</button>
+                </div>
+                <div class="p-5 space-y-3">
+                  <p class="text-[10px] text-slate-500 font-semibold text-center -mb-1">Pilih Filter Hasil Ujian yang Ingin Diimport ke KBM</p>
+                  <div>
+                    <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1 tracking-wide">Mata Pelajaran (Mapel)</label>
+                    <select id="impHasilMapel" class="w-full p-2 text-xs border border-slate-300 rounded-lg font-bold text-slate-700 outline-none focus:border-emerald-600 bg-white cursor-pointer">
+                      <option value="">-- Semua Mapel --</option>
+                    </select>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1 tracking-wide">Tanggal</label>
+                      <select id="impHasilTanggal" class="w-full p-2 text-xs border border-slate-300 rounded-lg font-bold text-slate-700 outline-none focus:border-emerald-600 bg-white cursor-pointer">
+                        <option value="">-- Semua Tanggal --</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1 tracking-wide">Kelas</label>
+                      <select id="impHasilKelas" class="w-full p-2 text-xs border border-slate-300 rounded-lg font-bold text-slate-700 outline-none focus:border-emerald-600 bg-white cursor-pointer">
+                        <option value="">-- Semua Kelas --</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1 tracking-wide">Guru Mapel</label>
+                    <select id="impHasilGuru" class="w-full p-2 text-xs border border-slate-300 rounded-lg font-bold text-slate-700 outline-none focus:border-emerald-600 bg-white cursor-pointer">
+                      <option value="">-- Semua Guru (Sesuai Data Ujian) --</option>
+                    </select>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1 tracking-wide">Masuk Ke Nilai</label>
+                      <select id="impHasilKategori" class="w-full p-2 text-xs border border-slate-300 rounded-lg font-bold text-slate-700 outline-none focus:border-emerald-600 bg-white cursor-pointer">
+                        <option value="">Otomatis (PTS / PAS)</option>
+                        <option value="PTS">PTS (Tengah Semester)</option>
+                        <option value="PAS">PAS (Akhir Semester)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1 tracking-wide">Jenis Penilaian</label>
+                      <select id="impHasilJenisNilai" class="w-full p-2 text-xs border border-slate-300 rounded-lg font-bold text-slate-700 outline-none focus:border-emerald-600 bg-white cursor-pointer">
+                        <option value="Tulis" selected>Tulis</option>
+                        <option value="Lisan">Lisan</option>
+                        <option value="Praktek">Praktek</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1 tracking-wide">Judul Tugas / Ujian <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                    <input type="text" id="impHasilJudulTugas" placeholder="Otomatis: Ujian Online PAS - Tanggal..." class="w-full p-2 text-xs border border-slate-300 rounded-lg font-semibold text-slate-700 outline-none focus:border-emerald-600 bg-white" />
+                  </div>
+                  <div id="impHasilInfo" class="text-[10px] font-bold text-teal-800 bg-teal-50 border border-teal-200 rounded-lg px-3 py-2 text-center">
+                    Memuat data hasil ujian...
+                  </div>
+                  <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="tutupModalImportHasilUjian()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-lg text-[10px] uppercase tracking-wider transition cursor-pointer">
+                      Batal
+                    </button>
+                    <button type="button" id="btnProsesImportHasilUjian" onclick="prosesImportHasilUjianKeKbm()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-lg text-[11px] uppercase tracking-wider shadow transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+                      <i class="fa-solid fa-file-import"></i>
+                      <span>Sinkron / Import Nilai</span>
                     </button>
                   </div>
                 </div>
@@ -8364,6 +8703,189 @@
         _kbmMemCache.index = {};
         _kbmMemCache.node = {};
       }
+    };
+
+    window.kbmImportHasilUjianKeAkademik = async function(items, options = {}) {
+      const targetKatOpt = String(options.targetKategori || '').trim().toUpperCase();
+      const jenisNilai = String(options.jenisNilai || 'Tulis').trim() || 'Tulis';
+      const customJudul = String(options.customJudul || '').trim();
+      const customGuru = String(options.customGuru || '').trim();
+
+      const normalizeKlsKbm = (rawKls) => {
+        const m = String(rawKls || '').match(/\b(7|8|9|10|11|12)\b/);
+        return m ? ('Kelas ' + m[1]) : (String(rawKls || '').trim() || 'Lainnya');
+      };
+
+      const findGenderSantri = (r) => {
+        const rawG = String(r.gender || r.jk || '').trim().toUpperCase();
+        if (rawG) return (rawG.startsWith('P') || rawG === 'PUTRI') ? 'P' : 'L';
+        const nm = String(r.nama || '').trim().toLowerCase();
+        if (Array.isArray(globalSantriList) && globalSantriList.length > 0 && nm) {
+          const match = globalSantriList.find(s => String(s.nama || '').trim().toLowerCase() === nm);
+          if (match && match.gender) {
+            const mg = String(match.gender).trim().toUpperCase();
+            return (mg.startsWith('P') || mg === 'PUTRI') ? 'P' : 'L';
+          }
+        }
+        return 'L';
+      };
+
+      const groups = {};
+      items.forEach(r => {
+        const rawKat = String(r.kategori || '').trim().toUpperCase();
+        if (rawKat === 'PH') return;
+        const tipeTujuan = (targetKatOpt === 'PTS' || targetKatOpt === 'PAS')
+          ? targetKatOpt
+          : ((rawKat === 'PTS' || rawKat === 'PAS') ? rawKat : 'PAS');
+        const klsKbm = normalizeKlsKbm(r.kelas);
+        const mpl = String(r.mapel || 'Umum').trim();
+        const klsKey = window.kbmSanitizeKey(klsKbm);
+        const mplKey = window.kbmSanitizeKey(mpl);
+        const gk = tipeTujuan + '::' + klsKey + '::' + mplKey;
+        if (!groups[gk]) {
+          groups[gk] = { tipeTujuan, klsKbm, mpl, klsKey, mplKey, rows: [] };
+        }
+        groups[gk].rows.push(r);
+      });
+
+      let importedCount = 0;
+      let skippedAlreadyCount = 0;
+      const markedItems = [];
+      const affectedTipes = new Set();
+
+      for (const gk of Object.keys(groups)) {
+        const grp = groups[gk];
+        const akademikPath = `akademik/${grp.tipeTujuan}/${grp.klsKey}/${grp.mplKey}`;
+        const akademikRef = ref(dbKBM, akademikPath);
+
+        const existingSnap = await get(akademikRef);
+        const existingData = existingSnap.val() || {};
+        const existingValues = Object.values(existingData);
+
+        const tasks = [];
+        const genderFlags = {};
+
+        for (const r of grp.rows) {
+          const namaSantri = String(r.nama || '').trim();
+          const skorNum = Math.round(Number(r.score));
+          const guruFinal = customGuru || String(r.guru || 'Guru Mapel').trim();
+          const judulFinal = customJudul || (`Ujian Online ${grp.tipeTujuan}` + (r.tanggal ? ` (${r.tanggal})` : ''));
+          const genderAsli = findGenderSantri(r);
+
+          const isDup = existingValues.some(ev => {
+            if (!ev || typeof ev !== 'object') return false;
+            if (r._fbKey && ev.imported_from_key && ev.imported_from_key === r._fbKey) return true;
+            const evNama = String(ev.nama || '').trim().toLowerCase();
+            if (evNama !== namaSantri.toLowerCase()) return false;
+            const evSkorStr = String(ev.skor ?? '').trim();
+            return evSkorStr !== '' && evSkorStr !== '-' && !isNaN(Number(evSkorStr));
+          });
+
+          if (isDup) {
+            skippedAlreadyCount++;
+            markedItems.push({ fbKey: r._fbKey, tipeTujuan: grp.tipeTujuan, judulFinal });
+            continue;
+          }
+
+          genderFlags[genderAsli] = true;
+          tasks.push(push(akademikRef, {
+            nama: namaSantri,
+            kelas: grp.klsKbm,
+            gender: genderAsli,
+            skor: skorNum,
+            mapel: grp.mpl,
+            nama_guru: guruFinal,
+            kategori: jenisNilai,
+            nama_tugas: judulFinal,
+            imported_from_key: r._fbKey || null,
+            timestamp: Date.now()
+          }));
+
+          importedCount++;
+          markedItems.push({ fbKey: r._fbKey, tipeTujuan: grp.tipeTujuan, judulFinal });
+        }
+
+        if (tasks.length > 0) {
+          const idxUpdates = { [`akademik_index/${grp.tipeTujuan}/${grp.klsKey}/${grp.mplKey}/updatedAt`]: Date.now() };
+          Object.keys(genderFlags).forEach(g => {
+            idxUpdates[`akademik_index/${grp.tipeTujuan}/${grp.klsKey}/${grp.mplKey}/g/${g}`] = true;
+          });
+          tasks.push(update(ref(dbKBM), idxUpdates));
+          await Promise.all(tasks);
+          affectedTipes.add(grp.tipeTujuan);
+        }
+      }
+
+      affectedTipes.forEach(t => window.kbmInvalidateAkademikCache(t));
+      return { importedCount, skippedAlreadyCount, markedItems };
+    };
+
+    const _kbmCekManualNodeCache = {};
+    window.kbmResetCekManualCache = function() {
+      Object.keys(_kbmCekManualNodeCache).forEach(k => delete _kbmCekManualNodeCache[k]);
+    };
+
+    window.kbmTandaiRowsSudahDiKbm = async function(rows, forceTargetKat) {
+      if (!Array.isArray(rows) || rows.length === 0) return false;
+      const normalizeKlsKbm = (rawKls) => {
+        const m = String(rawKls || '').match(/\b(7|8|9|10|11|12)\b/);
+        return m ? ('Kelas ' + m[1]) : (String(rawKls || '').trim() || 'Lainnya');
+      };
+      const optKat = String(forceTargetKat || '').trim().toUpperCase();
+      const neededNodes = {};
+
+      rows.forEach(r => {
+        const rawKat = String(r.kategori || '').trim().toUpperCase();
+        if (rawKat !== 'PTS' && rawKat !== 'PAS') return;
+        const tipeTujuan = (optKat === 'PTS' || optKat === 'PAS') ? optKat : rawKat;
+        const klsKey = window.kbmSanitizeKey(normalizeKlsKbm(r.kelas));
+        const mplKey = window.kbmSanitizeKey(String(r.mapel || 'Umum').trim());
+        const nodeKey = `${tipeTujuan}::${klsKey}::${mplKey}`;
+        if (!neededNodes[nodeKey]) {
+          neededNodes[nodeKey] = { tipeTujuan, klsKey, mplKey };
+        }
+      });
+
+      const toFetch = Object.keys(neededNodes).filter(nk => !_kbmCekManualNodeCache[nk]);
+      if (toFetch.length > 0) {
+        await Promise.all(toFetch.map(async (nk) => {
+          const info = neededNodes[nk];
+          try {
+            const snap = await get(ref(dbKBM, `akademik/${info.tipeTujuan}/${info.klsKey}/${info.mplKey}`));
+            const val = snap.val() || {};
+            const nameSet = new Set();
+            Object.values(val).forEach(ev => {
+              if (!ev || typeof ev !== 'object') return;
+              const nm = String(ev.nama || '').trim().toLowerCase();
+              const sk = String(ev.skor ?? '').trim();
+              if (nm && sk !== '' && sk !== '-' && !isNaN(Number(sk))) {
+                nameSet.add(nm);
+              }
+            });
+            _kbmCekManualNodeCache[nk] = nameSet;
+          } catch (e) {
+            _kbmCekManualNodeCache[nk] = new Set();
+          }
+        }));
+      }
+
+      let changed = false;
+      rows.forEach(r => {
+        const rawKat = String(r.kategori || '').trim().toUpperCase();
+        if (rawKat !== 'PTS' && rawKat !== 'PAS') return;
+        const tipeTujuan = (optKat === 'PTS' || optKat === 'PAS') ? optKat : rawKat;
+        const klsKey = window.kbmSanitizeKey(normalizeKlsKbm(r.kelas));
+        const mplKey = window.kbmSanitizeKey(String(r.mapel || 'Umum').trim());
+        const nk = `${tipeTujuan}::${klsKey}::${mplKey}`;
+        const nameSet = _kbmCekManualNodeCache[nk];
+        const nm = String(r.nama || '').trim().toLowerCase();
+        const ada = !!(nameSet && nm && nameSet.has(nm));
+        if (r._sudahDiKbm !== ada) {
+          r._sudahDiKbm = ada;
+          changed = true;
+        }
+      });
+      return changed;
     };
 
     // Mendukung struktur baru (akademik/{tipe}/{kelas}/{mapel}/{pushId}) & fallback struktur lama (flat) + anti-duplikat _fbKey
