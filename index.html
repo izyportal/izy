@@ -8,14 +8,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="IZY PORTAL" />
-  <title>IZY PORTAL - PPS. IBNUL JAUZY</title>
+  <title>IZY PORTAL</title>
   <link rel="icon" type="image/png" href="https://i.postimg.cc/3NyRWS31/Logo-hijau-png.png" />
   <link rel="apple-touch-icon" href="https://i.postimg.cc/3NyRWS31/Logo-hijau-png.png" />
   <script>
     (function () {
       try {
         var manifest = {
-          name: "IZY PORTAL - PPS. IBNUL JAUZY",
+          name: "IZY PORTAL",
           short_name: "IZY PORTAL",
           start_url: window.location.href,
           display: "standalone",
@@ -337,17 +337,17 @@
       const elKat = document.getElementById('dlHasilKategori');
 
       if (elM) {
-        elM.innerHTML = '<option value="">-- Semua Mapel --</option>' + mapels.map(function(x){ return '<option value="' + x + '">' + x + '</option>'; }).join('');
+        elM.innerHTML = '<option value="">-- Pilih --</option>' + mapels.map(function(x){ return '<option value="' + x + '">' + x + '</option>'; }).join('');
         const curM = document.getElementById('filterMapelKontrol');
         if (curM && curM.value) elM.value = curM.value;
       }
       if (elT) {
-        elT.innerHTML = '<option value="">-- Semua Tanggal --</option>' + tgls.map(function(x){ return '<option value="' + x + '">' + x + '</option>'; }).join('');
+        elT.innerHTML = '<option value="">-- Pilih --</option>' + tgls.map(function(x){ return '<option value="' + x + '">' + x + '</option>'; }).join('');
         const curT = document.getElementById('filterTanggalKontrol');
         if (curT && curT.value) elT.value = curT.value;
       }
       if (elK) {
-        elK.innerHTML = '<option value="">-- Semua Kelas --</option>' + klss.map(function(x){ return '<option value="' + x + '">' + x + '</option>'; }).join('');
+        elK.innerHTML = '<option value="">-- Pilih --</option>' + klss.map(function(x){ return '<option value="' + x + '">' + x + '</option>'; }).join('');
         const curK = document.getElementById('filterKelasKontrol');
         if (curK && curK.value) elK.value = curK.value;
       }
@@ -542,7 +542,7 @@
       if (window.ExcelJS && window.saveAs) {
         try {
           const wb = new ExcelJS.Workbook();
-          wb.creator = 'IZY PORTAL - PPS. IBNUL JAUZY';
+          wb.creator = 'IZY PORTAL';
           wb.created = now;
           const ws = wb.addWorksheet('Hasil Ujian', {
             pageSetup: {
@@ -734,6 +734,21 @@
       }
     }
 
+    function togglePassImportHasilUjian() {
+      const inp = document.getElementById('impHasilPassword');
+      const icon = document.getElementById('eyeIconImportHasilUjian');
+      if (!inp || !icon) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+      } else {
+        inp.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+      }
+    }
+
     function isiDropdownModalImportHasilUjian() {
       const mapels = [], tgls = [], klss = [], grus = [];
       _rowsKontrol.forEach(function(r){
@@ -776,7 +791,7 @@
         if (curK && curK.value) elK.value = curK.value;
       }
       if (elG) {
-        elG.innerHTML = '<option value="">-- Semua Guru (Sesuai Data Ujian) --</option>' + grus.map(function(x){ return '<option value="' + x + '">' + x + '</option>'; }).join('');
+        elG.innerHTML = '<option value="">-- Pilih --</option>' + grus.map(function(x){ return '<option value="' + x + '">' + x + '</option>'; }).join('');
         const curG = document.getElementById('filterGuruKontrol');
         if (curG && curG.value) elG.value = curG.value;
       }
@@ -785,6 +800,16 @@
         elKat.value = (curKat && curKat.value) ? curKat.value : '';
       }
       if (elJudul) elJudul.value = '';
+      const elPass = document.getElementById('impHasilPassword');
+      const elEye = document.getElementById('eyeIconImportHasilUjian');
+      if (elPass) {
+        elPass.value = '';
+        elPass.type = 'password';
+      }
+      if (elEye) {
+        elEye.classList.remove('fa-eye-slash');
+        elEye.classList.add('fa-eye');
+      }
       updateInfoImportHasilUjian();
     }
 
@@ -830,6 +855,25 @@
         } else {
           infoEl.innerHTML = '<b>' + belumRows.length + ' data siap diimport</b> ke Nilai PTS/PAS' + (sudahRows.length > 0 ? ' <span class="text-slate-500">(' + sudahRows.length + ' sudah diinput/diimport dilewati)</span>' : '');
           infoEl.className = 'text-[10px] font-bold text-teal-800 bg-teal-50 border border-teal-200 rounded-lg px-3 py-2 text-center';
+        }
+      }
+      const passLabelEl = document.getElementById('impHasilGuruPassLabel');
+      if (passLabelEl) {
+        const selectedGuru = (document.getElementById('impHasilGuru') || {}).value || '';
+        const sourceRows = belumRows.length > 0 ? belumRows : validScoreRows;
+        const gurus = [];
+        sourceRows.forEach(function(r) {
+          const g = String(r.guru || '').trim();
+          if (g && g !== '-' && gurus.indexOf(g) === -1) gurus.push(g);
+        });
+        if (selectedGuru) {
+          passLabelEl.textContent = '(' + selectedGuru + ')';
+        } else if (gurus.length === 1) {
+          passLabelEl.textContent = '(' + gurus[0] + ')';
+        } else if (gurus.length > 1) {
+          passLabelEl.textContent = '(Pilih Mapel / Guru dulu)';
+        } else {
+          passLabelEl.textContent = '';
         }
       }
       if (btnEl) btnEl.disabled = (validScoreRows.length === 0);
@@ -885,6 +929,44 @@
       const jenisNilai = (document.getElementById('impHasilJenisNilai') || {}).value || 'Tulis';
       const customJudul = ((document.getElementById('impHasilJudulTugas') || {}).value || '').trim();
       const customGuru = (document.getElementById('impHasilGuru') || {}).value || '';
+
+      const distinctGurus = [];
+      belumRows.forEach(function(r) {
+        const g = String(r.guru || '').trim();
+        if (g && g !== '-' && distinctGurus.indexOf(g) === -1) distinctGurus.push(g);
+      });
+      if (!customGuru && distinctGurus.length > 1) {
+        showToastKontrolUjian('warning', 'Terdapat ' + distinctGurus.length + ' guru berbeda pada filter ini. Silakan pilih Mata Pelajaran atau Guru Mapel terlebih dahulu.', 4000);
+        return;
+      }
+      const targetGuruAuth = customGuru || distinctGurus[0] || '';
+      if (!targetGuruAuth) {
+        showToastKontrolUjian('warning', 'Guru Mapel belum terdeteksi. Silakan pilih Guru Mapel terlebih dahulu.', 3500);
+        return;
+      }
+      const passEl = document.getElementById('impHasilPassword');
+      const inputPass = passEl ? String(passEl.value || '').trim() : '';
+      if (!inputPass) {
+        showToastKontrolUjian('warning', 'Harap masukkan password guru mapel (' + targetGuruAuth + ') terlebih dahulu!', 3500);
+        if (passEl) passEl.focus();
+        return;
+      }
+      if (typeof window.getPasswordForStaf !== 'function' || typeof window.verifyStafPassword !== 'function') {
+        showToastKontrolUjian('error', 'Modul otorisasi guru belum siap. Silakan muat ulang halaman.', 3500);
+        return;
+      }
+      if (window.getPasswordForStaf(targetGuruAuth) === null) {
+        showToastKontrolUjian('error', 'Data password guru (' + targetGuruAuth + ') tidak ditemukan di sistem otorisasi.', 3800);
+        return;
+      }
+      if (!window.verifyStafPassword(targetGuruAuth, inputPass)) {
+        showToastKontrolUjian('error', 'Password guru (' + targetGuruAuth + ') salah! Import nilai dibatalkan.', 3500);
+        if (passEl) {
+          passEl.focus();
+          passEl.select();
+        }
+        return;
+      }
 
       const btn = document.getElementById('btnProsesImportHasilUjian');
       const oldBtnHtml = btn ? btn.innerHTML : '';
@@ -2452,14 +2534,12 @@
                   <div class="flex items-center gap-2.5">
                     <i class="fa-solid fa-file-excel text-amber-300 text-base"></i>
                     <div>
-                      <h3 class="text-xs font-black uppercase tracking-widest">Download Hasil Ujian</h3>
-                      <p class="text-[9px] text-sky-100 font-medium">Rekap Hasil Ujian Santri &mdash; Format Excel (Ukuran A4)</p>
+                      <h3 class="text-xs font-black uppercase tracking-widest">Export Nilai Hasil Ujian</h3>
                     </div>
                   </div>
                   <button type="button" onclick="tutupModalDownloadHasilUjian()" class="text-white/80 hover:text-white text-lg leading-none w-6 h-6 flex items-center justify-center rounded hover:bg-white/10 transition cursor-pointer">&times;</button>
                 </div>
                 <div class="p-5 space-y-3">
-                  <p class="text-[10px] text-slate-500 font-semibold text-center -mb-1">Pilih Filter Hasil Ujian yang Ingin Didownload</p>
                   <div>
                     <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1 tracking-wide">Mata Pelajaran (Mapel)</label>
                     <select id="dlHasilMapel" class="w-full p-2 text-xs border border-slate-300 rounded-lg font-bold text-slate-700 outline-none focus:border-sky-600 bg-white cursor-pointer">
@@ -2504,7 +2584,7 @@
                     </button>
                     <button type="button" id="btnProsesDownloadHasilUjian" onclick="downloadHasilUjianExcel()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-lg text-[11px] uppercase tracking-wider shadow transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
                       <i class="fa-solid fa-file-excel"></i>
-                      <span>Download Excel</span>
+                      <span>EXPORT SEKARANG</span>
                     </button>
                   </div>
                 </div>
@@ -2518,45 +2598,44 @@
                   <div class="flex items-center gap-2.5">
                     <i class="fa-solid fa-file-import text-amber-300 text-base"></i>
                     <div>
-                      <h3 class="text-xs font-black uppercase tracking-widest">Sinkron / Import Nilai KBM</h3>
+                      <h3 class="text-xs font-black uppercase tracking-widest">Import Nilai Hasil Ujian</h3>
                       <p class="text-[9px] text-emerald-100 font-medium">Kirim Hasil Ujian Online langsung ke Nilai PTS / PAS</p>
                     </div>
                   </div>
                   <button type="button" onclick="tutupModalImportHasilUjian()" class="text-white/80 hover:text-white text-lg leading-none w-6 h-6 flex items-center justify-center rounded hover:bg-white/10 transition cursor-pointer">&times;</button>
                 </div>
                 <div class="p-5 space-y-3">
-                  <p class="text-[10px] text-slate-500 font-semibold text-center -mb-1">Pilih Filter Hasil Ujian yang Ingin Diimport ke KBM</p>
                   <div>
                     <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1 tracking-wide">Mata Pelajaran (Mapel)</label>
                     <select id="impHasilMapel" class="w-full p-2 text-xs border border-slate-300 rounded-lg font-bold text-slate-700 outline-none focus:border-emerald-600 bg-white cursor-pointer">
-                      <option value="">-- Semua Mapel --</option>
+                      <option value="">-- Pilih --</option>
                     </select>
                   </div>
                   <div class="grid grid-cols-2 gap-3">
                     <div>
                       <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1 tracking-wide">Tanggal</label>
                       <select id="impHasilTanggal" class="w-full p-2 text-xs border border-slate-300 rounded-lg font-bold text-slate-700 outline-none focus:border-emerald-600 bg-white cursor-pointer">
-                        <option value="">-- Semua Tanggal --</option>
+                        <option value="">-- Pilih --</option>
                       </select>
                     </div>
                     <div>
                       <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1 tracking-wide">Kelas</label>
                       <select id="impHasilKelas" class="w-full p-2 text-xs border border-slate-300 rounded-lg font-bold text-slate-700 outline-none focus:border-emerald-600 bg-white cursor-pointer">
-                        <option value="">-- Semua Kelas --</option>
+                        <option value="">-- Pilih --</option>
                       </select>
                     </div>
                   </div>
                   <div>
                     <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1 tracking-wide">Guru Mapel</label>
                     <select id="impHasilGuru" class="w-full p-2 text-xs border border-slate-300 rounded-lg font-bold text-slate-700 outline-none focus:border-emerald-600 bg-white cursor-pointer">
-                      <option value="">-- Semua Guru (Sesuai Data Ujian) --</option>
+                      <option value="">-- Pilih --</option>
                     </select>
                   </div>
                   <div class="grid grid-cols-2 gap-3">
                     <div>
                       <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1 tracking-wide">Masuk Ke Nilai</label>
                       <select id="impHasilKategori" class="w-full p-2 text-xs border border-slate-300 rounded-lg font-bold text-slate-700 outline-none focus:border-emerald-600 bg-white cursor-pointer">
-                        <option value="">Otomatis (PTS / PAS)</option>
+                        <option value="">-- Pilih --</option>
                         <option value="PTS">PTS (Tengah Semester)</option>
                         <option value="PAS">PAS (Akhir Semester)</option>
                       </select>
@@ -2574,6 +2653,15 @@
                     <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1 tracking-wide">Judul Tugas / Ujian <span class="text-slate-400 font-normal">(Opsional)</span></label>
                     <input type="text" id="impHasilJudulTugas" placeholder="Otomatis: Ujian Online PAS - Tanggal..." class="w-full p-2 text-xs border border-slate-300 rounded-lg font-semibold text-slate-700 outline-none focus:border-emerald-600 bg-white" />
                   </div>
+                  <div>
+                    <label class="block text-[9px] font-bold text-rose-600 uppercase mb-1 tracking-wide">Password Guru Mapel <span id="impHasilGuruPassLabel" class="text-rose-700 font-extrabold"></span> <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                      <input type="password" id="impHasilPassword" placeholder="Masukkan password guru mapel..." autocomplete="new-password" class="w-full p-2 pr-9 text-xs border border-slate-300 rounded-lg font-bold text-slate-700 outline-none focus:border-rose-500 bg-white" />
+                      <button type="button" onclick="togglePassImportHasilUjian()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer" title="Tampilkan / Sembunyikan Password">
+                        <i id="eyeIconImportHasilUjian" class="fa-solid fa-eye text-xs"></i>
+                      </button>
+                    </div>
+                  </div>
                   <div id="impHasilInfo" class="text-[10px] font-bold text-teal-800 bg-teal-50 border border-teal-200 rounded-lg px-3 py-2 text-center">
                     Memuat data hasil ujian...
                   </div>
@@ -2583,7 +2671,7 @@
                     </button>
                     <button type="button" id="btnProsesImportHasilUjian" onclick="prosesImportHasilUjianKeKbm()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-lg text-[11px] uppercase tracking-wider shadow transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
                       <i class="fa-solid fa-file-import"></i>
-                      <span>Sinkron / Import Nilai</span>
+                      <span>Import Sekarang</span>
                     </button>
                   </div>
                 </div>
@@ -9421,6 +9509,8 @@
       if (expected === null) return false;
       return String(inputPass).trim() === expected;
     }
+    window.getPasswordForStaf = getPasswordForStaf;
+    window.verifyStafPassword = verifyStafPassword;
 
     function getJadwalAllowedForGuru(namaGuru) {
       if (!namaGuru) return [];
