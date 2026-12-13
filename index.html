@@ -8,14 +8,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="IZY PORTAL" />
-  <title>IZY PORTAL</title>
+  <title>IZY PORTAL - PPS. IBNUL JAUZY</title>
   <link rel="icon" type="image/png" href="https://i.postimg.cc/3NyRWS31/Logo-hijau-png.png" />
   <link rel="apple-touch-icon" href="https://i.postimg.cc/3NyRWS31/Logo-hijau-png.png" />
   <script>
     (function () {
       try {
         var manifest = {
-          name: "IZY PORTAL",
+          name: "IZY PORTAL - PPS. IBNUL JAUZY",
           short_name: "IZY PORTAL",
           start_url: window.location.href,
           display: "standalone",
@@ -542,7 +542,7 @@
       if (window.ExcelJS && window.saveAs) {
         try {
           const wb = new ExcelJS.Workbook();
-          wb.creator = 'IZY PORTAL';
+          wb.creator = 'IZY PORTAL - PPS. IBNUL JAUZY';
           wb.created = now;
           const ws = wb.addWorksheet('Hasil Ujian', {
             pageSetup: {
@@ -2126,7 +2126,7 @@
             </span>
           </div>
         </button>
-        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE : 13.12.2026</p>
+        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE : 11.12.2026</p>
       </div>
     </aside>
 
@@ -2408,11 +2408,11 @@
                     </button>
                     <button type="button" onclick="bukaModalImportHasilUjian()" class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1 rounded-lg shadow-sm transition cursor-pointer whitespace-nowrap">
                       <i class="fa-solid fa-file-import"></i>
-                      <span>IMPORT KE KBM</span>
+                      <span>IMPORT</span>
                     </button>
                     <button type="button" onclick="bukaModalDownloadHasilUjian()" class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider bg-amber-400 hover:bg-amber-500 text-slate-900 px-3 py-1 rounded-lg shadow-sm transition cursor-pointer whitespace-nowrap">
                       <i class="fa-solid fa-download"></i>
-                      <span>DOWNLOAD</span>
+                      <span>EXPORT</span>
                     </button>
                   </div>
                 </div>
@@ -13484,18 +13484,54 @@ ${bodyHtml}
 
       dataSantri.rincianData.forEach((item, idx) => {
         formContainer.innerHTML += `
-          <div class="flex items-center justify-between gap-3">
-            <label class="text-[10px] font-bold text-slate-500 uppercase">Nilai Ke-${idx + 1}</label>
-            <input type="number" class="w-20 p-1.5 text-xs border border-slate-300 rounded text-center outline-none focus:border-teal-600 font-bold input-nilai-edit-rekap" 
-                   data-key="${item.firebaseKey}" 
-                   data-path="${item.firebasePath || ''}" 
-                   value="${item.skor}">
+          <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg border border-transparent transition row-edit-nilai-rekap">
+            <label class="text-[10px] font-bold text-slate-500 uppercase label-edit-nilai-rekap">Nilai Ke-${idx + 1}</label>
+            <div class="flex items-center gap-1.5">
+              <input type="number" class="w-20 p-1.5 text-xs border border-slate-300 rounded text-center outline-none focus:border-teal-600 font-bold input-nilai-edit-rekap bg-white transition" 
+                     data-key="${item.firebaseKey}" 
+                     data-path="${item.firebasePath || ''}" 
+                     value="${item.skor}">
+              <button type="button" onclick="toggleHapusNilaiEdit(this)" title="Hapus nilai ini" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center transition cursor-pointer shrink-0 btn-hapus-nilai-rekap">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
           </div>
         `;
       });
 
       document.getElementById('modalEditNilai').classList.remove('hidden'); 
     }
+
+    window.toggleHapusNilaiEdit = function(btn) {
+      const row = btn.closest('.row-edit-nilai-rekap');
+      if (!row) return;
+      const input = row.querySelector('.input-nilai-edit-rekap');
+      const label = row.querySelector('.label-edit-nilai-rekap');
+      if (!input) return;
+
+      const akanHapus = input.getAttribute('data-delete') !== 'true';
+      if (akanHapus) {
+        input.setAttribute('data-delete', 'true');
+        input.disabled = true;
+        input.classList.add('opacity-50', 'line-through', 'bg-rose-50', 'border-rose-300');
+        row.classList.add('bg-rose-50/70', 'border-rose-200');
+        if (label) label.classList.add('line-through', 'text-rose-500');
+        btn.title = 'Batal hapus';
+        btn.classList.remove('bg-rose-50', 'hover:bg-rose-100', 'text-rose-600', 'border-rose-200');
+        btn.classList.add('bg-slate-200', 'hover:bg-slate-300', 'text-slate-700', 'border-slate-300');
+        btn.innerHTML = '<i class="fa-solid fa-rotate-left text-xs"></i>';
+      } else {
+        input.removeAttribute('data-delete');
+        input.disabled = false;
+        input.classList.remove('opacity-50', 'line-through', 'bg-rose-50', 'border-rose-300');
+        row.classList.remove('bg-rose-50/70', 'border-rose-200');
+        if (label) label.classList.remove('line-through', 'text-rose-500');
+        btn.title = 'Hapus nilai ini';
+        btn.classList.remove('bg-slate-200', 'hover:bg-slate-300', 'text-slate-700', 'border-slate-300');
+        btn.classList.add('bg-rose-50', 'hover:bg-rose-100', 'text-rose-600', 'border-rose-200');
+        btn.innerHTML = '<i class="fa-solid fa-trash-can text-xs"></i>';
+      }
+    };
 
     window.simpanEditRekapNilai = async function() {
       const passwordInput = document.getElementById('inputPasswordGuruNilai').value.trim();
@@ -13521,19 +13557,26 @@ ${bodyHtml}
         const inputs = document.querySelectorAll('.input-nilai-edit-rekap');
         
         let dataUpdates = {};
+        let deletedCount = 0;
         inputs.forEach(input => {
           const fbKey = input.getAttribute('data-key');
           const fbPath = input.getAttribute('data-path') || `akademik/${tipe}/${fbKey}`;
-          let nilaiBaru = input.value.trim();
-          nilaiBaru = nilaiBaru === '' ? 0 : parseInt(nilaiBaru); 
-          dataUpdates[`${fbPath}/skor`] = nilaiBaru;
-          dataUpdates[`${fbPath}/timestamp_update_nilai`] = Date.now();
+          if (input.getAttribute('data-delete') === 'true') {
+            dataUpdates[fbPath] = null;
+            deletedCount++;
+          } else {
+            let nilaiBaru = input.value.trim();
+            nilaiBaru = nilaiBaru === '' ? 0 : parseInt(nilaiBaru); 
+            dataUpdates[`${fbPath}/skor`] = nilaiBaru;
+            dataUpdates[`${fbPath}/timestamp_update_nilai`] = Date.now();
+          }
         });
 
         await update(ref(dbKBM), dataUpdates); 
         window.kbmInvalidateAkademikCache(tipe);
+        if (typeof window.kbmResetCekManualCache === 'function') window.kbmResetCekManualCache();
         document.getElementById('modalEditNilai').classList.add('hidden'); 
-        Swal.fire('Berhasil', 'Nilai berhasil diperbarui!', 'success');
+        Swal.fire('Berhasil', deletedCount > 0 ? `${deletedCount} nilai berhasil dihapus dan data diperbarui!` : 'Nilai berhasil diperbarui!', 'success');
         window.fetchDataRekapNilai(true);
       } catch (error) {
         console.error("Gagal memproses request:", error);
