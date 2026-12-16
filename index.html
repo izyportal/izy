@@ -5582,6 +5582,7 @@
                             <th class="border border-teal-100 px-3 py-2">Juz yang Ditasmi'</th>
                             <th class="border border-teal-100 px-3 py-2">Halaqoh</th>
                             <th class="border border-teal-100 px-3 py-2">Nilai</th>
+                            <th class="border border-teal-100 px-3 py-2 text-center">Sertifikat</th>
                           </tr>
                         </thead>
                         <tbody id="tasmiTbody"></tbody>
@@ -5597,6 +5598,33 @@
               </div>
             </div>
           </section>
+
+          <!-- Modal Preview & Export PDF Sertifikat Tasmi' -->
+          <div id="tasmiCertModal" class="fixed inset-0 z-[1050] hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-3 md:p-6">
+            <div class="bg-white rounded-2xl shadow-2xl border border-teal-200 w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden">
+              <div class="bg-gradient-to-r from-teal-800 via-teal-700 to-orange-600 px-5 py-3 flex items-center justify-between text-white shrink-0">
+                <div class="flex items-center gap-2.5">
+                  <i class="fa-solid fa-award text-amber-300 text-lg"></i>
+                  <div>
+                    <h3 class="text-xs font-black uppercase tracking-wider">Preview Sertifikat Tasmi' Al-Qur'an (A4)</h3>
+                    <p class="text-[10px] text-teal-100">Khusus santri tasmi' 3 juz atau lebih dalam sekali majelis</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="tasmiExportPdfSertifikat()" class="px-3.5 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-extrabold uppercase tracking-wider shadow-md flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-file-pdf"></i> Export PDF (A4)
+                  </button>
+                  <button type="button" onclick="tasmiTutupSertifikat()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold uppercase tracking-wider transition cursor-pointer">
+                    Tutup
+                  </button>
+                </div>
+              </div>
+              <div id="tasmiCertPreviewWrap" class="flex-1 overflow-auto bg-slate-200/80 p-4 flex items-start justify-center">
+                <div id="tasmiCertPreviewBox" class="shadow-2xl bg-white origin-top"></div>
+              </div>
+            </div>
+          </div>
+          <iframe id="tasmiCertPrintFrame" style="position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;" title="Print Sertifikat Tasmi"></iframe>
 
           <style>
             .itm-modal-overlay, .itm-toast-overlay { position:fixed; inset:0; background:rgba(15,23,42,0.6); display:none; align-items:center; justify-content:center; z-index:1001; backdrop-filter:blur(4px); opacity:0; transition:opacity .3s ease; }
@@ -15237,8 +15265,278 @@ ${bodyHtml}
     // ============================
     let rekapTasmiTerisi = false;
     let semuaDataTasmi = [];
+    let tasmiKelasMap = {};
+    let tasmiFilteredCache = [];
+    let tasmiActiveCertData = null;
     let halamanTasmi = 1;
     const barisPerHalTasmi = 14;
+    const tasmiParseJuzList = (juzVal) => {
+      let arr = [];
+      if (Array.isArray(juzVal)) {
+        arr = juzVal.map(x => Number(String(x).trim()));
+      } else if (typeof juzVal === 'string') {
+        const parts = juzVal.split(/[,;]+/);
+        parts.forEach(p => {
+          const t = p.trim();
+          const rangeMatch = t.match(/^(\d+)\s*-\s*(\d+)$/);
+          if (rangeMatch) {
+            const a = parseInt(rangeMatch[1], 10);
+            const b = parseInt(rangeMatch[2], 10);
+            const lo = Math.min(a, b), hi = Math.max(a, b);
+            for (let k = lo; k <= hi; k++) arr.push(k);
+          } else {
+            const n = Number(t);
+            if (!isNaN(n)) arr.push(n);
+          }
+        });
+      } else if (typeof juzVal === 'number') {
+        arr = [juzVal];
+      }
+      return [...new Set(arr.filter(x => !isNaN(x) && x >= 1 && x <= 30))];
+    };
+    const tasmiGetKelas = (d) => {
+      if (d && d.kelas && String(d.kelas).trim() && String(d.kelas).trim() !== '-') {
+        return String(d.kelas).trim();
+      }
+      const key = String((d && d.namaSantri) || '').trim().toLowerCase();
+      return tasmiKelasMap[key] || '-';
+    };
+    const tasmiEsc = (str) => String(str || '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const tasmiBuildSertifikatHtml = (d, forPrint = false) => {
+      const nama = String(d.namaSantri || '-').trim();
+      const kelas = tasmiGetKelas(d);
+      const juzList = tasmiParseJuzList(d.juz);
+      const jmlJuz = juzList.length;
+      const juzText = juzList.join(', ');
+      const tanggal = formatTanggalTasmi(d.tanggal);
+      const halaqoh = String(d.ustadz || '-').trim();
+      const nilai = String(d.nilai || '-').trim();
+
+      const mKls = kelas.match(/\d+/);
+      const klsNum = mKls ? parseInt(mKls[0], 10) : 0;
+      const isSma = (klsNum >= 10 && klsNum <= 12) || /sma|ma\b|mipa|ips/i.test(kelas);
+      const jenjangLabel = isSma ? 'Ulya' : 'Wustha';
+      const kepsekNama = isSma ? 'Ust. Rahmat Saleh Siregar, S.Sos.' : 'Ust. Sabta Bukhari Muslim, S.Pd.I.';
+      const kepsekJabatan = isSma ? 'Kepala Sekolah Ulya' : 'Kepala Sekolah Wustha';
+      const mudirNama = 'Ust. Suharman, A.Md.';
+      const logoUrl = 'https://i.ibb.co.com/4cZvL7B/Logo-IZY-PNG.png';
+
+      const batikSvg = encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">` +
+        `<rect width="60" height="60" fill="#0f766e"/>` +
+        `<circle cx="30" cy="30" r="22" fill="none" stroke="#f97316" stroke-width="1.6" stroke-opacity="0.72"/>` +
+        `<circle cx="0" cy="0" r="22" fill="none" stroke="#14b8a6" stroke-width="1.4" stroke-opacity="0.65"/>` +
+        `<circle cx="60" cy="0" r="22" fill="none" stroke="#14b8a6" stroke-width="1.4" stroke-opacity="0.65"/>` +
+        `<circle cx="0" cy="60" r="22" fill="none" stroke="#14b8a6" stroke-width="1.4" stroke-opacity="0.65"/>` +
+        `<circle cx="60" cy="60" r="22" fill="none" stroke="#14b8a6" stroke-width="1.4" stroke-opacity="0.65"/>` +
+        `<path d="M30 12 L36 24 L48 30 L36 36 L30 48 L24 36 L12 30 L24 24 Z" fill="#f97316" fill-opacity="0.28" stroke="#fb923c" stroke-width="1"/>` +
+        `<circle cx="30" cy="30" r="4" fill="#fdba74" fill-opacity="0.85"/>` +
+        `</svg>`
+      );
+
+      const cornerSvg = `<svg width="46" height="46" viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg">` +
+        `<path d="M2 44V10C2 5.58172 5.58172 2 10 2H44" stroke="#0f766e" stroke-width="2.5"/>` +
+        `<path d="M8 44V14C8 10.6863 10.6863 8 14 8H44" stroke="#f97316" stroke-width="1.8"/>` +
+        `<circle cx="14" cy="14" r="3.5" fill="#f97316"/>` +
+        `<path d="M20 14L26 14M14 20L14 26" stroke="#0f766e" stroke-width="1.5" stroke-linecap="round"/>` +
+        `</svg>`;
+
+      const sheetCss = `
+        .tasmi-cert-page {
+          width: 297mm;
+          height: 210mm;
+          box-sizing: border-box;
+          padding: 9mm;
+          background-color: #0f766e;
+          background-image: url("data:image/svg+xml,${batikSvg}");
+          background-size: 46px 46px;
+          position: relative;
+          font-family: 'Montserrat', 'Segoe UI', sans-serif;
+          color: #1e293b;
+          overflow: hidden;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        .tasmi-cert-inner {
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(160deg, #fffdf9 0%, #f0fdfa 55%, #fff7ed 100%);
+          border: 3px solid #f97316;
+          border-radius: 10px;
+          box-sizing: border-box;
+          padding: 9mm 14mm 8mm 14mm;
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-evenly;
+          box-shadow: inset 0 0 0 3px #0f766e;
+        }
+        .tasmi-corner { position: absolute; width: 46px; height: 46px; pointer-events: none; z-index: 2; }
+        .tasmi-corner.tl { top: 8px; left: 8px; }
+        .tasmi-corner.tr { top: 8px; right: 8px; transform: scaleX(-1); }
+        .tasmi-corner.bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+        .tasmi-corner.br { bottom: 8px; right: 8px; transform: scale(-1); }
+        .tasmi-wm {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          pointer-events: none;
+          z-index: 0;
+        }
+        .tasmi-wm img {
+          width: 108mm;
+          height: 108mm;
+          object-fit: contain;
+          opacity: 0.055;
+          border-radius: 50%;
+          filter: grayscale(20%);
+        }
+      `;
+
+      const bodyHtml = `
+        <div class="tasmi-cert-page">
+          <div class="tasmi-cert-inner">
+            <div class="tasmi-corner tl">${cornerSvg}</div>
+            <div class="tasmi-corner tr">${cornerSvg}</div>
+            <div class="tasmi-corner bl">${cornerSvg}</div>
+            <div class="tasmi-corner br">${cornerSvg}</div>
+            <div class="tasmi-wm"><img src="${logoUrl}" alt="Watermark"></div>
+
+            <!-- Header Kop & Basmalah -->
+            <div style="position:relative; z-index:1; text-align:center;">
+              <div style="display:flex; align-items:center; justify-content:center; margin-bottom:4px;">
+                <img src="${logoUrl}" alt="Logo Pondok Pesantren Ibnul Jauzy" style="height:80px; width:auto; max-width:220px; object-fit:contain;">
+              </div>
+
+              <div style="font-family:'Amiri','Traditional Arabic','Scheherazade New',serif; font-size:20px; font-weight:700; color:#0f766e; margin:2px 0 3px 0; direction:rtl;">
+                بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+              </div>
+
+              <div style="display:inline-block; background:linear-gradient(90deg, #0f766e 0%, #0d9488 60%, #ea580c 100%); color:#ffffff; padding:5px 28px; border-radius:999px; font-size:21px; font-weight:900; letter-spacing:2.4px; text-transform:uppercase; box-shadow:0 3px 10px rgba(15,118,110,0.22);">
+                Sertifikat Tasmi' Al-Qur'an
+              </div>
+              <div style="font-size:10.5px; font-weight:700; color:#c2410c; letter-spacing:1.6px; text-transform:uppercase; margin-top:4px;">
+                Penghargaan Hafalan Al-Qur'an Bil-Ghoib (${jmlJuz} Juz Sekali Majelis)
+              </div>
+            </div>
+
+            <!-- Isi Sertifikat -->
+            <div style="position:relative; z-index:1; text-align:center; padding:0 12px; margin-top:-12px;">
+              <p style="font-size:15px; color:#334155; font-weight:600; margin:0 auto 10px auto; max-width:242mm; line-height:1.5;">
+                Dengan memohon ridha Allah Subhanahu wa Ta'ala, Pimpinan Pondok Pesantren Ibnul Jauzy dengan ini menganugerahkan sertifikat penghargaan kepada:
+              </p>
+
+              <div style="display:inline-block; border-bottom:3px solid #f97316; padding:2px 32px 5px 32px; margin-bottom:6px;">
+                <span style="font-size:29px; font-weight:900; color:#0f766e; letter-spacing:0.8px;">${tasmiEsc(nama)}</span>
+              </div>
+
+              <div style="font-size:15.5px; font-weight:800; color:#ea580c; margin-bottom:10px; letter-spacing:0.6px;">
+                Kelas: <span style="color:#0f766e;">${tasmiEsc(kelas)}</span> &nbsp;|&nbsp; Jenjang: <span style="color:#0f766e;">${jenjangLabel}</span>
+              </div>
+
+              <p style="font-size:14.5px; color:#1e293b; font-weight:500; margin:0 auto; max-width:246mm; line-height:1.65;">
+                Yang telah berhasil menyelesaikan <strong style="color:#0f766e;">Tasmi' Al-Qur'an Bil-Ghoib sebanyak ${jmlJuz} Juz</strong>
+                (<strong style="color:#c2410c;">Juz ${tasmiEsc(juzText)}</strong>) dalam sekali majelis pada tanggal
+                <strong style="color:#0f766e;">${tasmiEsc(tanggal)}</strong> di bawah bimbingan/penguji
+                <strong style="color:#0f766e;">${tasmiEsc(halaqoh)}</strong> dengan perolehan nilai
+                <span style="display:inline-block; background:#fff7ed; border:1.5px solid #f97316; color:#c2410c; font-weight:900; padding:1px 10px; border-radius:6px; font-size:14.5px;">${tasmiEsc(nilai)}</span>.
+              </p>
+
+              <p style="font-size:12px; font-style:italic; color:#475569; margin:9px auto 0 auto; max-width:230mm; line-height:1.45;">
+                "Semoga Allah Subhanahu wa Ta'ala senantiasa menjaga hafalannya, menjadikannya ahlul Qur'an yang berakhlak mulia, serta membawa keberkahan bagi keluarga, umat, dan bangsa."
+              </p>
+            </div>
+
+            <!-- Tanda Tangan -->
+            <div style="position:relative; z-index:1; display:flex; justify-content:space-between; align-items:flex-end; padding:0 14mm; margin-top:2px;">
+              <div style="text-align:center; width:82mm;">
+                <div style="font-size:13px; font-weight:600; color:#475569;">Mengetahui,</div>
+                <div style="font-size:13.5px; font-weight:800; color:#0f766e; margin-top:1px;">Mudirul Ma'had</div>
+                <div style="height:16mm;"></div>
+                <div style="font-size:14px; font-weight:900; color:#0f172a; border-top:1.5px solid #0f766e; padding-top:4px; white-space:nowrap;">${tasmiEsc(mudirNama)}</div>
+              </div>
+
+              <div style="text-align:center; padding-bottom:6px;">
+                <div style="width:48px; height:48px; margin:0 auto; border-radius:50%; border:2px dashed #f97316; display:flex; align-items:center; justify-content:center; background:#fff7ed;">
+                  <span style="font-size:8.5px; font-weight:900; color:#c2410c; line-height:1.15; text-transform:uppercase;">Tasmi'<br>${jmlJuz} Juz</span>
+                </div>
+              </div>
+
+              <div style="text-align:center; width:82mm;">
+                <div style="font-size:13px; font-weight:600; color:#475569;">Binjai, ${tasmiEsc(tanggal)}</div>
+                <div style="font-size:13.5px; font-weight:800; color:#0f766e; margin-top:1px;">${tasmiEsc(kepsekJabatan)}</div>
+                <div style="height:16mm;"></div>
+                <div style="font-size:14px; font-weight:900; color:#0f172a; border-top:1.5px solid #0f766e; padding-top:4px; white-space:nowrap;">${tasmiEsc(kepsekNama)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (!forPrint) {
+        return `<style>${sheetCss}</style>${bodyHtml}`;
+      }
+      return `<!DOCTYPE html>
+        <html lang="id">
+        <head>
+          <meta charset="UTF-8">
+          <title>SERTIFIKAT_TASMI_${tasmiEsc(nama.replace(/\s+/g, '_'))}_KLS_${tasmiEsc(kelas.replace(/\s+/g, '_'))}</title>
+          <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+          <style>
+            @page { size: A4 landscape; margin: 0; }
+            html, body { margin: 0; padding: 0; background: #ffffff; }
+            ${sheetCss}
+          </style>
+        </head>
+        <body>${bodyHtml}</body>
+        </html>`;
+    };
+    window.tasmiBukaSertifikat = function(idx) {
+      const d = tasmiFilteredCache[idx];
+      if (!d) return;
+      const juzList = tasmiParseJuzList(d.juz);
+      if (juzList.length < 3) {
+        return Swal.fire('Belum Memenuhi Syarat', 'Sertifikat tasmi\x27 hanya berlaku bagi santri yang melakukan tasmi\x27 minimal 3 juz dalam sekali majelis.', 'info');
+      }
+      tasmiActiveCertData = d;
+      const modal = document.getElementById('tasmiCertModal');
+      const box = document.getElementById('tasmiCertPreviewBox');
+      if (box) {
+        box.innerHTML = tasmiBuildSertifikatHtml(d, false);
+        const scale = Math.min(1, (window.innerWidth * 0.82) / 1122);
+        box.style.transform = scale < 1 ? `scale(${scale})` : 'none';
+        box.style.marginBottom = scale < 1 ? `-${(1 - scale) * 794}px` : '0';
+      }
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    };
+    window.tasmiTutupSertifikat = function() {
+      const modal = document.getElementById('tasmiCertModal');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    };
+    window.tasmiExportPdfSertifikat = function() {
+      if (!tasmiActiveCertData) return;
+      const frame = document.getElementById('tasmiCertPrintFrame');
+      if (!frame) return;
+      const doc = frame.contentWindow.document;
+      doc.open();
+      doc.write(tasmiBuildSertifikatHtml(tasmiActiveCertData, true));
+      doc.close();
+      const nama = String(tasmiActiveCertData.namaSantri || 'SANTRI').trim().replace(/\s+/g, '_');
+      const origTitle = document.title;
+      document.title = `SERTIFIKAT_TASMI_${nama}`;
+      const restore = () => {
+        document.title = origTitle;
+        window.removeEventListener('afterprint', restore);
+      };
+      window.addEventListener('afterprint', restore);
+      setTimeout(() => {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      }, 350);
+    };
     const formatTanggalTasmi = (tgl) => {
       if (!tgl) return "-";
       const d = new Date(tgl);
@@ -15284,23 +15582,30 @@ ${bodyHtml}
       const tbody = document.getElementById('tasmiTbody');
       if (!tbody) return;
       const filtered = window.filterDataTasmi();
+      tasmiFilteredCache = filtered;
       const totalHal = Math.max(1, Math.ceil(filtered.length / barisPerHalTasmi));
       if (halamanTasmi > totalHal) halamanTasmi = totalHal;
       const start = (halamanTasmi - 1) * barisPerHalTasmi;
       const paginated = filtered.slice(start, start + barisPerHalTasmi);
       if (paginated.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-[11px] font-bold text-slate-400 uppercase">Tidak ada data ditemukan</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-[11px] font-bold text-slate-400 uppercase">Tidak ada data ditemukan</td></tr>';
       } else {
         let html = '';
         paginated.forEach((d, i) => {
+          const globalIdx = start + i;
+          const juzList = tasmiParseJuzList(d.juz);
           const juzDisplay = Array.isArray(d.juz) ? d.juz.join(", ") : (d.juz || "");
           const bg = i % 2 === 1 ? 'background-color:#f8fafc;' : '';
+          const certBtn = juzList.length >= 3
+            ? `<button type="button" onclick="tasmiBukaSertifikat(${globalIdx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-teal-600 to-orange-500 hover:opacity-90 text-white text-[10px] font-bold shadow-sm transition cursor-pointer" title="Export PDF Sertifikat Tasmi' (${juzList.length} Juz)"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>`
+            : `<span class="text-slate-300 text-[11px] font-bold">-</span>`;
           html += `<tr style="${bg}">
             <td class="border border-slate-200 px-3 py-2 text-left font-semibold text-slate-700">${d.namaSantri || ''}</td>
             <td class="border border-slate-200 px-3 py-2 text-center text-slate-600">${formatTanggalTasmi(d.tanggal)}</td>
             <td class="border border-slate-200 px-3 py-2 text-center font-semibold text-slate-700">${juzDisplay}</td>
             <td class="border border-slate-200 px-3 py-2 text-center text-slate-600">${d.ustadz || '-'}</td>
             <td class="border border-slate-200 px-3 py-2 text-center font-bold text-teal-700">${d.nilai || '-'}</td>
+            <td class="border border-slate-200 px-3 py-2 text-center">${certBtn}</td>
           </tr>`;
         });
         tbody.innerHTML = html;
@@ -15324,7 +15629,13 @@ ${bodyHtml}
         const scan = (obj) => {
           if (typeof obj === 'object' && obj !== null) {
             if (obj.namaSantri) {
-              santriSet.add(toTitleCase(String(obj.namaSantri).trim()));
+              const nm = toTitleCase(String(obj.namaSantri).trim());
+              santriSet.add(nm);
+              const kls = obj.sekarangKelas || obj.kelas || '';
+              if (kls && String(kls).trim() !== '-') {
+                tasmiKelasMap[String(obj.namaSantri).trim().toLowerCase()] = String(kls).trim();
+                tasmiKelasMap[nm.toLowerCase()] = String(kls).trim();
+              }
               if (obj.halaqoh && obj.halaqoh !== "-") ustadzSet.add(String(obj.halaqoh).trim());
             } else {
               for (let k in obj) scan(obj[k]);
