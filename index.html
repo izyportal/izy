@@ -3681,7 +3681,7 @@
 
               <div class="p-4 flex flex-col flex-1 overflow-hidden space-y-3">
                 <div class="bg-slate-50/80 p-3 rounded-lg border border-slate-200 shrink-0">
-                  <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                  <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5">
                     <div>
                       <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Kelas</label>
                       <select id="pdFilterKelas" onchange="pdLoadDaftarSantri()" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
@@ -3704,12 +3704,25 @@
                       </select>
                     </div>
                     <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Kategori Input</label>
+                      <select id="pdFilterKategori" onchange="pdLoadDaftarSantri()" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-teal-800 outline-none focus:ring-1 focus:ring-teal-600">
+                        <option value="ALL">Semua Kategori</option>
+                        <option value="arab">Pidato B. Arab</option>
+                        <option value="indonesia">Pidato B. Indonesia</option>
+                        <option value="inggris">Pidato B. Inggris</option>
+                        <option value="ist">IST</option>
+                      </select>
+                    </div>
+                    <div>
                       <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Pengasuh / Ustadz</label>
                       <select id="pdUstadz" class="w-full p-1.5 text-xs border border-slate-300 rounded bg-white font-bold text-slate-700 outline-none focus:ring-1 focus:ring-teal-600">
                         <option value="" disabled selected>Memuat Ustadz...</option>
                       </select>
                     </div>
                   </div>
+                  <p class="mt-2 text-[10px] text-teal-700 font-medium">
+                    <i class="fa-solid fa-circle-info mr-1"></i> Boleh mengisi per kategori saja (kolom kategori lain boleh dikosongkan dan tidak akan menimpa nilai yang sudah tersimpan).
+                  </p>
                 </div>
 
                 <div class="border border-slate-200 rounded-lg overflow-hidden flex-1 flex flex-col">
@@ -3721,10 +3734,10 @@
                           <th class="py-2 px-2 text-left">NAMA SANTRI</th>
                           <th class="py-2 px-1 w-10 text-center">KLS</th>
                           <th class="py-2 px-1 w-10 text-center">JK</th>
-                          <th class="py-2 px-1 w-20 text-center">Pidato Arab</th>
-                          <th class="py-2 px-1 w-20 text-center">Pidato Indo</th>
-                          <th class="py-2 px-1 w-20 text-center">Pidato Ing</th>
-                          <th class="py-2 px-1 w-20 text-center">IST</th>
+                          <th class="py-2 px-1 w-20 text-center" data-pd-col="arab">Pidato Arab</th>
+                          <th class="py-2 px-1 w-20 text-center" data-pd-col="indonesia">Pidato Indo</th>
+                          <th class="py-2 px-1 w-20 text-center" data-pd-col="inggris">Pidato Ing</th>
+                          <th class="py-2 px-1 w-20 text-center" data-pd-col="ist">IST</th>
                           <th class="py-2 px-2 w-32 text-center">AKSI</th>
                         </tr>
                       </thead>
@@ -12553,6 +12566,40 @@ ${bodyHtml}
     // 3D. LOGIKA INPUT PENGEMBANGAN DIRI (PENGASUH)
     // ==========================================
     let pdSavedCache = {};
+    const PD_FIELDS = ['arab', 'indonesia', 'inggris', 'ist'];
+    const PD_LABELS = {
+      arab: 'Pidato B. Arab',
+      indonesia: 'Pidato B. Indonesia',
+      inggris: 'Pidato B. Inggris',
+      ist: 'IST'
+    };
+
+    function pdHasValue(val) {
+      return val !== undefined && val !== null && String(val).trim() !== '' && !isNaN(Number(val));
+    }
+
+    function pdGetActiveFields() {
+      const kat = document.getElementById('pdFilterKategori')?.value || 'ALL';
+      return (kat && kat !== 'ALL' && PD_FIELDS.includes(kat)) ? [kat] : PD_FIELDS.slice();
+    }
+
+    function pdSyncHeaderColumns() {
+      const active = pdGetActiveFields();
+      document.querySelectorAll('th[data-pd-col]').forEach(th => {
+        th.classList.toggle('hidden', !active.includes(th.dataset.pdCol));
+      });
+      return active;
+    }
+
+    function pdAksiDefaultHtml(hasAnySavedInView) {
+      if (hasAnySavedInView) {
+        return `<div class="inline-flex items-center justify-center gap-1">
+                  <button type="button" onclick="pdMulaiEditBaris(this)" class="px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold transition cursor-pointer"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                  <button type="button" onclick="pdHapusNilaiBaris(this)" class="px-2 py-1 rounded bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-bold transition cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                </div>`;
+      }
+      return `<span class="text-[10px] text-slate-400 font-medium">Baru</span>`;
+    }
 
     async function pdMintaPasswordPengasuh(judulModal = 'Otorisasi Pengasuh', subInfo = '') {
       const preSelected = document.getElementById('pdUstadz')?.value || '';
@@ -12634,16 +12681,20 @@ ${bodyHtml}
       const gen = document.getElementById('pdFilterJK')?.value || '';
       const tbody = document.getElementById('pdTabelBody');
       if (!tbody) return;
+
+      const activeFields = pdSyncHeaderColumns();
+      const colSpan = 5 + activeFields.length;
+
       if (!kls || !gen) {
-        tbody.innerHTML = '<tr><td colspan="9" class="text-center py-6 text-slate-400 font-medium">Pilih Kelas &amp; Jenis Kelamin untuk memuat daftar santri...</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-6 text-slate-400 font-medium">Pilih Kelas &amp; Jenis Kelamin untuk memuat daftar santri...</td></tr>`;
         return;
       }
       if (globalSantriList.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="text-center py-6 text-slate-400 font-medium">Data santri masih dimuat...</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-6 text-slate-400 font-medium">Data santri masih dimuat...</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = '<tr><td colspan="9" class="text-center py-6 text-teal-700 font-semibold"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Memuat data Pengembangan Diri...</td></tr>';
+      tbody.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-6 text-teal-700 font-semibold"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Memuat data Pengembangan Diri...</td></tr>`;
 
       const targetKelas = kls.replace('Kelas ', '').trim();
       const klsKey = window.kbmSanitizeKey(kls);
@@ -12668,46 +12719,43 @@ ${bodyHtml}
           const jkLabel = (genderLower.startsWith('p') || genderLower === 'putri') ? 'P' : 'L';
           const sKey = window.kbmSanitizeKey(s.nama);
           const rec = pdSavedCache[sKey] || null;
-          const hasSaved = !!(rec && (rec.arab !== undefined || rec.indonesia !== undefined || rec.inggris !== undefined || rec.ist !== undefined));
-          const ro = hasSaved ? 'readonly' : '';
-          const inpCls = hasSaved
-            ? 'w-16 mx-auto bg-slate-100 border border-slate-300 rounded p-1 text-center font-bold text-slate-700 outline-none pd-inp'
-            : 'w-16 mx-auto bg-white border border-slate-300 rounded p-1 text-center font-bold outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600 pd-inp';
+          const hasAnySavedInView = activeFields.some(f => rec && pdHasValue(rec[f]));
 
-          const aksiHtml = hasSaved
-            ? `<div class="inline-flex items-center justify-center gap-1">
-                 <button type="button" onclick="pdMulaiEditBaris(this)" class="px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold transition cursor-pointer"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
-                 <button type="button" onclick="pdHapusNilaiBaris(this)" class="px-2 py-1 rounded bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-bold transition cursor-pointer"><i class="fa-solid fa-trash"></i></button>
-               </div>`
-            : `<span class="text-[10px] text-slate-400 font-medium">Baru</span>`;
+          const inputsHtml = activeFields.map(field => {
+            const fieldSaved = !!(rec && pdHasValue(rec[field]));
+            const ro = fieldSaved ? 'readonly' : '';
+            const val = fieldSaved ? rec[field] : '';
+            const inpCls = fieldSaved
+              ? 'w-16 mx-auto bg-slate-100 border border-slate-300 rounded p-1 text-center font-bold text-slate-700 outline-none pd-inp'
+              : 'w-16 mx-auto bg-white border border-slate-300 rounded p-1 text-center font-bold outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600 pd-inp';
+            return `<td class="text-center py-2 px-1"><input type="number" min="0" max="100" value="${val}" ${ro} data-field="${field}" data-saved="${fieldSaved ? '1' : '0'}" class="${inpCls}" placeholder="0-100"></td>`;
+          }).join('');
 
           rowsHtml += `
-            <tr class="hover:bg-slate-50 transition" data-skey="${sKey}" data-nama="${s.nama}" data-gender="${jkLabel}" data-saved="${hasSaved ? '1' : '0'}">
+            <tr class="hover:bg-slate-50 transition" data-skey="${sKey}" data-nama="${s.nama}" data-gender="${jkLabel}" data-has-saved="${hasAnySavedInView ? '1' : '0'}">
               <td class="text-center py-2 text-slate-400 font-bold">${i++}</td>
               <td class="font-bold text-slate-700 py-2 px-2">${s.nama}</td>
               <td class="text-center py-2 text-slate-500 font-semibold">${targetKelas}</td>
               <td class="text-center py-2 text-slate-500 font-semibold">${jkLabel}</td>
-              <td class="text-center py-2 px-1"><input type="number" min="0" max="100" value="${rec?.arab ?? ''}" ${ro} data-field="arab" class="${inpCls}" placeholder="0-100"></td>
-              <td class="text-center py-2 px-1"><input type="number" min="0" max="100" value="${rec?.indonesia ?? ''}" ${ro} data-field="indonesia" class="${inpCls}" placeholder="0-100"></td>
-              <td class="text-center py-2 px-1"><input type="number" min="0" max="100" value="${rec?.inggris ?? ''}" ${ro} data-field="inggris" class="${inpCls}" placeholder="0-100"></td>
-              <td class="text-center py-2 px-1"><input type="number" min="0" max="100" value="${rec?.ist ?? ''}" ${ro} data-field="ist" class="${inpCls}" placeholder="0-100"></td>
-              <td class="text-center py-2 px-2">${aksiHtml}</td>
+              ${inputsHtml}
+              <td class="text-center py-2 px-2">${pdAksiDefaultHtml(hasAnySavedInView)}</td>
             </tr>`;
         }
       });
 
       tbody.innerHTML = i === 1
-        ? '<tr><td colspan="9" class="text-center py-6 text-slate-400 font-medium">Tidak ada santri di kelas ini.</td></tr>'
+        ? `<tr><td colspan="${colSpan}" class="text-center py-6 text-slate-400 font-medium">Tidak ada santri di kelas ini.</td></tr>`
         : rowsHtml;
     };
 
     window.pdMulaiEditBaris = function(btn) {
       const tr = btn.closest('tr');
       if (!tr) return;
-      tr.dataset.saved = '0';
+      tr.dataset.editing = '1';
       tr.querySelectorAll('.pd-inp').forEach(inp => {
-        inp.readOnly = false;
         inp.dataset.origVal = inp.value;
+        inp.dataset.origSaved = inp.dataset.saved || '0';
+        inp.readOnly = false;
         inp.className = 'w-16 mx-auto bg-white border-2 border-amber-400 rounded p-1 text-center font-bold text-slate-800 outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600 pd-inp';
       });
       const aksiTd = btn.closest('td');
@@ -12723,21 +12771,21 @@ ${bodyHtml}
     window.pdBatalEditBaris = function(btn) {
       const tr = btn.closest('tr');
       if (!tr) return;
-      tr.dataset.saved = '1';
+      tr.dataset.editing = '0';
       tr.querySelectorAll('.pd-inp').forEach(inp => {
         if (inp.dataset.origVal !== undefined) inp.value = inp.dataset.origVal;
-        inp.readOnly = true;
+        const wasSaved = inp.dataset.origSaved === '1';
+        inp.dataset.saved = wasSaved ? '1' : '0';
+        inp.readOnly = wasSaved;
         inp.style.border = '';
         inp.style.backgroundColor = '';
-        inp.className = 'w-16 mx-auto bg-slate-100 border border-slate-300 rounded p-1 text-center font-bold text-slate-700 outline-none pd-inp';
+        inp.className = wasSaved
+          ? 'w-16 mx-auto bg-slate-100 border border-slate-300 rounded p-1 text-center font-bold text-slate-700 outline-none pd-inp'
+          : 'w-16 mx-auto bg-white border border-slate-300 rounded p-1 text-center font-bold outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600 pd-inp';
       });
       const aksiTd = btn.closest('td');
       if (aksiTd) {
-        aksiTd.innerHTML = `
-          <div class="inline-flex items-center justify-center gap-1">
-            <button type="button" onclick="pdMulaiEditBaris(this)" class="px-2 py-1 rounded bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold transition cursor-pointer"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
-            <button type="button" onclick="pdHapusNilaiBaris(this)" class="px-2 py-1 rounded bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-bold transition cursor-pointer"><i class="fa-solid fa-trash"></i></button>
-          </div>`;
+        aksiTd.innerHTML = pdAksiDefaultHtml(tr.dataset.hasSaved === '1');
       }
     };
 
@@ -12745,30 +12793,63 @@ ${bodyHtml}
       const kls = document.getElementById('pdFilterKelas')?.value || '';
       const tr = btn.closest('tr');
       if (!kls || !tr) return;
-      const payload = { nama: tr.dataset.nama, kelas: kls, gender: tr.dataset.gender || 'L', updatedAt: Date.now() };
+
+      const klsKey = window.kbmSanitizeKey(kls);
+      const basePath = `pengembangan_diri/${klsKey}/${tr.dataset.skey}`;
+      const updates = {};
       let invalid = false;
+      let hasChange = false;
+
       tr.querySelectorAll('.pd-inp').forEach(inp => {
+        const field = inp.dataset.field;
         const v = inp.value.trim();
+        const wasSaved = inp.dataset.origSaved === '1';
+        const origVal = (inp.dataset.origVal ?? '').trim();
+
+        if (v === '') {
+          inp.style.border = '';
+          inp.style.backgroundColor = '';
+          if (wasSaved) {
+            updates[`${basePath}/${field}`] = null;
+            hasChange = true;
+          }
+          return;
+        }
         const num = parseFloat(v);
-        if (v === '' || isNaN(num) || num < 0 || num > 100) {
+        if (isNaN(num) || num < 0 || num > 100) {
           invalid = true;
           inp.style.border = '2px solid red';
           inp.style.backgroundColor = '#ffe6e6';
         } else {
           inp.style.border = '';
           inp.style.backgroundColor = '';
-          payload[inp.dataset.field] = Math.round(num);
+          const rounded = Math.round(num);
+          if (!wasSaved || String(rounded) !== origVal) {
+            updates[`${basePath}/${field}`] = rounded;
+            hasChange = true;
+          }
         }
       });
-      if (invalid) return Swal.fire({ icon: 'error', title: 'Nilai Tidak Valid', text: 'Semua 4 kolom nilai harus diisi (0-100).', confirmButtonColor: '#008080' });
 
-      const auth = await pdMintaPasswordPengasuh('Otorisasi Edit Pengembangan Diri', `Simpan revisi nilai untuk <b>${tr.dataset.nama}</b>`);
+      if (invalid) return Swal.fire({ icon: 'error', title: 'Nilai Tidak Valid', text: 'Kolom yang diisi harus bernilai angka 0 - 100.', confirmButtonColor: '#008080' });
+      if (!hasChange) {
+        window.pdBatalEditBaris(btn);
+        return Swal.fire({ icon: 'info', title: 'Tidak Ada Perubahan', showConfirmButton: false, timer: 1200 });
+      }
+
+      const kat = document.getElementById('pdFilterKategori')?.value || 'ALL';
+      const labelKat = kat !== 'ALL' ? ` (${PD_LABELS[kat] || kat})` : '';
+      const auth = await pdMintaPasswordPengasuh('Otorisasi Edit Pengembangan Diri', `Simpan revisi nilai${labelKat} untuk <b>${tr.dataset.nama}</b>`);
       if (!auth) return;
-      payload.pengasuh = auth.guru;
+
+      updates[`${basePath}/nama`] = tr.dataset.nama;
+      updates[`${basePath}/kelas`] = kls;
+      updates[`${basePath}/gender`] = tr.dataset.gender || 'L';
+      updates[`${basePath}/pengasuh`] = auth.guru;
+      updates[`${basePath}/updatedAt`] = Date.now();
 
       try {
-        const klsKey = window.kbmSanitizeKey(kls);
-        await update(ref(dbAdab), { [`pengembangan_diri/${klsKey}/${tr.dataset.skey}`]: payload });
+        await update(ref(dbAdab), updates);
         crLoaded = false;
         Swal.fire({ icon: 'success', title: 'Revisi Disimpan!', showConfirmButton: false, timer: 1400 });
         await window.pdLoadDaftarSantri();
@@ -12779,13 +12860,23 @@ ${bodyHtml}
 
     window.pdHapusNilaiBaris = async function(btn) {
       const kls = document.getElementById('pdFilterKelas')?.value || '';
+      const kat = document.getElementById('pdFilterKategori')?.value || 'ALL';
       const tr = btn.closest('tr');
       if (!kls || !tr) return;
-      const auth = await pdMintaPasswordPengasuh('Otorisasi Hapus', `Hapus nilai Pengembangan Diri milik <b>${tr.dataset.nama}</b>?`);
+
+      const isSingle = kat && kat !== 'ALL' && PD_FIELDS.includes(kat);
+      const pesan = isSingle
+        ? `Hapus nilai <b>${PD_LABELS[kat]}</b> milik <b>${tr.dataset.nama}</b>? (Kategori lain tetap aman)`
+        : `Hapus seluruh nilai Pengembangan Diri milik <b>${tr.dataset.nama}</b>?`;
+
+      const auth = await pdMintaPasswordPengasuh('Otorisasi Hapus', pesan);
       if (!auth) return;
       try {
         const klsKey = window.kbmSanitizeKey(kls);
-        await update(ref(dbAdab), { [`pengembangan_diri/${klsKey}/${tr.dataset.skey}`]: null });
+        const targetPath = isSingle
+          ? `pengembangan_diri/${klsKey}/${tr.dataset.skey}/${kat}`
+          : `pengembangan_diri/${klsKey}/${tr.dataset.skey}`;
+        await update(ref(dbAdab), { [targetPath]: null });
         crLoaded = false;
         Swal.fire({ icon: 'success', title: 'Nilai Dihapus!', showConfirmButton: false, timer: 1400 });
         await window.pdLoadDaftarSantri();
@@ -12797,6 +12888,7 @@ ${bodyHtml}
     window.pdSimpanNilai = async function() {
       const kls = document.getElementById('pdFilterKelas')?.value || '';
       const gen = document.getElementById('pdFilterJK')?.value || '';
+      const kat = document.getElementById('pdFilterKategori')?.value || 'ALL';
       if (!kls || !gen) return Swal.fire({ icon: 'warning', title: 'Perhatian', text: 'Pilih Kelas dan Jenis Kelamin terlebih dahulu!', confirmButtonColor: '#008080' });
 
       const rows = document.querySelectorAll('#pdTabelBody tr[data-skey]');
@@ -12804,39 +12896,58 @@ ${bodyHtml}
 
       const klsKey = window.kbmSanitizeKey(kls);
       const updates = {};
+      const touchedStudents = new Set();
       let invalid = false;
-      let countFilled = 0;
+      let countFields = 0;
       const now = Date.now();
 
       rows.forEach(tr => {
-        if (tr.dataset.saved === '1') return;
-        const inps = Array.from(tr.querySelectorAll('.pd-inp'));
-        const vals = inps.map(i => i.value.trim());
-        if (vals.every(v => v === '')) return;
-        const rec = { nama: tr.dataset.nama, kelas: kls, gender: tr.dataset.gender || 'L', updatedAt: now };
-        inps.forEach(inp => {
+        if (tr.dataset.editing === '1') return;
+        const basePath = `pengembangan_diri/${klsKey}/${tr.dataset.skey}`;
+        let studentChanged = false;
+
+        tr.querySelectorAll('.pd-inp').forEach(inp => {
+          if (inp.dataset.saved === '1' || inp.readOnly) return;
           const v = inp.value.trim();
+          if (v === '') {
+            inp.style.border = '';
+            inp.style.backgroundColor = '';
+            return;
+          }
           const num = parseFloat(v);
-          if (v === '' || isNaN(num) || num < 0 || num > 100) {
+          if (isNaN(num) || num < 0 || num > 100) {
             invalid = true;
             inp.style.border = '2px solid red';
             inp.style.backgroundColor = '#ffe6e6';
           } else {
             inp.style.border = '';
             inp.style.backgroundColor = '';
-            rec[inp.dataset.field] = Math.round(num);
+            updates[`${basePath}/${inp.dataset.field}`] = Math.round(num);
+            countFields++;
+            studentChanged = true;
           }
         });
-        countFilled++;
-        updates[`pengembangan_diri/${klsKey}/${tr.dataset.skey}`] = rec;
+
+        if (studentChanged) {
+          touchedStudents.add(tr.dataset.skey);
+          updates[`${basePath}/nama`] = tr.dataset.nama;
+          updates[`${basePath}/kelas`] = kls;
+          updates[`${basePath}/gender`] = tr.dataset.gender || 'L';
+          updates[`${basePath}/updatedAt`] = now;
+        }
       });
 
-      if (invalid) return Swal.fire({ icon: 'error', title: 'Nilai Tidak Valid', text: 'Pastikan seluruh 4 kolom nilai santri yang diisi bernilai 0 - 100.', confirmButtonColor: '#008080' });
-      if (countFilled === 0) return Swal.fire({ icon: 'info', title: 'Belum Ada Perubahan', text: 'Silakan isi nilai baru atau klik Edit pada baris yang ingin direvisi.', confirmButtonColor: '#008080' });
+      if (invalid) return Swal.fire({ icon: 'error', title: 'Nilai Tidak Valid', text: 'Pastikan nilai yang diisi berupa angka 0 - 100.', confirmButtonColor: '#008080' });
+      if (countFields === 0) return Swal.fire({ icon: 'info', title: 'Belum Ada Nilai Baru', text: 'Silakan isi minimal satu kategori nilai, atau klik Edit pada baris yang ingin direvisi.', confirmButtonColor: '#008080' });
 
-      const auth = await pdMintaPasswordPengasuh('Otorisasi Pengasuh', `Simpan nilai Pengembangan Diri untuk ${countFilled} santri (${kls})`);
+      const countSantri = touchedStudents.size;
+      const labelKat = kat !== 'ALL' ? ` [${PD_LABELS[kat] || kat}]` : '';
+      const auth = await pdMintaPasswordPengasuh('Otorisasi Pengasuh', `Simpan ${countFields} nilai Pengembangan Diri${labelKat} untuk ${countSantri} santri (${kls})`);
       if (!auth) return;
-      Object.keys(updates).forEach(k => { updates[k].pengasuh = auth.guru; });
+
+      touchedStudents.forEach(sKey => {
+        updates[`pengembangan_diri/${klsKey}/${sKey}/pengasuh`] = auth.guru;
+      });
 
       const btn = document.getElementById('btnSimpanPengembanganDiri');
       const origHtml = btn.innerHTML;
@@ -12845,7 +12956,7 @@ ${bodyHtml}
       try {
         await update(ref(dbAdab), updates);
         crLoaded = false;
-        Swal.fire({ icon: 'success', title: 'Berhasil Disimpan!', text: `${countFilled} data Pengembangan Diri disimpan.`, showConfirmButton: false, timer: 1600 });
+        Swal.fire({ icon: 'success', title: 'Berhasil Disimpan!', text: `${countFields} nilai baru (${countSantri} santri) berhasil disimpan.`, showConfirmButton: false, timer: 1600 });
         await window.pdLoadDaftarSantri();
       } catch (err) {
         Swal.fire('Gagal Menyimpan', err.message, 'error');
@@ -19573,11 +19684,12 @@ let inboxSesiAktifNamaID = "";
             Object.values(klsNode).forEach(item => {
               if (item && item.nama) {
                 const normName = crBersihkanTeks(item.nama).toUpperCase();
+                const parsePdVal = (v) => (v !== undefined && v !== null && String(v).trim() !== '' && !isNaN(parseFloat(v))) ? parseFloat(v) : null;
                 pengembanganDiriMap[normName] = {
-                  arab: parseFloat(item.arab) || 0,
-                  indonesia: parseFloat(item.indonesia) || 0,
-                  inggris: parseFloat(item.inggris) || 0,
-                  ist: parseFloat(item.ist) || 0
+                  arab: parsePdVal(item.arab),
+                  indonesia: parsePdVal(item.indonesia),
+                  inggris: parsePdVal(item.inggris),
+                  ist: parsePdVal(item.ist)
                 };
               }
             });
@@ -20703,13 +20815,14 @@ let inboxSesiAktifNamaID = "";
       const predikatHuruf = (v) => v >= 90 ? 'A' : (v >= 75 ? 'B' : (v >= 60 ? 'C' : 'D'));
 
       const pd = s.pengembanganDiri || {};
+      const fmtPdVal = (v) => (v !== undefined && v !== null && String(v).trim() !== '' && !isNaN(Number(v))) ? Math.round(Number(v)) : null;
       const pengDiri = [
-        { no: 1, nama: 'Pidato B. Arab', nilai: Math.round(Number(pd.arab) || 0) },
-        { no: 2, nama: 'Pidato B. Indonesia', nilai: Math.round(Number(pd.indonesia) || 0) },
-        { no: 3, nama: 'Pidato B. Inggris', nilai: Math.round(Number(pd.inggris) || 0) },
-        { no: 4, nama: 'IST', nilai: Math.round(Number(pd.ist) || 0) }
+        { no: 1, nama: 'Pidato B. Arab', nilai: fmtPdVal(pd.arab) },
+        { no: 2, nama: 'Pidato B. Indonesia', nilai: fmtPdVal(pd.indonesia) },
+        { no: 3, nama: 'Pidato B. Inggris', nilai: fmtPdVal(pd.inggris) },
+        { no: 4, nama: 'IST', nilai: fmtPdVal(pd.ist) }
       ];
-      const sumPengDiri = pengDiri.reduce((a, b) => a + b.nilai, 0);
+      const sumPengDiri = pengDiri.reduce((a, b) => a + (b.nilai !== null ? b.nilai : 0), 0);
 
       const ac = s.adabCounts || { pengasuhan: 0, kbm: 0, kst: 0 };
       const nPengasuhan = Math.max(0, 100 - (Number(ac.pengasuhan) || 0));
@@ -20759,8 +20872,8 @@ let inboxSesiAktifNamaID = "";
                   <tr>
                     <td style="text-align:center;">${item.no}</td>
                     <td>${crEscapeHtml(item.nama)}</td>
-                    <td style="text-align:center;">${item.nilai}</td>
-                    <td style="text-align:center;">${predikatHuruf(item.nilai)}</td>
+                    <td style="text-align:center;">${item.nilai !== null ? item.nilai : '-'}</td>
+                    <td style="text-align:center;">${item.nilai !== null ? predikatHuruf(item.nilai) : '-'}</td>
                   </tr>`).join('')}
               </tbody>
             </table>
