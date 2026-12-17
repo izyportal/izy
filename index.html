@@ -3672,7 +3672,7 @@
               <div class="bg-gradient-to-r from-teal-900 to-teal-700 px-5 py-2.5 flex flex-col md:flex-row md:justify-between md:items-center text-white shrink-0">
                 <div>
                   <h2 class="text-xs font-black tracking-widest uppercase">Input Nilai Pengembangan Diri</h2>
-                  <p class="text-[9px] text-teal-100 font-medium">Input nilai Pidato B. Arab, B. Indonesia, B. Inggris &amp; IST untuk RAPOR 3A</p>
+                  <p class="text-[9px] text-teal-100 font-medium">Input nilai Pidato B. Arab, B. Indonesia, B. Inggris &amp; IST (khusus Kelas 12 &amp; Putri Kelas 10-11) untuk RAPOR 3A</p>
                 </div>
                 <span class="mt-1 md:mt-0 inline-flex items-center gap-1.5 bg-white/15 border border-white/30 text-[10px] font-bold py-1 px-3 rounded-full">
                   <i class="fa-solid fa-award"></i> Input Pengasuh
@@ -8568,6 +8568,7 @@
       } else if (menu === 'pengembanganDiri') {
         document.getElementById('panelPengembanganDiri').classList.remove('hidden');
         document.getElementById('tabBtnPengembanganDiri').classList.add('active');
+        if (typeof pdSyncHeaderColumns === 'function') pdSyncHeaderColumns();
         if (typeof window.pdLoadDaftarSantri === 'function') window.pdLoadDaftarSantri();
       } else if (menu === 'rekapAmalYaumi') {
         document.getElementById('panelRekapAmalYaumi').classList.remove('hidden');
@@ -12578,9 +12579,44 @@ ${bodyHtml}
       return val !== undefined && val !== null && String(val).trim() !== '' && !isNaN(Number(val));
     }
 
+    function pdIsIstEligibleForFilter() {
+      const kls = String(document.getElementById('pdFilterKelas')?.value || '').trim();
+      const gen = String(document.getElementById('pdFilterJK')?.value || '').trim();
+      if (kls === 'Kelas 12') return true;
+      if ((kls === 'Kelas 10' || kls === 'Kelas 11') && (gen === 'P' || gen === 'Bergabung')) return true;
+      return false;
+    }
+
+    function pdIsIstEligibleForSantri(targetKelas, jkLabel) {
+      const klsNum = parseInt(String(targetKelas || '').replace(/\D/g, ''), 10);
+      if (klsNum === 12) return true;
+      if ((klsNum === 10 || klsNum === 11) && jkLabel === 'P') return true;
+      return false;
+    }
+
+    function pdGetAllowedFields() {
+      return pdIsIstEligibleForFilter() ? PD_FIELDS.slice() : PD_FIELDS.filter(f => f !== 'ist');
+    }
+
+    function pdSyncKategoriOptions() {
+      const sel = document.getElementById('pdFilterKategori');
+      if (!sel) return;
+      const allowIst = pdIsIstEligibleForFilter();
+      const istOpt = sel.querySelector('option[value="ist"]');
+      if (istOpt) {
+        istOpt.hidden = !allowIst;
+        istOpt.disabled = !allowIst;
+      }
+      if (!allowIst && sel.value === 'ist') {
+        sel.value = 'ALL';
+      }
+    }
+
     function pdGetActiveFields() {
+      pdSyncKategoriOptions();
+      const allowed = pdGetAllowedFields();
       const kat = document.getElementById('pdFilterKategori')?.value || 'ALL';
-      return (kat && kat !== 'ALL' && PD_FIELDS.includes(kat)) ? [kat] : PD_FIELDS.slice();
+      return (kat && kat !== 'ALL' && allowed.includes(kat)) ? [kat] : allowed;
     }
 
     function pdSyncHeaderColumns() {
@@ -12719,9 +12755,13 @@ ${bodyHtml}
           const jkLabel = (genderLower.startsWith('p') || genderLower === 'putri') ? 'P' : 'L';
           const sKey = window.kbmSanitizeKey(s.nama);
           const rec = pdSavedCache[sKey] || null;
-          const hasAnySavedInView = activeFields.some(f => rec && pdHasValue(rec[f]));
+          const santriAllowIst = pdIsIstEligibleForSantri(targetKelas, jkLabel);
+          const hasAnySavedInView = activeFields.some(f => (f !== 'ist' || santriAllowIst) && rec && pdHasValue(rec[f]));
 
           const inputsHtml = activeFields.map(field => {
+            if (field === 'ist' && !santriAllowIst) {
+              return `<td class="text-center py-2 px-1 text-slate-300 font-bold">-</td>`;
+            }
             const fieldSaved = !!(rec && pdHasValue(rec[field]));
             const ro = fieldSaved ? 'readonly' : '';
             const val = fieldSaved ? rec[field] : '';
@@ -12864,7 +12904,7 @@ ${bodyHtml}
       const tr = btn.closest('tr');
       if (!kls || !tr) return;
 
-      const isSingle = kat && kat !== 'ALL' && PD_FIELDS.includes(kat);
+      const isSingle = kat && kat !== 'ALL' && pdGetAllowedFields().includes(kat);
       const pesan = isSingle
         ? `Hapus nilai <b>${PD_LABELS[kat]}</b> milik <b>${tr.dataset.nama}</b>? (Kategori lain tetap aman)`
         : `Hapus seluruh nilai Pengembangan Diri milik <b>${tr.dataset.nama}</b>?`;
@@ -19923,7 +19963,9 @@ let inboxSesiAktifNamaID = "";
                 ushulFiqih: findGuruMapel(['ushul fiqih', 'usul fiqih']),
                 ilmuFaroidh: findGuruMapel(['faro', 'farai']),
                 tahsin: findGuruMapel(['tahsin']),
-                tarikh: findGuruMapel(['siroh', 'tarikh', 'sejarah islam'])
+                tarikh: findGuruMapel(['siroh', 'tarikh', 'sejarah islam']),
+                dzikirDoa: findGuruMapel(['dzikir', 'doa', "do'a"]),
+                bahasaArab: findGuruMapel(['bahasa arab', 'b. arab', 'b.arab'])
               }
             };
             crAllSantri.push(record);
@@ -20532,7 +20574,7 @@ let inboxSesiAktifNamaID = "";
           { grp: 'Kelompok A (Wajib)', no: 3, nama: 'Bahasa Indonesia', guru: gm.bind || '-', nilai: konvSmp(getRawFor(['bahasa indonesia', 'b. indonesia', 'indonesia']).raw, 70, 97) },
           { grp: 'Kelompok A (Wajib)', no: 4, nama: 'Matematika', guru: gm.mtk || '-', nilai: konvSmp(getRawFor(['matematika', 'mtk']).raw, 70, 97) },
           { grp: 'Kelompok A (Wajib)', no: 5, nama: 'Ilmu Pengetahuan Alam', guru: gm.ipa || '-', nilai: (ipaI.found && ipaI.classHasAny) ? konvSmp(ipaI.raw, 70, 97) : 80 },
-          { grp: 'Kelompok A (Wajib)', no: 6, nama: 'Ilmu Pengetahuan Sosial', guru: gm.ips || '-', nilai: (ipsI.found && ipsI.classHasAny) ? konvSmp(ipsI.raw, 70, 97) : 80 },
+          { grp: 'Kelompok A (Wajib)', no: 6, nama: 'Ilmu Pengetahuan Sosial', guru: 'Ust. Rahmat Saleh Siregar, S.Sos.', nilai: (ipsI.found && ipsI.classHasAny) ? konvSmp(ipsI.raw, 70, 97) : 80 },
           { grp: 'Kelompok A (Wajib)', no: 7, nama: 'Bahasa Inggris', guru: gm.bing || '-', nilai: konvSmp(getRawFor(['bahasa inggris', 'b. inggris', 'inggris']).raw, 70, 97) },
           { grp: 'Kelompok B (Wajib)', no: 1, nama: 'Seni Budaya', guru: 'Usth. Naisyakila Ridhani, S.Pd.', nilai: 80 },
           { grp: 'Kelompok B (Wajib)', no: 2, nama: 'Pendidikan Jasmani, Olah Raga, dan Kesehatan', guru: 'Ust. Abdurrahman', nilai: 80 },
@@ -20689,8 +20731,17 @@ let inboxSesiAktifNamaID = "";
         { arab: "أصول الفقه", guru: pg.ushulFiqih || "-", res: findPondokMapel(['ushul fiqih', 'usul fiqih']) },
         { arab: "علم الفرائض", guru: pg.ilmuFaroidh || "-", res: findPondokMapel(['faro', 'farai']) },
         { arab: "التحسين", guru: pg.tahsin || "-", res: findPondokMapel(['tahsin']) },
-        { arab: "سيرة نور اليقين", guru: pg.tarikh || "-", res: findPondokMapel(['siroh', 'tarikh', 'sejarah islam']) }
+        { arab: "سيرة نور اليقين", guru: pg.tarikh || "-", res: findPondokMapel(['siroh', 'tarikh', 'sejarah islam']) },
+        { arab: "الذكر والدعاء", guru: pg.dzikirDoa || "-", res: findPondokMapel(['dzikir', 'doa', "do'a"]) }
       ];
+      const klsNumR2 = parseInt(s.klsNum, 10);
+      if (klsNumR2 === 8 || klsNumR2 === 9 || klsNumR2 === 10) {
+        tulisCandidates.push({
+          arab: "اللغة العربية",
+          guru: pg.bahasaArab || "-",
+          res: findPondokMapel(['bahasa arab', 'b. arab', 'b.arab'])
+        });
+      }
 
       const tulisRows = [];
       let noTulis = 1;
@@ -20810,6 +20861,14 @@ let inboxSesiAktifNamaID = "";
         </div>`;
     }
 
+    function crIsIstEligible(s) {
+      const klsNum = parseInt(s?.klsNum, 10);
+      const jk = String(s?.jk || '').trim().toUpperCase();
+      if (klsNum === 12) return true;
+      if ((klsNum === 10 || klsNum === 11) && (jk === 'P' || jk === 'PUTRI')) return true;
+      return false;
+    }
+
     function crBuildRapor3AHtml(s) {
       const tgl = document.getElementById('cr_tanggalCetak')?.value || '20 Desember 2026';
       const predikatHuruf = (v) => v >= 90 ? 'A' : (v >= 75 ? 'B' : (v >= 60 ? 'C' : 'D'));
@@ -20819,9 +20878,11 @@ let inboxSesiAktifNamaID = "";
       const pengDiri = [
         { no: 1, nama: 'Pidato B. Arab', nilai: fmtPdVal(pd.arab) },
         { no: 2, nama: 'Pidato B. Indonesia', nilai: fmtPdVal(pd.indonesia) },
-        { no: 3, nama: 'Pidato B. Inggris', nilai: fmtPdVal(pd.inggris) },
-        { no: 4, nama: 'IST', nilai: fmtPdVal(pd.ist) }
+        { no: 3, nama: 'Pidato B. Inggris', nilai: fmtPdVal(pd.inggris) }
       ];
+      if (crIsIstEligible(s)) {
+        pengDiri.push({ no: 4, nama: 'IST', nilai: fmtPdVal(pd.ist) });
+      }
       const sumPengDiri = pengDiri.reduce((a, b) => a + (b.nilai !== null ? b.nilai : 0), 0);
 
       const ac = s.adabCounts || { pengasuhan: 0, kbm: 0, kst: 0 };
@@ -20841,8 +20902,8 @@ let inboxSesiAktifNamaID = "";
       ];
       const sumAkhlak = akhlakList.reduce((a, b) => a + b.nilai, 0);
 
-      // Hitung jumlah & rerata Pelajaran Umum + Pondok
-      const sumUmum = Math.round(Number(s.sum) || 0);
+      // Hitung jumlah & rerata Pelajaran Umum + Pondok (selaras dengan REKAP untuk semua kelas 7-12)
+      const sumUmum = crCalcSumUmum(s);
       const pondokRows = crGetPondokRowsData(s);
       const sumPondok = pondokRows.reduce((a, b) => a + (Math.round(Number(b.nilai) || 0)), 0);
       const rerataPondok = (sumPondok / (pondokRows.length || 1)).toFixed(2);
@@ -20971,9 +21032,8 @@ let inboxSesiAktifNamaID = "";
         </div>`;
     }
 
-    function crGetRekapSantriSummary(st) {
+    function crCalcSumUmum(st) {
       const klsN = parseInt(st.klsNum, 10);
-      let sumUmum = Math.round(Number(st.sum) || 0);
       if (klsN >= 10 && klsN <= 12) {
         const getRawFor = (keywords) => {
           const kws = keywords.map(k => k.toLowerCase());
@@ -21002,15 +21062,20 @@ let inboxSesiAktifNamaID = "";
         const vKim = kv(getRawFor(['kimia']).raw, 70, 97);
         const vTik = kv(getRawFor(['komputer', 'tik', 'informatika']).raw, 70, 97);
         const vLAr = kv((st.nilaiLintasMinat !== null && st.nilaiLintasMinat !== undefined) ? (parseFloat(st.nilaiLintasMinat) || 0) : 0, 70, 97);
-        sumUmum = vAq + vPkn + vBnd + vMtk + 80 + vBng + 80 + 80 + vPkw + vMtk + 80 + vFis + vKim + vLAr + vBng + vTik;
+        return vAq + vPkn + vBnd + vMtk + 80 + vBng + 80 + 80 + vPkw + vMtk + 80 + vFis + vKim + vLAr + vBng + vTik;
       }
+      return Math.round(Number(st.sum) || 0);
+    }
+
+    function crGetRekapSantriSummary(st) {
+      const sumUmum = crCalcSumUmum(st);
 
       const pondokRows = crGetPondokRowsData(st);
       const sumPondok = pondokRows.reduce((a, b) => a + (Math.round(Number(b.nilai) || 0)), 0);
       const rerataPondok = Number((sumPondok / (pondokRows.length || 1)).toFixed(2));
 
       const pd = st.pengembanganDiri || {};
-      const sumPengDiri = Math.round(Number(pd.arab) || 0) + Math.round(Number(pd.indonesia) || 0) + Math.round(Number(pd.inggris) || 0) + Math.round(Number(pd.ist) || 0);
+      const sumPengDiri = Math.round(Number(pd.arab) || 0) + Math.round(Number(pd.indonesia) || 0) + Math.round(Number(pd.inggris) || 0) + (crIsIstEligible(st) ? Math.round(Number(pd.ist) || 0) : 0);
 
       const ac = st.adabCounts || { pengasuhan: 0, kbm: 0, kst: 0 };
       const nPeng = Math.max(0, 100 - (Number(ac.pengasuhan) || 0));
@@ -21051,8 +21116,8 @@ let inboxSesiAktifNamaID = "";
       const displayRows = [...summaries].sort((a, b) => a.nama.localeCompare(b.nama));
       const rowsHtml = displayRows.map((row, idx) => {
         const peringkat = rankById[row.id] || (idx + 1);
-        const ket = (peringkat === 1 || peringkat === 2 || peringkat === 3) ? 'Bea Siswa' : '-';
-        const ketStyle = ket === 'Bea Siswa' ? 'font-weight:700; color:#0f766e;' : '';
+        const ket = '-';
+        const ketStyle = '';
         return `
           <tr>
             <td style="text-align:center; width:28px;">${idx + 1}</td>
