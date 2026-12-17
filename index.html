@@ -20884,15 +20884,15 @@ let inboxSesiAktifNamaID = "";
       const nKbm = Math.max(0, 100 - (Number(ac.kbm) || 0));
       const nKst = Math.max(0, 100 - (Number(ac.kst) || 0));
       const akhlakList = [
-        { no: 1, nama: 'Kedisiplinan (Pengasuhan)', nilai: nPengasuhan },
-        { no: 2, nama: 'Kebersihan (Pengasuhan)', nilai: nPengasuhan },
-        { no: 3, nama: 'Tanggungjawab (Pengasuhan)', nilai: nPengasuhan },
-        { no: 4, nama: 'Sopan Santun (KBM)', nilai: nKbm },
-        { no: 5, nama: 'Percaya Diri (KBM)', nilai: nKbm },
-        { no: 6, nama: 'Kompetitif (KBM)', nilai: nKbm },
-        { no: 7, nama: 'Hubungan Sosial (KST)', nilai: nKst },
-        { no: 8, nama: 'Kejujuran (KST)', nilai: nKst },
-        { no: 9, nama: 'Pelaksanaan Ibadah (KST)', nilai: nKst }
+        { no: 1, nama: 'Kedisiplinan', nilai: nPengasuhan },
+        { no: 2, nama: 'Kebersihan', nilai: nPengasuhan },
+        { no: 3, nama: 'Tanggungjawab', nilai: nPengasuhan },
+        { no: 4, nama: 'Sopan Santun', nilai: nKbm },
+        { no: 5, nama: 'Percaya Diri', nilai: nKbm },
+        { no: 6, nama: 'Kompetitif', nilai: nKbm },
+        { no: 7, nama: 'Hubungan Sosial', nilai: nKst },
+        { no: 8, nama: 'Kejujuran', nilai: nKst },
+        { no: 9, nama: 'Pelaksanaan Ibadah', nilai: nKst }
       ];
       const sumAkhlak = akhlakList.reduce((a, b) => a + b.nilai, 0);
 
