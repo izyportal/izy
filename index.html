@@ -15458,8 +15458,8 @@ ${bodyHtml}
       const nama = String(d.namaSantri || '-').trim();
       const kelas = tasmiGetKelas(d);
       const juzList = tasmiParseJuzList(d.juz);
-      const jmlJuz = juzList.length;
-      const juzText = juzList.join(', ');
+      const jmlJuz = juzList.length > 0 ? juzList.length : 1;
+      const juzText = juzList.length > 0 ? juzList.join(', ') : String(d.juz || '-').trim();
       const tanggal = formatTanggalTasmi(d.tanggal);
       const halaqoh = String(d.ustadz || '-').trim();
       const nilai = String(d.nilai || '-').trim();
@@ -15648,10 +15648,6 @@ ${bodyHtml}
     window.tasmiBukaSertifikat = function(idx) {
       const d = tasmiFilteredCache[idx];
       if (!d) return;
-      const juzList = tasmiParseJuzList(d.juz);
-      if (juzList.length < 3) {
-        return Swal.fire('Belum Memenuhi Syarat', 'Sertifikat tasmi\x27 hanya berlaku bagi santri yang melakukan tasmi\x27 minimal 3 juz dalam sekali majelis.', 'info');
-      }
       tasmiActiveCertData = d;
       const modal = document.getElementById('tasmiCertModal');
       const box = document.getElementById('tasmiCertPreviewBox');
@@ -15747,9 +15743,7 @@ ${bodyHtml}
           const juzList = tasmiParseJuzList(d.juz);
           const juzDisplay = Array.isArray(d.juz) ? d.juz.join(", ") : (d.juz || "");
           const bg = i % 2 === 1 ? 'background-color:#f8fafc;' : '';
-          const certBtn = juzList.length >= 3
-            ? `<button type="button" onclick="tasmiBukaSertifikat(${globalIdx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-teal-600 to-orange-500 hover:opacity-90 text-white text-[10px] font-bold shadow-sm transition cursor-pointer" title="Export PDF Sertifikat Tasmi' (${juzList.length} Juz)"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>`
-            : `<span class="text-slate-300 text-[11px] font-bold">-</span>`;
+          const certBtn = `<button type="button" onclick="tasmiBukaSertifikat(${globalIdx})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-teal-600 to-orange-500 hover:opacity-90 text-white text-[10px] font-bold shadow-sm transition cursor-pointer" title="Export PDF Sertifikat Tasmi' (${juzList.length || 1} Juz)"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>`;
           html += `<tr style="${bg}">
             <td class="border border-slate-200 px-3 py-2 text-left font-semibold text-slate-700">${d.namaSantri || ''}</td>
             <td class="border border-slate-200 px-3 py-2 text-center text-slate-600">${formatTanggalTasmi(d.tanggal)}</td>
