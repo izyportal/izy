@@ -2208,7 +2208,7 @@
             </span>
           </div>
         </button>
-        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE TERAKHIR : 18.12.2026</p>
+        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE TERAKHIR : 17.12.2026</p>
       </div>
     </aside>
 
@@ -5543,11 +5543,14 @@
 
           <section id="panelRekapTasmi" class="w-full hidden animate-[fadeIn_0.3s_ease-in-out]">
             <div class="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden flex flex-col h-[calc(100vh-4.5rem)]">
-              <div class="bg-gradient-to-r from-teal-900 to-teal-700 px-5 py-2.5 flex justify-between items-center text-white shrink-0">
+              <div class="bg-gradient-to-r from-teal-900 to-teal-700 px-5 py-2.5 flex justify-between items-center gap-3 text-white shrink-0">
                 <div>
                   <h2 class="text-xs font-black tracking-widest uppercase">Rekap Tasmi' Qur'an</h2>
                   <p class="text-[9px] text-teal-100 font-medium">Data tasmi' bacaan santri per tanggal, juz &amp; halaqoh</p>
                 </div>
+                <button type="button" onclick="tasmiExportSemuaPdf()" id="btnTasmiExportSemuaPdf" class="bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-90 text-white px-3 py-1.5 rounded-lg text-[9px] md:text-[10px] uppercase font-black tracking-wider transition flex items-center gap-1.5 shadow-sm shrink-0 cursor-pointer" title="Export semua sertifikat Tasmi' sesuai filter ke 1 file PDF ukuran A4">
+                  <i class="fa-solid fa-file-pdf"></i> Export Semua PDF (A4)
+                </button>
               </div>
 
               <div class="p-4 flex flex-col flex-1 overflow-hidden space-y-3 bg-slate-50/50">
@@ -15689,6 +15692,74 @@ ${bodyHtml}
         frame.contentWindow.print();
       }, 350);
     };
+    window.tasmiExportSemuaPdf = function() {
+      const list = (typeof window.filterDataTasmi === 'function')
+        ? window.filterDataTasmi()
+        : (typeof tasmiFilteredCache !== 'undefined' ? tasmiFilteredCache : []);
+      if (!Array.isArray(list) || list.length === 0) {
+        if (typeof Swal !== 'undefined') {
+          Swal.fire('Kosong', 'Tidak ada data sertifikat Tasmi\x27 yang tersedia untuk diexport.', 'info');
+        }
+        return;
+      }
+      const frame = document.getElementById('tasmiCertPrintFrame');
+      if (!frame) return;
+
+      let sharedStyle = '';
+      const pagesHtml = list.map((d, idx) => {
+        const rawHtml = tasmiBuildSertifikatHtml(d, false);
+        const styleMatch = rawHtml.match(/<style>([\s\S]*?)<\/style>/i);
+        if (idx === 0 && styleMatch) {
+          sharedStyle = styleMatch[1];
+        }
+        return rawHtml.replace(/<style>[\s\S]*?<\/style>/i, '');
+      }).join('\n');
+
+      const docHtml = `<!DOCTYPE html>
+        <html lang="id">
+        <head>
+          <meta charset="UTF-8">
+          <title>SEMUA_SERTIFIKAT_TASMI_A4_${list.length}_SANTRI</title>
+          <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+          <style>
+            @page { size: A4 landscape; margin: 0; }
+            html, body { margin: 0; padding: 0; background: #ffffff; }
+            ${sharedStyle}
+            .tasmi-cert-page {
+              page-break-after: always;
+              break-after: page;
+              page-break-inside: avoid;
+              break-inside: avoid;
+              margin: 0;
+            }
+            .tasmi-cert-page:last-child {
+              page-break-after: auto;
+              break-after: auto;
+            }
+          </style>
+        </head>
+        <body>${pagesHtml}</body>
+        </html>`;
+
+      const doc = frame.contentWindow.document;
+      doc.open();
+      doc.write(docHtml);
+      doc.close();
+
+      const origTitle = document.title;
+      document.title = `SEMUA_SERTIFIKAT_TASMI_A4_${list.length}_SANTRI`;
+      const restore = () => {
+        document.title = origTitle;
+        window.removeEventListener('afterprint', restore);
+      };
+      window.addEventListener('afterprint', restore);
+
+      const triggerPrint = () => {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      };
+      setTimeout(triggerPrint, 550);
+    };
     const formatTanggalTasmi = (tgl) => {
       if (!tgl) return "-";
       const d = new Date(tgl);
@@ -20523,15 +20594,15 @@ let inboxSesiAktifNamaID = "";
               <div class="cr-k13-sec">A. NILAI HASIL BELAJAR</div>
 
               <table class="cr-k13-table" style="table-layout:fixed;">
-                <colgroup><col style="width:26px;"><col><col style="width:40px;"><col style="width:74px;"><col style="width:74px;"><col style="width:96px;"></colgroup>
+                <colgroup><col style="width:26px;"><col><col style="width:40px;"><col style="width:92px;"><col style="width:92px;"><col style="width:82px;"></colgroup>
                 <thead>
                   <tr>
                     <th style="width:26px;">No</th>
                     <th>Mata Pelajaran</th>
                     <th style="width:40px;">KKM</th>
-                    <th style="width:74px;">Pengetahuan</th>
-                    <th style="width:74px;">Keterampilan</th>
-                    <th style="width:96px;">Deskripsi</th>
+                    <th style="width:92px;">Pengetahuan</th>
+                    <th style="width:92px;">Keterampilan</th>
+                    <th style="width:82px;">Deskripsi</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -20668,15 +20739,15 @@ let inboxSesiAktifNamaID = "";
             <div class="cr-k13-sec">A. NILAI HASIL BELAJAR</div>
 
             <table class="cr-k13-table cr-smp-tall" style="table-layout:fixed;">
-              <colgroup><col style="width:26px;"><col><col style="width:40px;"><col style="width:74px;"><col style="width:74px;"><col style="width:96px;"></colgroup>
+              <colgroup><col style="width:26px;"><col><col style="width:40px;"><col style="width:92px;"><col style="width:92px;"><col style="width:82px;"></colgroup>
               <thead>
                 <tr>
                   <th style="width:26px;">No</th>
                   <th>Mata Pelajaran</th>
                   <th style="width:40px;">KKM</th>
-                  <th style="width:74px;">Pengetahuan</th>
-                  <th style="width:74px;">Keterampilan</th>
-                  <th style="width:96px;">Deskripsi</th>
+                  <th style="width:92px;">Pengetahuan</th>
+                  <th style="width:92px;">Keterampilan</th>
+                  <th style="width:82px;">Deskripsi</th>
                 </tr>
               </thead>
               <tbody>
