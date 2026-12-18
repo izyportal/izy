@@ -2208,7 +2208,7 @@
             </span>
           </div>
         </button>
-        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE TERAKHIR : 17.12.2026</p>
+        <p class="text-[9px] text-emerald-400 font-bold tracking-widest">UPDATE TERAKHIR : 18.12.2026</p>
       </div>
     </aside>
 
@@ -20787,10 +20787,23 @@ let inboxSesiAktifNamaID = "";
         });
       });
 
+      const bingRawR1 = (() => {
+        const kws = ['bahasa inggris', 'b. inggris', 'inggris'];
+        if (!Array.isArray(s.mapels)) return 0;
+        for (let idx = 0; idx < s.mapels.length; idx++) {
+          const ml = String(s.mapels[idx] || '').toLowerCase();
+          if (kws.some(kw => ml.includes(kw))) {
+            return parseFloat(s.sc[idx]) || 0;
+          }
+        }
+        return 0;
+      })();
+      const nilaiBingRapor1 = Math.round(70 + (Math.max(0, Math.min(100, Number(bingRawR1) || 0)) / 100) * (97 - 70));
+
       const lisanRows = [
         { no: 1, arab: "التحفيظ القرآن الشفهية", guru: "Panitia Ujian", nilai: parseInt(s.nilaiTahfizhExam, 10) || 0, isLisan: true },
         { no: 2, arab: "اللغة العربية الشفهية", guru: "Panitia Ujian", nilai: Math.round(parseFloat(nl.arab) || 0), isLisan: true },
-        { no: 3, arab: "اللغة الإنجليزية الشفهية", guru: "Panitia Ujian", nilai: Math.round(parseFloat(nl.inggris) || 0), isLisan: true },
+        { no: 3, arab: "اللغة الإنجليزية الشفهية", guru: "Panitia Ujian", nilai: nilaiBingRapor1, isLisan: true },
         { no: 4, arab: "الفقه الشفهية", guru: "Panitia Ujian", nilai: Math.round(parseFloat(nl.fiqih) || 0), isLisan: true }
       ];
 
