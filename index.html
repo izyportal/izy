@@ -5996,10 +5996,15 @@
 
               <div class="p-4 flex flex-col flex-1 overflow-hidden space-y-3 bg-slate-50/50">
                 <!-- Filter -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 w-full shrink-0">
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-2 w-full shrink-0">
                   <input type="text" id="hutFilterNama" oninput="hutHandleFilter()" placeholder="Cari nama santri / penguji..." class="py-2 px-3 text-[11px] font-bold rounded-lg border border-slate-200 bg-white shadow-sm outline-none focus:border-teal-600 text-slate-700">
                   <select id="hutFilterKelas" onchange="hutHandleFilter()" class="py-2 px-3 text-[11px] font-bold rounded-lg border border-slate-200 bg-white shadow-sm outline-none focus:border-teal-600 text-slate-700">
                     <option value="">-- Semua Kelas --</option>
+                  </select>
+                  <select id="hutFilterJk" onchange="hutHandleFilter()" class="py-2 px-3 text-[11px] font-bold rounded-lg border border-slate-200 bg-white shadow-sm outline-none focus:border-teal-600 text-slate-700">
+                    <option value="">-- Semua Jenis Kelamin --</option>
+                    <option value="L">Laki-laki</option>
+                    <option value="P">Perempuan</option>
                   </select>
                   <select id="hutFilterKategori" onchange="hutHandleFilter()" class="py-2 px-3 text-[11px] font-bold rounded-lg border border-slate-200 bg-white shadow-sm outline-none focus:border-teal-600 text-slate-700">
                     <option value="">-- Semua Kategori --</option>
@@ -17929,6 +17934,7 @@ ${bodyHtml}
           out.push({
             namaSantri: String(rawNama).trim(),
             kelas: String(node.kelas || "-").trim(),
+            jk: String(node.jk ?? node.jenisKelamin ?? node.jenis_kelamin ?? node.gender ?? "").trim(),
             kategori: String(node.kategori || "-").trim(),
             jumlahJuz: String(node.jumlahJuz ?? node.jumlah_juz ?? "-").trim(),
             semester: String(node.semester || "-").trim(),
@@ -18023,15 +18029,42 @@ ${bodyHtml}
       if (nextBtn) nextBtn.disabled = total === 0 || hutCurrentPage >= totalPages;
     }
 
+    function hutNormalizeJk(raw) {
+      const g = String(raw || "").trim().toUpperCase();
+      if (!g) return "";
+      if (g === "L" || g.startsWith("LAKI") || g === "PUTRA" || g === "PRIA" || g === "IKHWAN" || g === "M" || g === "MALE") return "L";
+      if (g === "P" || g.startsWith("PEREM") || g === "PUTRI" || g === "WANITA" || g === "AKHWAT" || g === "F" || g === "FEMALE") return "P";
+      return "";
+    }
+
+    function hutResolveJk(item) {
+      const direct = hutNormalizeJk(item?.jk);
+      if (direct) return direct;
+      const klsUp = String(item?.kelas || "").trim().toUpperCase();
+      if (/\d+\s*L$/.test(klsUp) || klsUp.includes("PUTRA")) return "L";
+      if (/\d+\s*P$/.test(klsUp) || klsUp.includes("PUTRI")) return "P";
+      const nm = String(item?.namaSantri || "").trim().toLowerCase().replace(/\s+/g, " ");
+      if (nm && typeof globalSantriList !== "undefined" && Array.isArray(globalSantriList)) {
+        const match = globalSantriList.find(s => String(s?.nama || "").trim().toLowerCase().replace(/\s+/g, " ") === nm);
+        if (match) {
+          const mg = hutNormalizeJk(match.gender || match.jk || match.jenisKelamin);
+          if (mg) return mg;
+        }
+      }
+      return "";
+    }
+
     window.hutHandleFilter = () => {
       const q = (document.getElementById("hutFilterNama")?.value || "").trim().toUpperCase();
       const kls = document.getElementById("hutFilterKelas")?.value || "";
+      const jk = document.getElementById("hutFilterJk")?.value || "";
       const kat = document.getElementById("hutFilterKategori")?.value || "";
       const sem = document.getElementById("hutFilterSemester")?.value || "";
 
       hutFilteredData = hutMasterData.filter(item => {
         if (q && !item.namaSantri.toUpperCase().includes(q) && !item.penguji.toUpperCase().includes(q)) return false;
         if (kls && item.kelas !== kls) return false;
+        if (jk && hutResolveJk(item) !== jk) return false;
         if (kat && item.kategori !== kat) return false;
         if (sem && item.semester !== sem) return false;
         return true;
