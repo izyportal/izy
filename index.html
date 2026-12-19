@@ -41,6 +41,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
@@ -6074,138 +6075,155 @@
             <div class="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden flex flex-col h-[calc(100vh-4.5rem)]">
               <div class="bg-gradient-to-r from-teal-900 to-teal-700 px-5 py-2.5 flex justify-between items-center text-white shrink-0">
                 <div>
-                  <h2 class="text-xs font-black tracking-widest uppercase">Pusat Download Data Excel</h2>
-                  <p class="text-[9px] text-teal-100 font-medium">Export seluruh laporan database ke format Microsoft Excel</p>
+                  <h2 class="text-xs font-black tracking-widest uppercase">Download / Export</h2>
+                  <p class="text-[9px] text-teal-100 font-medium">Daftar template unduhan database &amp; fasilitas cetak (tersusun sesuai abjad A–Z)</p>
                 </div>
-                <div class="bg-white/15 px-2.5 py-1 rounded-md text-[9px] font-bold text-white uppercase tracking-wider shadow-sm flex items-center gap-1.5 border border-white/20">
-                  <i class="fa-solid fa-file-excel text-emerald-400 text-xs"></i> 10 Template
+                <div class="bg-white/15 px-2.5 py-1 rounded-md text-[9px] font-bold text-white uppercase tracking-wider shadow-sm flex items-center gap-1.5 border border-white/20 shrink-0">
+                  <i class="fa-solid fa-layer-group text-emerald-300 text-xs"></i> 11 Item
                 </div>
               </div>
 
               <div class="p-4 flex flex-col flex-1 overflow-y-auto bg-slate-50/50">
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto w-full">
-                  
-                  <!-- Card 1: Rekap Absen Halaqoh -->
-                  <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-teal-400 hover:shadow-md transition-all group flex flex-col">
-                    <div class="w-10 h-10 rounded-lg bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 mb-3 group-hover:scale-110 transition-transform">
-                      <i class="fa-solid fa-clipboard-user text-lg"></i>
-                    </div>
-                    <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide mb-1">Absensi Halaqoh</h3>
-                    <p class="text-[10px] text-slate-500 font-medium mb-4 flex-1">Unduh rekapitulasi kehadiran halaqoh (KST) seluruh santri per semester.</p>
-                    <button type="button" onclick="mintaPasswordDownloadKbm('absensi_halaqoh')" class="block w-full py-2 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-center text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer">
-                      <i class="fa-solid fa-lock mr-1"></i> Buka Link
-                    </button>
-                  </div>
-
-                  <!-- Card 2: Rekap Absensi KBM Santri -->
-                  <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-teal-400 hover:shadow-md transition-all group flex flex-col">
-                    <div class="w-10 h-10 rounded-lg bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 mb-3 group-hover:scale-110 transition-transform">
-                      <i class="fa-solid fa-user-check text-lg"></i>
-                    </div>
-                    <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide mb-1">Absensi KBM Santri</h3>
-                    <p class="text-[10px] text-slate-500 font-medium mb-4 flex-1">Unduh akumulasi persentase kehadiran sekolah per kelas dalam setahun.</p>
-                    <button type="button" onclick="mintaPasswordDownloadKbm('absensi_kbm')" class="block w-full py-2 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-center text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer">
-                      <i class="fa-solid fa-lock mr-1"></i> Buka Link
-                    </button>
-                  </div>
-
-                  <!-- Card 3: Amal Yaumi Santri -->
-                  <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-teal-400 hover:shadow-md transition-all group flex flex-col">
-                    <div class="w-10 h-10 rounded-lg bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 mb-3 group-hover:scale-110 transition-transform">
-                      <i class="fa-solid fa-mosque text-lg"></i>
-                    </div>
-                    <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide mb-1">Amal Yaumi Santri</h3>
-                    <p class="text-[10px] text-slate-500 font-medium mb-4 flex-1">Rekap harian pelaporan amal ibadah santri selama liburan panjang.</p>
-                    <button type="button" onclick="mintaPasswordDownloadKbm('amal_yaumi')" class="block w-full py-2 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-center text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer">
-                      <i class="fa-solid fa-lock mr-1"></i> Buka Link
-                    </button>
-                  </div>
-
-                  <!-- Card 4: Identitas Santri -->
-                  <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-teal-400 hover:shadow-md transition-all group flex flex-col">
-                    <div class="w-10 h-10 rounded-lg bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 mb-3 group-hover:scale-110 transition-transform">
-                      <i class="fa-solid fa-id-card text-lg"></i>
-                    </div>
-                    <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide mb-1">Identitas Santri</h3>
-                    <p class="text-[10px] text-slate-500 font-medium mb-4 flex-1">Format lengkap biodata kependudukan seluruh santri (NIK, NISN, KK).</p>
-                    <button type="button" onclick="mintaPasswordDownloadKbm('identitas_santri')" class="block w-full py-2 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-center text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer">
-                      <i class="fa-solid fa-lock mr-1"></i> Buka Link
-                    </button>
-                  </div>
-
-                  <!-- Card 5: Identitas Staf -->
-                  <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-teal-400 hover:shadow-md transition-all group flex flex-col">
-                    <div class="w-10 h-10 rounded-lg bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 mb-3 group-hover:scale-110 transition-transform">
-                      <i class="fa-solid fa-id-card-clip text-lg"></i>
-                    </div>
-                    <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide mb-1">Identitas Staf</h3>
-                    <p class="text-[10px] text-slate-500 font-medium mb-4 flex-1">Format lengkap data pendidik dan pengasuh pondok pesantren.</p>
-                    <button type="button" onclick="mintaPasswordDownloadKbm('identitas_staf')" class="block w-full py-2 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-center text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer">
-                      <i class="fa-solid fa-lock mr-1"></i> Buka Link
-                    </button>
-                  </div>
-
-                  <!-- Card 6: Jurnal Guru KBM -->
-                  <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-teal-400 hover:shadow-md transition-all group flex flex-col">
-                    <div class="w-10 h-10 rounded-lg bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 mb-3 group-hover:scale-110 transition-transform">
-                      <i class="fa-solid fa-book-journal-whills text-lg"></i>
-                    </div>
-                    <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide mb-1">Jurnal Guru KBM</h3>
-                    <p class="text-[10px] text-slate-500 font-medium mb-4 flex-1">Print-out tabel silabus dan materi yang diajarkan oleh guru di kelas.</p>
-                    <button type="button" onclick="mintaPasswordDownloadKbm('jurnal_kbm')" class="block w-full py-2 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-center text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer">
-                      <i class="fa-solid fa-lock mr-1"></i> Buka Link
-                    </button>
-                  </div>
-
-                  <!-- Card 7: Mata Pelajaran (Roster) -->
-                  <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-teal-400 hover:shadow-md transition-all group flex flex-col">
-                    <div class="w-10 h-10 rounded-lg bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 mb-3 group-hover:scale-110 transition-transform">
-                      <i class="fa-solid fa-calendar-days text-lg"></i>
-                    </div>
-                    <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide mb-1">Roster KBM</h3>
-                    <p class="text-[10px] text-slate-500 font-medium mb-4 flex-1">Export struktur roster jadwal belajar mengajar lengkap ke format sheet.</p>
-                    <button type="button" onclick="mintaPasswordDownloadKbm('roster_kbm')" class="block w-full py-2 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-center text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer">
-                      <i class="fa-solid fa-lock mr-1"></i> Buka Link
-                    </button>
-                  </div>
-
-                  <!-- Card 8: Rincian Pelanggaran Adab -->
-                  <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-teal-400 hover:shadow-md transition-all group flex flex-col">
-                    <div class="w-10 h-10 rounded-lg bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 mb-3 group-hover:scale-110 transition-transform">
-                      <i class="fa-solid fa-scale-unbalanced text-lg"></i>
-                    </div>
-                    <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide mb-1">Pelanggaran Adab</h3>
-                    <p class="text-[10px] text-slate-500 font-medium mb-4 flex-1">Cetak rekap rincian jenis hukuman dan poin adab kedisiplinan santri.</p>
-                    <button type="button" onclick="mintaPasswordDownloadKbm('pelanggaran_adab')" class="block w-full py-2 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-center text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer">
-                      <i class="fa-solid fa-lock mr-1"></i> Buka Link
-                    </button>
-                  </div>
-
-                  <!-- Card 9: Nilai KBM Santri (Rapor) -->
-                  <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm hover:border-teal-400 hover:shadow-md transition-all group flex flex-col">
-                    <div class="w-10 h-10 rounded-lg bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 mb-3 group-hover:scale-110 transition-transform">
-                      <i class="fa-solid fa-file-signature text-lg"></i>
-                    </div>
-                    <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide mb-1">Rapor & Nilai KBM</h3>
-                    <p class="text-[10px] text-slate-500 font-medium mb-4 flex-1">Generate halaman cetak nilai akademik PH, PTS, PAS, dan Buku Rapor.</p>
-                    <button type="button" onclick="mintaPasswordDownloadKbm('rapor_kbm')" class="block w-full py-2 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-center text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer">
-                      <i class="fa-solid fa-lock mr-1"></i> Buka Link
-                    </button>
-                  </div>
-
-                  <!-- Card 10: Soal Ujian (Bank Soal) - Export Excel Langsung -->
-                  <div class="bg-white rounded-xl p-4 border-2 border-amber-200 shadow-sm hover:border-amber-400 hover:shadow-md transition-all group flex flex-col relative overflow-hidden">
-                    <div class="absolute top-0 right-0 bg-amber-400 text-amber-950 text-[8px] font-black uppercase tracking-widest px-2 py-0.5 rounded-bl-lg">Live Firebase</div>
-                    <div class="w-10 h-10 rounded-lg bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 mb-3 group-hover:scale-110 transition-transform mt-1">
-                      <i class="fa-solid fa-file-circle-question text-lg"></i>
-                    </div>
-                    <h3 class="text-xs font-black text-slate-800 uppercase tracking-wide mb-1">Soal Ujian (Bank Soal)</h3>
-                    <p class="text-[10px] text-slate-500 font-medium mb-4 flex-1">Export butir soal ujian PTS/PAS (Pilihan Ganda &amp; Essay) lengkap dengan pilihan jawaban ke format Microsoft Word (.docx), difilter berdasarkan Guru, Mapel, Kelas, Semester, dan Kategori Ujian.</p>
-                    <button type="button" onclick="mintaPasswordSoal()" class="block w-full py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-lg text-center text-[10px] uppercase tracking-wider transition shadow-sm flex items-center justify-center gap-1">
-                      <i class="fa-solid fa-file-word"></i> Download Soal Word
-                    </button>
-                  </div>
-                  
+                <div class="w-full bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-teal-900 text-white text-[10px] font-black uppercase tracking-wider">
+                        <th class="py-2.5 px-3 text-center w-12 border-r border-teal-800/70">No.</th>
+                        <th class="py-2.5 px-4 text-left border-r border-teal-800/70">Uraian</th>
+                        <th class="py-2.5 px-3 text-center w-44 border-r border-teal-800/70">Download</th>
+                        <th class="py-2.5 px-3 text-center w-44">Print-Out</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-[11px] text-slate-700">
+                      <tr class="hover:bg-teal-50/40 even:bg-slate-50/50 transition">
+                        <td class="py-2.5 px-3 text-center font-bold text-slate-500">1</td>
+                        <td class="py-2.5 px-4 text-left">
+                          <div class="font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2"><i class="fa-solid fa-clipboard-user text-teal-600 w-4 text-center"></i> Absensi Halaqoh</div>
+                          <div class="text-[10px] text-slate-500 font-medium pl-6">Unduh rekapitulasi kehadiran halaqoh (KST) seluruh santri per semester.</div>
+                        </td>
+                        <td class="py-2.5 px-3 text-center">
+                          <button type="button" onclick="mintaPasswordDownloadKbm('absensi_halaqoh')" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer"><i class="fa-solid fa-lock"></i> Buka Link</button>
+                        </td>
+                        <td class="py-2.5 px-3 text-center text-slate-400 font-bold">-</td>
+                      </tr>
+                      <tr class="hover:bg-teal-50/40 even:bg-slate-50/50 transition">
+                        <td class="py-2.5 px-3 text-center font-bold text-slate-500">2</td>
+                        <td class="py-2.5 px-4 text-left">
+                          <div class="font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2"><i class="fa-solid fa-user-check text-teal-600 w-4 text-center"></i> Absensi KBM Santri</div>
+                          <div class="text-[10px] text-slate-500 font-medium pl-6">Unduh akumulasi persentase kehadiran sekolah per kelas dalam setahun.</div>
+                        </td>
+                        <td class="py-2.5 px-3 text-center">
+                          <button type="button" onclick="mintaPasswordDownloadKbm('absensi_kbm')" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer"><i class="fa-solid fa-lock"></i> Buka Link</button>
+                        </td>
+                        <td class="py-2.5 px-3 text-center text-slate-400 font-bold">-</td>
+                      </tr>
+                      <tr class="hover:bg-teal-50/40 even:bg-slate-50/50 transition">
+                        <td class="py-2.5 px-3 text-center font-bold text-slate-500">3</td>
+                        <td class="py-2.5 px-4 text-left">
+                          <div class="font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2"><i class="fa-solid fa-mosque text-teal-600 w-4 text-center"></i> Amal Yaumi Santri</div>
+                          <div class="text-[10px] text-slate-500 font-medium pl-6">Rekap harian pelaporan amal ibadah santri selama liburan panjang.</div>
+                        </td>
+                        <td class="py-2.5 px-3 text-center">
+                          <button type="button" onclick="mintaPasswordDownloadKbm('amal_yaumi')" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer"><i class="fa-solid fa-lock"></i> Buka Link</button>
+                        </td>
+                        <td class="py-2.5 px-3 text-center text-slate-400 font-bold">-</td>
+                      </tr>
+                      <tr class="hover:bg-teal-50/40 even:bg-slate-50/50 transition">
+                        <td class="py-2.5 px-3 text-center font-bold text-slate-500">4</td>
+                        <td class="py-2.5 px-4 text-left">
+                          <div class="font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2"><i class="fa-solid fa-id-card text-teal-600 w-4 text-center"></i> Identitas Santri</div>
+                          <div class="text-[10px] text-slate-500 font-medium pl-6">Format lengkap biodata kependudukan seluruh santri (NIK, NISN, KK).</div>
+                        </td>
+                        <td class="py-2.5 px-3 text-center">
+                          <button type="button" onclick="mintaPasswordDownloadKbm('identitas_santri')" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer"><i class="fa-solid fa-lock"></i> Buka Link</button>
+                        </td>
+                        <td class="py-2.5 px-3 text-center text-slate-400 font-bold">-</td>
+                      </tr>
+                      <tr class="hover:bg-teal-50/40 even:bg-slate-50/50 transition">
+                        <td class="py-2.5 px-3 text-center font-bold text-slate-500">5</td>
+                        <td class="py-2.5 px-4 text-left">
+                          <div class="font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2"><i class="fa-solid fa-id-card-clip text-teal-600 w-4 text-center"></i> Identitas Staf</div>
+                          <div class="text-[10px] text-slate-500 font-medium pl-6">Format lengkap data pendidik dan pengasuh pondok pesantren.</div>
+                        </td>
+                        <td class="py-2.5 px-3 text-center">
+                          <button type="button" onclick="mintaPasswordDownloadKbm('identitas_staf')" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer"><i class="fa-solid fa-lock"></i> Buka Link</button>
+                        </td>
+                        <td class="py-2.5 px-3 text-center text-slate-400 font-bold">-</td>
+                      </tr>
+                      <tr class="hover:bg-teal-50/40 even:bg-slate-50/50 transition">
+                        <td class="py-2.5 px-3 text-center font-bold text-slate-500">6</td>
+                        <td class="py-2.5 px-4 text-left">
+                          <div class="font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2"><i class="fa-solid fa-book-journal-whills text-teal-600 w-4 text-center"></i> Jurnal Guru KBM</div>
+                          <div class="text-[10px] text-slate-500 font-medium pl-6">Print-out tabel silabus dan materi yang diajarkan oleh guru di kelas.</div>
+                        </td>
+                        <td class="py-2.5 px-3 text-center">
+                          <button type="button" onclick="mintaPasswordDownloadKbm('jurnal_kbm')" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer"><i class="fa-solid fa-lock"></i> Buka Link</button>
+                        </td>
+                        <td class="py-2.5 px-3 text-center text-slate-400 font-bold">-</td>
+                      </tr>
+                      <tr class="hover:bg-teal-50/40 even:bg-slate-50/50 transition">
+                        <td class="py-2.5 px-3 text-center font-bold text-slate-500">7</td>
+                        <td class="py-2.5 px-4 text-left">
+                          <div class="font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2"><i class="fa-solid fa-scale-unbalanced text-teal-600 w-4 text-center"></i> Pelanggaran Adab</div>
+                          <div class="text-[10px] text-slate-500 font-medium pl-6">Cetak rekap rincian jenis hukuman dan poin adab kedisiplinan santri.</div>
+                        </td>
+                        <td class="py-2.5 px-3 text-center">
+                          <button type="button" onclick="mintaPasswordDownloadKbm('pelanggaran_adab')" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer"><i class="fa-solid fa-lock"></i> Buka Link</button>
+                        </td>
+                        <td class="py-2.5 px-3 text-center text-slate-400 font-bold">-</td>
+                      </tr>
+                      <tr class="bg-emerald-50/40 hover:bg-emerald-50/80 transition">
+                        <td class="py-2.5 px-3 text-center font-bold text-emerald-700">8</td>
+                        <td class="py-2.5 px-4 text-left">
+                          <div class="font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2">
+                            <i class="fa-solid fa-envelope-open-text text-emerald-600 w-4 text-center"></i> Print Amplop
+                            <span class="bg-emerald-600 text-white text-[8px] px-1.5 py-0.5 rounded font-black tracking-wider">110×220 MM</span>
+                          </div>
+                          <div class="text-[10px] text-slate-500 font-medium pl-6">Cetak amplop DL (110 × 220 mm) dengan kop surat pondok, teks bebas geser posisi, pilihan font Indonesia &amp; Arab, serta preset printer Epson L3110, L3210, dan HP Smart Tank 500.</div>
+                        </td>
+                        <td class="py-2.5 px-3 text-center text-slate-400 font-bold">-</td>
+                        <td class="py-2.5 px-3 text-center">
+                          <button type="button" onclick="bukaModalPrintAmplop()" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer"><i class="fa-solid fa-print"></i> Print Amplop</button>
+                        </td>
+                      </tr>
+                      <tr class="hover:bg-teal-50/40 even:bg-slate-50/50 transition">
+                        <td class="py-2.5 px-3 text-center font-bold text-slate-500">9</td>
+                        <td class="py-2.5 px-4 text-left">
+                          <div class="font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2"><i class="fa-solid fa-file-signature text-teal-600 w-4 text-center"></i> Rapor &amp; Nilai KBM</div>
+                          <div class="text-[10px] text-slate-500 font-medium pl-6">Generate halaman cetak nilai akademik PH, PTS, PAS, dan Buku Rapor.</div>
+                        </td>
+                        <td class="py-2.5 px-3 text-center">
+                          <button type="button" onclick="mintaPasswordDownloadKbm('rapor_kbm')" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer"><i class="fa-solid fa-lock"></i> Buka Link</button>
+                        </td>
+                        <td class="py-2.5 px-3 text-center text-slate-400 font-bold">-</td>
+                      </tr>
+                      <tr class="hover:bg-teal-50/40 even:bg-slate-50/50 transition">
+                        <td class="py-2.5 px-3 text-center font-bold text-slate-500">10</td>
+                        <td class="py-2.5 px-4 text-left">
+                          <div class="font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2"><i class="fa-solid fa-calendar-days text-teal-600 w-4 text-center"></i> Roster KBM</div>
+                          <div class="text-[10px] text-slate-500 font-medium pl-6">Export struktur roster jadwal belajar mengajar lengkap ke format sheet.</div>
+                        </td>
+                        <td class="py-2.5 px-3 text-center">
+                          <button type="button" onclick="mintaPasswordDownloadKbm('roster_kbm')" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-lg text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer"><i class="fa-solid fa-lock"></i> Buka Link</button>
+                        </td>
+                        <td class="py-2.5 px-3 text-center text-slate-400 font-bold">-</td>
+                      </tr>
+                      <tr class="bg-amber-50/40 hover:bg-amber-50/80 transition">
+                        <td class="py-2.5 px-3 text-center font-bold text-amber-700">11</td>
+                        <td class="py-2.5 px-4 text-left">
+                          <div class="font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2">
+                            <i class="fa-solid fa-file-circle-question text-amber-600 w-4 text-center"></i> Soal Ujian (Bank Soal)
+                            <span class="bg-amber-400 text-amber-950 text-[8px] px-1.5 py-0.5 rounded font-black tracking-wider">LIVE FIREBASE</span>
+                          </div>
+                          <div class="text-[10px] text-slate-500 font-medium pl-6">Export butir soal ujian PTS/PAS (Pilihan Ganda &amp; Essay) lengkap dengan pilihan jawaban ke format Microsoft Word (.docx), difilter berdasarkan Guru, Mapel, Kelas, Semester, dan Kategori Ujian.</div>
+                        </td>
+                        <td class="py-2.5 px-3 text-center">
+                          <button type="button" onclick="mintaPasswordSoal()" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-lg text-[10px] uppercase tracking-wider transition shadow-sm cursor-pointer"><i class="fa-solid fa-file-word"></i> Download Word</button>
+                        </td>
+                        <td class="py-2.5 px-3 text-center text-slate-400 font-bold">-</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </div>
@@ -27907,5 +27925,643 @@ Bendahara IZY`;
     </div>
   </div>
 
+
+<!-- ========================================== -->
+<!-- MODAL: PRINT AMPLOP (110 x 220 MM)         -->
+<!-- ========================================== -->
+<div id="modalPrintAmplop" class="fixed inset-0 z-[9990] hidden items-center justify-center bg-slate-900/75 backdrop-blur-xs p-2 md:p-4">
+  <div class="bg-white w-full max-w-6xl max-h-[96vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-teal-900 to-emerald-700 px-5 py-2.5 flex items-center justify-between text-white shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center"><i class="fa-solid fa-envelope-open-text text-sm"></i></div>
+        <div>
+          <h3 class="text-xs font-black uppercase tracking-widest leading-tight">Print Amplop (110 × 220 mm)</h3>
+          <p class="text-[9px] text-teal-100">Ukuran Amplop DL • Kop Surat Pondok • Teks Bebas Posisi (Indonesia &amp; Arab)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="amplopCetak()" class="bg-orange-500 hover:bg-orange-600 text-white px-3.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-print"></i> Cetak / Print
+        </button>
+        <button type="button" onclick="tutupModalPrintAmplop()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-rose-500 text-white flex items-center justify-center transition cursor-pointer" title="Tutup">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="flex-1 overflow-y-auto p-3 md:p-4 bg-slate-100 space-y-3">
+      <!-- Bar Pengaturan Printer & Kop -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+        <!-- Printer Selector -->
+        <div class="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-2.5 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="amplopPrinterSelect" class="text-[10px] font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5 shrink-0">
+              <i class="fa-solid fa-print text-teal-700"></i> Printer:
+            </label>
+            <select id="amplopPrinterSelect" onchange="amplopGantiPrinter()" class="py-1.5 px-2.5 text-[11px] font-bold rounded-lg border border-slate-300 bg-slate-50 text-slate-800 outline-none focus:border-teal-600">
+              <option value="epson_l3110">Epson L3110</option>
+              <option value="epson_l3210">Epson L3210</option>
+              <option value="hp_smart_tank_500">HP Smart Tank 500</option>
+            </select>
+            <div class="flex items-center gap-1.5 ml-auto text-[10px] font-bold text-slate-600">
+              <span title="Negatif = geser kiri, Positif = geser kanan">Geser X:</span>
+              <input type="number" id="amplopOffsetX" step="0.5" value="0" oninput="amplopUpdateOffset()" class="w-14 py-1 px-1.5 text-center border border-slate-300 rounded-md bg-white text-[10px] font-bold" title="Negatif = geser kiri, Positif = geser kanan">
+              <span>mm</span>
+              <span class="ml-1" title="Negatif = geser atas, Positif = geser bawah">Y:</span>
+              <input type="number" id="amplopOffsetY" step="0.5" value="0" oninput="amplopUpdateOffset()" class="w-14 py-1 px-1.5 text-center border border-slate-300 rounded-md bg-white text-[10px] font-bold" title="Negatif = geser atas, Positif = geser bawah">
+              <span>mm</span>
+              <button type="button" onclick="amplopResetOffset()" class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[9px] font-bold text-slate-600 cursor-pointer" title="Reset Geser X &amp; Y ke 0">0</button>
+            </div>
+          </div>
+          <div id="amplopPrinterTip" class="mt-1.5 text-[9.5px] text-teal-800 bg-teal-50 border border-teal-100 rounded-lg px-2.5 py-1.5 leading-snug"></div>
+        </div>
+
+        <!-- Kop Surat Controls -->
+        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-2.5 shadow-sm flex flex-col justify-center gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-1.5 text-[10px] font-black text-slate-700 uppercase tracking-wider cursor-pointer">
+              <input type="checkbox" id="amplopShowKop" checked onchange="amplopRenderCanvas()" class="accent-teal-700 w-3.5 h-3.5">
+              Tampilkan Kop Surat
+            </label>
+            <span class="text-[9.5px] font-bold text-slate-500">Tinggi: <b id="amplopKopHVal" class="text-teal-700">28</b>mm • Lebar: <input type="number" id="amplopKopW" min="120" max="212" step="1" value="176" oninput="amplopRenderCanvas()" class="w-12 py-0.5 px-1 text-center border border-slate-300 rounded bg-white text-[10px] font-bold text-teal-700"> mm</span>
+          </div>
+          <div class="flex items-center gap-2 text-[9.5px] text-slate-600 font-semibold">
+            <input type="range" id="amplopKopH" min="15" max="45" value="28" oninput="amplopRenderCanvas()" class="flex-1 accent-teal-700 h-1.5">
+            <span class="shrink-0">Atas:</span>
+            <input type="number" id="amplopKopTop" min="0" max="15" step="0.5" value="3" oninput="amplopRenderCanvas()" class="w-11 py-0.5 px-1 text-center border border-slate-300 rounded bg-white text-[10px] font-bold">
+            <span>mm</span>
+            <span class="shrink-0 ml-1" title="Negatif = geser kiri, Positif = geser kanan">Kiri/Kanan:</span>
+            <input type="number" id="amplopKopX" min="-50" max="50" step="0.5" value="0" oninput="amplopRenderCanvas()" class="w-12 py-0.5 px-1 text-center border border-slate-300 rounded bg-white text-[10px] font-bold" title="Negatif = geser kiri, Positif = geser kanan">
+            <span>mm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Canvas Preview Amplop -->
+      <div class="bg-slate-200/80 border border-slate-300 rounded-xl p-3 flex flex-col items-center justify-center overflow-x-auto">
+        <div class="w-full max-w-[920px] flex items-center justify-between mb-1.5 px-1">
+          <span class="text-[9.5px] font-extrabold text-slate-600 uppercase tracking-wider">
+            <i class="fa-solid fa-up-down-left-right mr-1 text-teal-700"></i> Klik &amp; geser kotak teks ke posisi mana pun pada amplop (220 × 110 mm)
+          </span>
+          <span id="amplopActiveBadge" class="text-[9.5px] font-bold text-teal-800 bg-white border border-teal-200 px-2 py-0.5 rounded-full shadow-2xs">
+            Belum ada teks dipilih
+          </span>
+        </div>
+        <div id="amplopStageOuter" class="flex items-center justify-center w-full py-1">
+          <div id="amplopCanvas" style="width:220mm; height:110mm; background:#ffffff; position:relative; box-shadow:0 10px 28px rgba(15,23,42,0.22); border:1px dashed #94a3b8; overflow:hidden; flex-shrink:0; transform-origin:center center;">
+            <img id="amplopKopImg" src="https://i.ibb.co.com/k6w9tnS3/Cop-Surat-Pondok-Kepala.png" alt="Kop Surat Pondok" style="position:absolute; left:50%; transform:translateX(-50%); top:3mm; width:176mm; height:28mm; object-fit:contain; object-position:center center; pointer-events:none; user-select:none;">
+            <div id="amplopBoxesLayer" style="position:absolute; inset:0;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar Editor Teks -->
+      <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="amplopTambahTeks('id')" class="px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[10px] font-bold uppercase tracking-wide flex items-center gap-1 cursor-pointer">
+              <i class="fa-solid fa-plus"></i> Teks Indonesia
+            </button>
+            <button type="button" onclick="amplopTambahTeks('ar')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold uppercase tracking-wide flex items-center gap-1 cursor-pointer">
+              <i class="fa-solid fa-plus"></i> Teks Arab (RTL)
+            </button>
+            <button type="button" onclick="amplopDuplikatTeks()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold uppercase tracking-wide flex items-center gap-1 cursor-pointer border border-slate-200">
+              <i class="fa-solid fa-copy"></i> Duplikat
+            </button>
+            <button type="button" onclick="amplopHapusTeks()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold uppercase tracking-wide flex items-center gap-1 cursor-pointer border border-rose-200">
+              <i class="fa-solid fa-trash"></i> Hapus
+            </button>
+          </div>
+          <button type="button" onclick="amplopResetDefault()" class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-200 text-slate-500 text-[9.5px] font-bold uppercase tracking-wide border border-slate-200 cursor-pointer">
+            <i class="fa-solid fa-rotate-left mr-1"></i> Reset Standar
+          </button>
+        </div>
+
+        <div id="amplopEditorControls" class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+          <!-- Isi Teks -->
+          <div class="lg:col-span-4">
+            <label class="block text-[9.5px] font-black text-slate-600 uppercase tracking-wider mb-1">Isi Teks (kotak terpilih)</label>
+            <textarea id="amplopInputText" rows="3" oninput="amplopUpdateActive('text', this.value)" placeholder="Ketik teks di sini..." class="w-full p-2 text-xs font-medium border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:border-teal-600 outline-none resize-y"></textarea>
+          </div>
+
+          <!-- Font & Ukuran (Indonesia & Arab) -->
+          <div class="lg:col-span-5 grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[9.5px] font-black text-slate-600 uppercase tracking-wider mb-1">Jenis Font (ID / Arab)</label>
+              <select id="amplopInputFont" onchange="amplopUpdateActive('fontFamily', this.value)" class="w-full py-1.5 px-2 text-[11px] font-semibold border border-slate-300 rounded-lg bg-slate-50 outline-none focus:border-teal-600">
+                <optgroup label="Font Indonesia (Latin)">
+                  <option value="Arial, sans-serif">Arial</option>
+                  <option value="'Times New Roman', serif">Times New Roman</option>
+                  <option value="Calibri, 'Segoe UI', sans-serif">Calibri</option>
+                  <option value="Georgia, serif">Georgia</option>
+                  <option value="'Montserrat', sans-serif">Montserrat</option>
+                  <option value="Tahoma, sans-serif">Tahoma</option>
+                  <option value="Verdana, sans-serif">Verdana</option>
+                </optgroup>
+                <optgroup label="Font Arab (RTL)">
+                  <option value="'Amiri', serif">Amiri (Arab)</option>
+                  <option value="'Noto Naskh Arabic', serif">Noto Naskh Arabic (Arab)</option>
+                  <option value="'Scheherazade New', serif">Scheherazade New (Arab)</option>
+                  <option value="'Cairo', sans-serif">Cairo (Arab Modern)</option>
+                  <option value="'Traditional Arabic', 'Amiri', serif">Traditional Arabic (Arab)</option>
+                </optgroup>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[9.5px] font-black text-slate-600 uppercase tracking-wider mb-1">Ukuran Font: <span id="amplopSizeReadout" class="text-teal-700">11pt</span></label>
+              <div class="flex items-center gap-1.5">
+                <input type="range" id="amplopInputSizeRange" min="6" max="36" step="0.5" value="11" oninput="amplopSyncSize(this.value)" class="flex-1 accent-teal-700 h-1.5">
+                <input type="number" id="amplopInputSize" min="6" max="36" step="0.5" value="11" oninput="amplopSyncSize(this.value)" class="w-13 py-1 px-1 text-center text-[11px] font-bold border border-slate-300 rounded-lg bg-slate-50">
+              </div>
+            </div>
+
+            <div class="col-span-2 flex flex-wrap items-center gap-1.5 pt-0.5">
+              <button type="button" id="amplopBtnBold" onclick="amplopToggleActive('bold')" class="px-2.5 py-1 rounded border border-slate-300 text-[11px] font-black bg-slate-50 hover:bg-slate-200 cursor-pointer" title="Tebal">B</button>
+              <button type="button" id="amplopBtnItalic" onclick="amplopToggleActive('italic')" class="px-2.5 py-1 rounded border border-slate-300 text-[11px] italic font-serif bg-slate-50 hover:bg-slate-200 cursor-pointer" title="Miring">I</button>
+              <button type="button" id="amplopBtnUnderline" onclick="amplopToggleActive('underline')" class="px-2.5 py-1 rounded border border-slate-300 text-[11px] underline bg-slate-50 hover:bg-slate-200 cursor-pointer" title="Garis bawah">U</button>
+              <span class="w-px h-5 bg-slate-200 mx-0.5"></span>
+              <button type="button" onclick="amplopUpdateActive('align','left')" class="px-2 py-1 rounded border border-slate-300 text-[10px] bg-slate-50 hover:bg-slate-200 cursor-pointer" title="Rata Kiri"><i class="fa-solid fa-align-left"></i></button>
+              <button type="button" onclick="amplopUpdateActive('align','center')" class="px-2 py-1 rounded border border-slate-300 text-[10px] bg-slate-50 hover:bg-slate-200 cursor-pointer" title="Rata Tengah"><i class="fa-solid fa-align-center"></i></button>
+              <button type="button" onclick="amplopUpdateActive('align','right')" class="px-2 py-1 rounded border border-slate-300 text-[10px] bg-slate-50 hover:bg-slate-200 cursor-pointer" title="Rata Kanan"><i class="fa-solid fa-align-right"></i></button>
+              <span class="w-px h-5 bg-slate-200 mx-0.5"></span>
+              <select id="amplopInputDir" onchange="amplopUpdateActive('dir', this.value)" class="py-1 px-1.5 rounded border border-slate-300 text-[10px] font-bold bg-slate-50 cursor-pointer">
+                <option value="ltr">ID (LTR)</option>
+                <option value="rtl">Arab (RTL)</option>
+              </select>
+              <input type="color" id="amplopInputColor" value="#0f172a" oninput="amplopUpdateActive('color', this.value)" class="w-7 h-7 p-0.5 rounded border border-slate-300 cursor-pointer bg-white" title="Warna Teks">
+            </div>
+          </div>
+
+          <!-- Posisi & Lebar -->
+          <div class="lg:col-span-3 grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[9.5px] font-black text-slate-600 uppercase tracking-wider mb-1">Posisi X (mm)</label>
+              <input type="number" id="amplopInputX" min="0" max="215" step="0.5" value="115" oninput="amplopUpdateActive('x', parseFloat(this.value)||0)" class="w-full py-1 px-2 text-[11px] font-bold border border-slate-300 rounded-lg bg-slate-50">
+            </div>
+            <div>
+              <label class="block text-[9.5px] font-black text-slate-600 uppercase tracking-wider mb-1">Posisi Y (mm)</label>
+              <input type="number" id="amplopInputY" min="0" max="105" step="0.5" value="54" oninput="amplopUpdateActive('y', parseFloat(this.value)||0)" class="w-full py-1 px-2 text-[11px] font-bold border border-slate-300 rounded-lg bg-slate-50">
+            </div>
+            <div>
+              <label class="block text-[9.5px] font-black text-slate-600 uppercase tracking-wider mb-1">Lebar Kotak (mm)</label>
+              <input type="number" id="amplopInputW" min="20" max="210" step="1" value="105" oninput="amplopUpdateActive('w', parseFloat(this.value)||40)" class="w-full py-1 px-2 text-[11px] font-bold border border-slate-300 rounded-lg bg-slate-50">
+            </div>
+            <div>
+              <label class="block text-[9.5px] font-black text-slate-600 uppercase tracking-wider mb-1">Spasi Baris</label>
+              <input type="number" id="amplopInputLH" min="1" max="2.5" step="0.05" value="1.35" oninput="amplopUpdateActive('lh', parseFloat(this.value)||1.35)" class="w-full py-1 px-2 text-[11px] font-bold border border-slate-300 rounded-lg bg-slate-50">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<iframe id="amplopPrintFrame" style="display:none; width:0; height:0; border:0;"></iframe>
+
+<script>
+  // ==========================================
+  // MODUL PRINT AMPLOP (110 x 220 MM / DL)
+  // ==========================================
+  (function() {
+    const KOP_URL = 'https://i.ibb.co.com/k6w9tnS3/Cop-Surat-Pondok-Kepala.png';
+    const ENV_W = 220;
+    const ENV_H = 110;
+    const STORAGE_KEY = 'izy_amplop_state_v1';
+
+    const PRINTER_TIPS = {
+      epson_l3110: {
+        name: 'Epson L3110',
+        tip: 'Panduan Epson L3110: Baki belakang (sisi cetak menghadap atas). Bila huruf kiri terpotong, itu batas cetak fisik Epson L3110 — biarkan Geser X = 0 dan atur Lebar Kop di 170–176 mm agar simetris & tidak terpotong.'
+      },
+      epson_l3210: {
+        name: 'Epson L3210',
+        tip: 'Panduan Epson L3210: Masukkan amplop di baki belakang (sisi cetak menghadap atas, tutup lipatan di kiri/bawah sesuai posisi driver). Pilih Envelope DL (110×220mm), Landscape, Scale: 100%, Margin: None.'
+      },
+      hp_smart_tank_500: {
+        name: 'HP Smart Tank 500',
+        tip: 'Panduan HP Smart Tank 500: Masukkan amplop di baki masuk belakang (sisi cetak menghadap atas, bagian pendek masuk lebih dulu). Pilih Envelope DL (110×220mm) / Custom 110×220mm, Landscape, Scale: 100%.'
+      }
+    };
+
+    const getDefaultBoxes = () => ([
+      {
+        id: 'box_' + Date.now() + '_1',
+        text: 'Nomor : ...\nPerihal : ...',
+        x: 12,
+        y: 38,
+        w: 92,
+        fontFamily: "Arial, sans-serif",
+        fontSize: 10,
+        bold: false,
+        italic: false,
+        underline: false,
+        align: 'left',
+        dir: 'ltr',
+        color: '#0f172a',
+        lh: 1.35
+      },
+      {
+        id: 'box_' + Date.now() + '_2',
+        text: 'Kepada Yth.\nBapak / Ibu / Saudara ...\ndi Tempat',
+        x: 104,
+        y: 52,
+        w: 104,
+        fontFamily: "'Times New Roman', serif",
+        fontSize: 12,
+        bold: true,
+        italic: false,
+        underline: false,
+        align: 'left',
+        dir: 'ltr',
+        color: '#0f172a',
+        lh: 1.4
+      }
+    ]);
+
+    let state = {
+      printer: 'epson_l3110',
+      offsets: {
+        epson_l3110: { x: 0, y: 0 },
+        epson_l3210: { x: 0, y: 0 },
+        hp_smart_tank_500: { x: 0, y: 0 }
+      },
+      showKop: true,
+      kopH: 28,
+      kopW: 176,
+      kopTop: 3,
+      kopX: 0,
+      boxes: getDefaultBoxes(),
+      activeId: null
+    };
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.boxes)) {
+          state = Object.assign(state, parsed);
+        }
+      }
+    } catch (e) {}
+    if (!state.activeId && state.boxes.length > 0) state.activeId = state.boxes[0].id;
+
+    const saveState = () => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    };
+
+    const escHtml = (s) => String(s || '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    const shortFontName = (ff) => String(ff || '').split(',')[0].replace(/['"]/g, '').trim();
+
+    const fitCanvasScale = () => {
+      const outer = document.getElementById('amplopStageOuter');
+      const canvas = document.getElementById('amplopCanvas');
+      if (!outer || !canvas) return;
+      const availW = Math.max(280, outer.clientWidth - 16);
+      const pxW = 220 * 3.7795275591;
+      const pxH = 110 * 3.7795275591;
+      const scale = Math.min(1, availW / pxW);
+      canvas.style.transform = `scale(${scale})`;
+      outer.style.height = Math.round(pxH * scale + 16) + 'px';
+    };
+
+    const syncControlsFromActive = () => {
+      const box = state.boxes.find(b => b.id === state.activeId);
+      const badge = document.getElementById('amplopActiveBadge');
+      const ctrls = document.getElementById('amplopEditorControls');
+      if (!box) {
+        if (badge) badge.textContent = 'Belum ada teks dipilih';
+        if (ctrls) ctrls.style.opacity = '0.45';
+        return;
+      }
+      if (ctrls) ctrls.style.opacity = '1';
+      document.getElementById('amplopInputText').value = box.text;
+      document.getElementById('amplopInputFont').value = box.fontFamily;
+      document.getElementById('amplopInputSize').value = box.fontSize;
+      document.getElementById('amplopInputSizeRange').value = box.fontSize;
+      document.getElementById('amplopSizeReadout').textContent = box.fontSize + 'pt';
+      document.getElementById('amplopInputDir').value = box.dir || 'ltr';
+      document.getElementById('amplopInputColor').value = box.color || '#0f172a';
+      document.getElementById('amplopInputX').value = Number(box.x).toFixed(1);
+      document.getElementById('amplopInputY').value = Number(box.y).toFixed(1);
+      document.getElementById('amplopInputW').value = Math.round(box.w);
+      document.getElementById('amplopInputLH').value = box.lh || 1.35;
+
+      const setBtn = (id, on) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = on
+          ? 'px-2.5 py-1 rounded border border-teal-700 text-[11px] font-bold bg-teal-700 text-white cursor-pointer'
+          : 'px-2.5 py-1 rounded border border-slate-300 text-[11px] font-bold bg-slate-50 hover:bg-slate-200 cursor-pointer';
+      };
+      setBtn('amplopBtnBold', !!box.bold);
+      setBtn('amplopBtnItalic', !!box.italic);
+      setBtn('amplopBtnUnderline', !!box.underline);
+      if (box.italic) document.getElementById('amplopBtnItalic').classList.add('italic', 'font-serif');
+      if (box.underline) document.getElementById('amplopBtnUnderline').classList.add('underline');
+
+      if (badge) {
+        badge.textContent = `${shortFontName(box.fontFamily)} • ${box.fontSize}pt • ${box.dir === 'rtl' ? 'AR (RTL)' : 'ID (LTR)'} • X:${Number(box.x).toFixed(1)}mm Y:${Number(box.y).toFixed(1)}mm`;
+      }
+    };
+
+    window.amplopRenderCanvas = function() {
+      const showKopEl = document.getElementById('amplopShowKop');
+      const kopHEl = document.getElementById('amplopKopH');
+      const kopTopEl = document.getElementById('amplopKopTop');
+      const kopXEl = document.getElementById('amplopKopX');
+      const kopWEl = document.getElementById('amplopKopW');
+      const kopImg = document.getElementById('amplopKopImg');
+      const kopHVal = document.getElementById('amplopKopHVal');
+
+      if (showKopEl) state.showKop = !!showKopEl.checked;
+      if (kopHEl) state.kopH = parseFloat(kopHEl.value) || 28;
+      if (kopWEl) state.kopW = Math.max(120, Math.min(212, parseFloat(kopWEl.value) || 176));
+      if (kopTopEl) state.kopTop = parseFloat(kopTopEl.value) || 0;
+      if (kopXEl) state.kopX = parseFloat(kopXEl.value) || 0;
+      if (kopHVal) kopHVal.textContent = Math.round(state.kopH);
+
+      if (kopImg) {
+        const kx = Number(state.kopX) || 0;
+        const kw = Number(state.kopW) || 176;
+        kopImg.style.display = state.showKop ? 'block' : 'none';
+        kopImg.style.width = kw + 'mm';
+        kopImg.style.height = state.kopH + 'mm';
+        kopImg.style.top = state.kopTop + 'mm';
+        kopImg.style.left = `calc(50% + ${kx}mm)`;
+        kopImg.style.transform = 'translateX(-50%)';
+        kopImg.style.objectPosition = 'center center';
+      }
+
+      const layer = document.getElementById('amplopBoxesLayer');
+      if (!layer) return;
+      layer.innerHTML = state.boxes.map(b => {
+        const isAct = b.id === state.activeId;
+        const border = isAct ? '1.5px solid #0f766e' : '1px dashed rgba(15,118,110,0.45)';
+        const bg = isAct ? 'rgba(20,184,166,0.06)' : 'rgba(255,255,255,0.01)';
+        return `<div data-box-id="${b.id}" style="position:absolute; left:${b.x}mm; top:${b.y}mm; width:${b.w}mm; font-family:${b.fontFamily}; font-size:${b.fontSize}pt; font-weight:${b.bold ? '700' : '400'}; font-style:${b.italic ? 'italic' : 'normal'}; text-decoration:${b.underline ? 'underline' : 'none'}; text-align:${b.align || 'left'}; direction:${b.dir || 'ltr'}; color:${b.color || '#0f172a'}; line-height:${b.lh || 1.35}; white-space:pre-wrap; word-break:break-word; padding:1mm 1.5mm; box-sizing:border-box; border:${border}; background:${bg}; cursor:move; user-select:none; border-radius:2px;">${escHtml(b.text)}</div>`;
+      }).join('');
+
+      layer.querySelectorAll('[data-box-id]').forEach(el => {
+        el.addEventListener('pointerdown', (ev) => {
+          ev.stopPropagation();
+          const id = el.getAttribute('data-box-id');
+          state.activeId = id;
+          const box = state.boxes.find(b => b.id === id);
+          if (!box) return;
+          syncControlsFromActive();
+          const canvas = document.getElementById('amplopCanvas');
+          const rect = canvas.getBoundingClientRect();
+          const mmPerPxX = ENV_W / rect.width;
+          const mmPerPxY = ENV_H / rect.height;
+          const startX = ev.clientX;
+          const startY = ev.clientY;
+          const origX = box.x;
+          const origY = box.y;
+          el.setPointerCapture(ev.pointerId);
+
+          const onMove = (mv) => {
+            const nx = origX + (mv.clientX - startX) * mmPerPxX;
+            const ny = origY + (mv.clientY - startY) * mmPerPxY;
+            box.x = Math.max(0, Math.min(ENV_W - 10, Math.round(nx * 2) / 2));
+            box.y = Math.max(0, Math.min(ENV_H - 6, Math.round(ny * 2) / 2));
+            el.style.left = box.x + 'mm';
+            el.style.top = box.y + 'mm';
+            syncControlsFromActive();
+          };
+          const onUp = () => {
+            el.removeEventListener('pointermove', onMove);
+            el.removeEventListener('pointerup', onUp);
+            el.removeEventListener('pointercancel', onUp);
+            saveState();
+            window.amplopRenderCanvas();
+          };
+          el.addEventListener('pointermove', onMove);
+          el.addEventListener('pointerup', onUp);
+          el.addEventListener('pointercancel', onUp);
+        });
+      });
+
+      syncControlsFromActive();
+      saveState();
+    };
+
+    window.amplopGantiPrinter = function() {
+      const sel = document.getElementById('amplopPrinterSelect');
+      if (!sel) return;
+      state.printer = sel.value;
+      const off = (state.offsets && state.offsets[state.printer]) || { x: 0, y: 0 };
+      const ox = document.getElementById('amplopOffsetX');
+      const oy = document.getElementById('amplopOffsetY');
+      if (ox) ox.value = off.x;
+      if (oy) oy.value = off.y;
+      const tip = document.getElementById('amplopPrinterTip');
+      if (tip) tip.textContent = (PRINTER_TIPS[state.printer] || PRINTER_TIPS.epson_l3110).tip;
+      saveState();
+    };
+
+    window.amplopUpdateOffset = function() {
+      const ox = parseFloat(document.getElementById('amplopOffsetX')?.value) || 0;
+      const oy = parseFloat(document.getElementById('amplopOffsetY')?.value) || 0;
+      if (!state.offsets) state.offsets = {};
+      state.offsets[state.printer] = { x: ox, y: oy };
+      saveState();
+    };
+
+    window.amplopResetOffset = function() {
+      const oxEl = document.getElementById('amplopOffsetX');
+      const oyEl = document.getElementById('amplopOffsetY');
+      if (oxEl) oxEl.value = 0;
+      if (oyEl) oyEl.value = 0;
+      if (!state.offsets) state.offsets = {};
+      state.offsets[state.printer] = { x: 0, y: 0 };
+      saveState();
+    };
+
+    window.amplopUpdateActive = function(key, val) {
+      const box = state.boxes.find(b => b.id === state.activeId);
+      if (!box) return;
+      box[key] = val;
+      if (key === 'dir' && val === 'rtl') {
+        box.align = 'right';
+        if (!/Amiri|Naskh|Scheherazade|Cairo|Traditional/i.test(box.fontFamily)) {
+          box.fontFamily = "'Amiri', serif";
+        }
+      }
+      window.amplopRenderCanvas();
+    };
+
+    window.amplopSyncSize = function(val) {
+      const sz = Math.max(6, Math.min(36, parseFloat(val) || 11));
+      const box = state.boxes.find(b => b.id === state.activeId);
+      if (!box) return;
+      box.fontSize = sz;
+      window.amplopRenderCanvas();
+    };
+
+    window.amplopToggleActive = function(key) {
+      const box = state.boxes.find(b => b.id === state.activeId);
+      if (!box) return;
+      box[key] = !box[key];
+      window.amplopRenderCanvas();
+    };
+
+    window.amplopTambahTeks = function(lang) {
+      const id = 'box_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      const isAr = lang === 'ar';
+      state.boxes.push({
+        id,
+        text: isAr ? 'بسم الله الرحمن الرحيم' : 'Teks Tambahan',
+        x: isAr ? 65 : 20,
+        y: isAr ? 40 : 60,
+        w: isAr ? 100 : 85,
+        fontFamily: isAr ? "'Amiri', serif" : "Arial, sans-serif",
+        fontSize: isAr ? 14 : 11,
+        bold: false,
+        italic: false,
+        underline: false,
+        align: isAr ? 'center' : 'left',
+        dir: isAr ? 'rtl' : 'ltr',
+        color: '#0f172a',
+        lh: isAr ? 1.5 : 1.35
+      });
+      state.activeId = id;
+      window.amplopRenderCanvas();
+    };
+
+    window.amplopDuplikatTeks = function() {
+      const box = state.boxes.find(b => b.id === state.activeId);
+      if (!box) return;
+      const copy = Object.assign({}, box, {
+        id: 'box_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        x: Math.min(ENV_W - 20, box.x + 6),
+        y: Math.min(ENV_H - 10, box.y + 6)
+      });
+      state.boxes.push(copy);
+      state.activeId = copy.id;
+      window.amplopRenderCanvas();
+    };
+
+    window.amplopHapusTeks = function() {
+      if (!state.activeId) return;
+      state.boxes = state.boxes.filter(b => b.id !== state.activeId);
+      state.activeId = state.boxes.length > 0 ? state.boxes[0].id : null;
+      window.amplopRenderCanvas();
+    };
+
+    window.amplopResetDefault = function() {
+      state.showKop = true;
+      state.kopH = 28;
+      state.kopW = 176;
+      state.kopTop = 3;
+      state.kopX = 0;
+      state.boxes = getDefaultBoxes();
+      state.activeId = state.boxes[0].id;
+      document.getElementById('amplopShowKop').checked = true;
+      document.getElementById('amplopKopH').value = 28;
+      document.getElementById('amplopKopW').value = 176;
+      document.getElementById('amplopKopTop').value = 3;
+      document.getElementById('amplopKopX').value = 0;
+      window.amplopRenderCanvas();
+    };
+
+    window.bukaModalPrintAmplop = function() {
+      const modal = document.getElementById('modalPrintAmplop');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('amplopPrinterSelect').value = state.printer || 'epson_l3110';
+      document.getElementById('amplopShowKop').checked = state.showKop !== false;
+      document.getElementById('amplopKopH').value = state.kopH || 28;
+      document.getElementById('amplopKopW').value = state.kopW || 176;
+      document.getElementById('amplopKopTop').value = state.kopTop ?? 3;
+      document.getElementById('amplopKopX').value = state.kopX ?? 0;
+      window.amplopGantiPrinter();
+      window.amplopRenderCanvas();
+      setTimeout(fitCanvasScale, 40);
+    };
+
+    window.tutupModalPrintAmplop = function() {
+      const modal = document.getElementById('modalPrintAmplop');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.addEventListener('resize', () => {
+      const modal = document.getElementById('modalPrintAmplop');
+      if (modal && !modal.classList.contains('hidden')) fitCanvasScale();
+    });
+
+    window.amplopCetak = function() {
+      const frame = document.getElementById('amplopPrintFrame');
+      if (!frame) return;
+      const off = (state.offsets && state.offsets[state.printer]) || { x: 0, y: 0 };
+      const ox = Number(off.x) || 0;
+      const oy = Number(off.y) || 0;
+
+      const kopTag = state.showKop
+        ? `<img src="${KOP_URL}" alt="Kop Surat" style="position:absolute; left:calc(50% + ${(Number(state.kopX) || 0) + ox}mm); transform:translateX(-50%); top:${(state.kopTop ?? 3) + oy}mm; width:${Number(state.kopW) || 176}mm; height:${state.kopH || 28}mm; object-fit:contain; object-position:center center; max-width:none;">`
+        : '';
+
+      const boxesHtml = state.boxes.map(b =>
+        `<div style="position:absolute; left:${Number(b.x) + ox}mm; top:${Number(b.y) + oy}mm; width:${b.w}mm; font-family:${b.fontFamily}; font-size:${b.fontSize}pt; font-weight:${b.bold ? '700' : '400'}; font-style:${b.italic ? 'italic' : 'normal'}; text-decoration:${b.underline ? 'underline' : 'none'}; text-align:${b.align || 'left'}; direction:${b.dir || 'ltr'}; color:${b.color || '#0f172a'}; line-height:${b.lh || 1.35}; white-space:pre-wrap; word-break:break-word; padding:1mm 1.5mm; box-sizing:border-box;">${escHtml(b.text)}</div>`
+      ).join('\n');
+
+      const docHtml = `<!DOCTYPE html>
+        <html lang="id">
+        <head>
+          <meta charset="UTF-8">
+          <title>AMPLOP_IBNUL_JAUZY_110x220mm</title>
+          <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&family=Montserrat:wght@400;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+          <style>
+            @page { size: 220mm 110mm; margin: 0mm; }
+            html, body {
+              margin: 0; padding: 0;
+              width: 220mm !important; height: 110mm !important;
+              background: #ffffff;
+              overflow: hidden;
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+            .env-sheet {
+              position: relative;
+              width: 220mm; height: 110mm;
+              overflow: hidden;
+              background: #ffffff;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="env-sheet">
+            ${kopTag}
+            ${boxesHtml}
+          </div>
+        </body>
+        </html>`;
+
+      const doc = frame.contentWindow.document;
+      doc.open();
+      doc.write(docHtml);
+      doc.close();
+
+      const origTitle = document.title;
+      document.title = 'AMPLOP_IBNUL_JAUZY_110x220mm';
+      const restore = () => {
+        document.title = origTitle;
+        window.removeEventListener('afterprint', restore);
+      };
+      window.addEventListener('afterprint', restore);
+
+      setTimeout(() => {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      }, 400);
+    };
+  })();
+</script>
 </body>
 </html>
